@@ -1,4 +1,4 @@
-// Hand-written to match supabase/migrations/0001_init.sql (Supabase `Database` type shape).
+// Hand-written to match supabase/migrations (0001_init.sql through 0006_multi_pet.sql) (Supabase `Database` type shape).
 // Regenerate with `supabase gen types typescript` once the CLI is linked, and keep it in sync with migrations.
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
@@ -64,6 +64,47 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "pet_members_pet_id_fkey";
+            columns: ["pet_id"];
+            isOneToOne: false;
+            referencedRelation: "pets";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      pet_invites: {
+        Row: {
+          id: string;
+          pet_id: string;
+          token: string;
+          created_by: string | null;
+          created_at: string;
+          expires_at: string;
+          accepted_by: string | null;
+          accepted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          pet_id: string;
+          token?: string;
+          created_by?: string | null;
+          created_at?: string;
+          expires_at?: string;
+          accepted_by?: string | null;
+          accepted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          pet_id?: string;
+          token?: string;
+          created_by?: string | null;
+          created_at?: string;
+          expires_at?: string;
+          accepted_by?: string | null;
+          accepted_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "pet_invites_pet_id_fkey";
             columns: ["pet_id"];
             isOneToOne: false;
             referencedRelation: "pets";
@@ -477,6 +518,26 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      accept_pet_invite: {
+        Args: { p_token: string };
+        Returns: string;
+      };
+      create_pet: {
+        Args: {
+          p_name: string;
+          p_species: string;
+          p_breed?: string | null;
+          p_sex?: string | null;
+          p_birth_date?: string | null;
+          p_weight_kg?: number | null;
+          p_notes?: string | null;
+        };
+        Returns: string;
+      };
+      create_pet_invite: {
+        Args: { p_pet_id: string };
+        Returns: string;
+      };
       is_pet_member: {
         Args: { target_pet: string };
         Returns: boolean;
