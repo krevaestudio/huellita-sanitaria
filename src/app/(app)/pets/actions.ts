@@ -1,8 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { isUuid } from "@/lib/documents/metadata";
 import { t } from "@/lib/i18n";
+import { setCurrentPetCookie } from "@/lib/pet";
 import { parsePetForm } from "@/lib/pets/form";
 import { createClient } from "@/lib/supabase/server";
 
@@ -17,7 +19,7 @@ export async function createPet(formData: FormData): Promise<PetActionResult> {
 
   const supabase = await createClient();
   // The RPC inserts the pet and the caller's membership in one transaction.
-  const { error } = await supabase.rpc("create_pet", {
+  const { data: petId, error } = await supabase.rpc("create_pet", {
     p_name: pet.name,
     p_species: pet.species,
     p_breed: pet.breed,
@@ -26,11 +28,13 @@ export async function createPet(formData: FormData): Promise<PetActionResult> {
     p_weight_kg: pet.weight_kg,
     p_notes: pet.notes,
   });
-  if (error) {
+  if (error || !petId) {
     console.error("Failed to create pet", error);
     return { ok: false, error: errors.saveFailed };
   }
 
+  // The new pet becomes the current one.
+  await setCurrentPetCookie(petId);
   revalidatePath("/", "layout");
   return { ok: true, redirectTo: "/" };
 }
@@ -58,4 +62,20 @@ export async function updatePet(id: string, formData: FormData): Promise<PetActi
 
   revalidatePath("/", "layout");
   return { ok: true, redirectTo: "/" };
+}
+
+/** Switches the current pet (form action of the layout's pet switcher). */
+export async function selectPet(formData: FormData): Promise<void> {
+  const petId = formData.get("pet_id");
+  if (typeof petId === "string" && isUuid(petId)) {
+    const supabase = await createClient();
+    // RLS returns the pet only to its members.
+    const { data, error } = await supabase.from("pets").select("id").eq("id", petId).maybeSingle();
+    if (error) console.error("Failed to check pet membership", petId, error);
+    if (data) {
+      await setCurrentPetCookie(data.id);
+      revalidatePath("/", "layout");
+    }
+  }
+  redirect("/");
 }

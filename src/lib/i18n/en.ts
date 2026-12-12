@@ -80,6 +80,11 @@ export const en = {
     save: "Save changes",
     saving: "Saving…",
     notFound: "That pet does not exist or you do not have access to it.",
+    switcher: {
+      label: "Current pet",
+      switch: "Switch",
+      add: "Add pet",
+    },
     errors: {
       nameRequired: "Enter the pet's name.",
       invalidSpecies: "Choose the type of animal.",

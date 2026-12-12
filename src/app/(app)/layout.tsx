@@ -3,6 +3,7 @@ import Link from "next/link";
 import { t } from "@/lib/i18n";
 import { signOut } from "../actions";
 import { NavLinks } from "./nav-links";
+import { PetSwitcher } from "./pet-switcher";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
@@ -13,6 +14,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             <Image src="/ico.png" alt="" width={32} height={32} className="rounded-lg" priority />
             {t.appName}
           </Link>
+          <PetSwitcher />
           <form action={signOut}>
             <button
               type="submit"

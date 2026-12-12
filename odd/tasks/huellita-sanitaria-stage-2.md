@@ -48,7 +48,7 @@ directly into main (no PRs); branch `feat/stage-2-multi-pet` is based on
 - [x] T2 Signup page + action, link from login (route: delegated; proxy fix inline) — commits 6392e90, see proxy fix below
 - [x] T3 Create/edit pet pages + onboarding redirect when no pets (route: delegated) — commit 88dadc3
 - [x] F1 Harden 0006 after independent review (route: delegated) — see Progress
-- [ ] T4 Current pet cookie + switcher in layout (route: delegated)
+- [x] T4 Current pet cookie + switcher in layout (route: delegated) — see Progress
 - [ ] T5 Invite link creation + accept page (route: delegated)
 
 ## Acceptance criteria
@@ -97,6 +97,21 @@ directly into main (no PRs); branch `feat/stage-2-multi-pet` is based on
   `is_pet_member` execute revoked from anon. RED: limit test failed (exports missing), GREEN 8/8.
   SQL: RED/GREEN exception (no database), structural self-review. `pnpm test` 26 files / 221
   passed; `pnpm lint` clean; `pnpm build` passed.
+- T4: `selectCurrentPet` (pure, `src/lib/pets/current.ts`) tests RED (module missing) then GREEN
+  (4 tests: cookie+member, cookie+not member, no cookie, no pets). `getCurrentPet` loads every pet
+  the user belongs to under RLS (memoized per request with React `cache`) and picks the cookie pet
+  or the first; `getPetChoices` feeds the header switcher without redirecting (the layout also
+  wraps `/pets/new`). `selectPet` form action checks uuid + membership (RLS select), sets the
+  httpOnly/lax/1-year `current_pet_id` cookie and redirects to `/`; `createPet` sets it to the new
+  pet. Switcher (`src/app/(app)/pet-switcher.tsx`, behind Suspense): pet name, native select +
+  "Switch" button with 2+ pets (works without JS), "Add pet" link.
+  Section audit: every list/dashboard query (dashboard, documents, medications, studies, analyte
+  history, new document/medication/result, extraction save) scopes by `pet.id` from
+  `getCurrentPet`. Detail/edit pages and mutations addressed by row id (`documents/[id]`,
+  `medications/[id]`, `studies/results/[id]/edit`, document/medication/study actions by id) are
+  scoped by RLS only: a member can open another of their pets' records by URL regardless of the
+  switcher (no data leak; follow-up if strict per-pet scoping is wanted).
+  `pnpm test` 27 files / 225 passed; `pnpm lint` clean; `pnpm build` passed.
 - Backlog: auth callback route for email confirmation links (code exchange).
 
 ## Next step

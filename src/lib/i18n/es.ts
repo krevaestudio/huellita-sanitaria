@@ -84,6 +84,11 @@ export const es = {
     save: "Guardar cambios",
     saving: "Guardando…",
     notFound: "Esa mascota no existe o usted no tiene acceso a ella.",
+    switcher: {
+      label: "Mascota actual",
+      switch: "Cambiar",
+      add: "Agregar mascota",
+    },
     errors: {
       nameRequired: "Ingrese el nombre de la mascota.",
       invalidSpecies: "Elija el tipo de animal.",
