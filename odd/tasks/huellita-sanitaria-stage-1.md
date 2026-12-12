@@ -46,7 +46,10 @@ defaults assume a specific dog and Spanish only.
 - T2 (c7ca7ec): species/prompt tests RED (missing `./species` module; 2 prompt assertions failed on "de un perro")
   then GREEN (11 tests); `pnpm test` 24 files / 208 tests passed; `pnpm lint` clean; `pnpm build` passed on retry
   (same Next.js security-advisory stop on the first run). Migration 0005 not applied to a database here.
-- Follow-up outside T1/T2 edit surface: `src/lib/medications/dates.ts:1` comment still says "the dog's home time zone".
+- Follow-up outside T1/T2 edit surface: `src/lib/medications/dates.ts:1-2` hardcodes `America/Argentina/Buenos_Aires`
+  as "the dog's home time zone"; make it configurable per deployment (stage 3, self-hosting).
+- Review assessment (8a70b6d..7d03ab2): risk medium (package.json), 275 lines, `review_due` false (`under_budget`);
+  stays pending in the slice.
 
 ## Next step
 Apply `supabase/migrations/0005_species.sql`; then stage 2.
