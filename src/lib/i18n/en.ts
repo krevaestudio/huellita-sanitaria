@@ -95,10 +95,12 @@ export const en = {
       copyFailed: "Could not copy. Select the link and copy it by hand.",
       inviteFailed: "Could not create the invite link. Try again.",
     },
-    switcher: {
-      label: "Current pet",
-      switch: "Switch",
+    menu: {
+      currentPet: "Current pet",
+      switchPet: "Switch pet",
       add: "Add pet",
+      edit: "Edit pet and caregivers",
+      account: "Account",
     },
     errors: {
       nameRequired: "Enter the pet's name.",

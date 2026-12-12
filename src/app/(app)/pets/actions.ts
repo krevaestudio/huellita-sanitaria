@@ -66,7 +66,7 @@ export async function updatePet(id: string, formData: FormData): Promise<PetActi
   return { ok: true, redirectTo: "/" };
 }
 
-/** Switches the current pet (form action of the layout's pet switcher). */
+/** Switches the current pet (form action of the header's pet menu). */
 export async function selectPet(formData: FormData): Promise<void> {
   const petId = formData.get("pet_id");
   if (typeof petId === "string" && isUuid(petId)) {

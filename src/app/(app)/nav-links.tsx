@@ -21,7 +21,7 @@ function isActive(pathname: string | null, href: string) {
 /**
  * Main sections as four equal, full-height tap targets with an active state.
  * Below `md` it is a fixed bottom tab bar (thumb reach, safe-area aware); from
- * `md` up it sits in the header row. The pathname is request data, so it streams in behind a Suspense boundary
+ * `md` up it is its own row under the header bar. The pathname is request data, so it streams in behind a Suspense boundary
  * (required by `cacheComponents`); the fallback is the same nav without highlight.
  */
 export function NavLinks() {

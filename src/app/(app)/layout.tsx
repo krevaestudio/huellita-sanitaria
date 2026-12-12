@@ -1,28 +1,26 @@
 import Image from "next/image";
 import Link from "next/link";
 import { t } from "@/lib/i18n";
-import { signOut } from "../actions";
 import { NavLinks } from "./nav-links";
-import { PetSwitcher } from "./pet-switcher";
+import { PetMenu } from "./pet-menu";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex flex-1 flex-col">
       <header className="border-b border-border bg-surface text-foreground">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <Link href="/" className="flex items-center gap-2 text-lg font-semibold">
-            <Image src="/ico.png" alt="" width={32} height={32} className="rounded-lg" priority />
-            {t.appName}
+        {/* One row that never wraps: the app name gives way (truncates, then hides) before the pet menu does. */}
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-2">
+          <Link
+            href="/"
+            className="flex min-h-11 min-w-0 items-center gap-2 rounded-md text-base font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:text-lg"
+          >
+            <Image src="/ico.png" alt="" width={32} height={32} className="shrink-0 rounded-lg" priority />
+            <span className="truncate max-[339px]:sr-only">{t.appName}</span>
           </Link>
-          <PetSwitcher />
-          <form action={signOut}>
-            <button
-              type="submit"
-              className="min-h-11 rounded-md px-3 py-2 text-sm text-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              {t.auth.signOut}
-            </button>
-          </form>
+          <PetMenu />
+        </div>
+        {/* Section nav: its own row from `md` up; below `md` NavLinks is a fixed bottom tab bar. */}
+        <div className="md:mx-auto md:max-w-4xl md:px-4 md:pb-2">
           <NavLinks />
         </div>
       </header>

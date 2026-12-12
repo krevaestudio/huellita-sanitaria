@@ -99,10 +99,12 @@ export const es = {
       copyFailed: "No se pudo copiar. Selecciona el enlace y cópialo manualmente.",
       inviteFailed: "No se pudo crear el enlace de invitación. Intenta nuevamente.",
     },
-    switcher: {
-      label: "Mascota actual",
-      switch: "Cambiar",
+    menu: {
+      currentPet: "Mascota actual",
+      switchPet: "Cambiar de mascota",
       add: "Agregar mascota",
+      edit: "Editar mascota y cuidadores",
+      account: "Cuenta",
     },
     errors: {
       nameRequired: "Ingresa el nombre de la mascota.",

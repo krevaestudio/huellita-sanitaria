@@ -24,8 +24,8 @@ The user also asked for informal Spanish everywhere.
 - Keep current colors, typography and the poodle icon.
 
 ## Tasks
-- [x] T1 Tuteo sweep in Spanish copy (route: delegated, writer: many strings across files) — commit: see T1 evidence
-- [ ] T2 Header redesign with pet menu (route: delegated, writer: 2+ non-trivial files)
+- [x] T1 Tuteo sweep in Spanish copy (route: delegated, writer: many strings across files) — commit db6feb3
+- [x] T2 Header redesign with pet menu (route: delegated, writer: 2+ non-trivial files) — commit: see T2 evidence
 
 ## Acceptance criteria
 - No "usted"/formal imperative left in Spanish UI copy (grep check recorded).
@@ -45,5 +45,19 @@ The user also asked for informal Spanish everywhere.
   "no se puede deshacer", "Tu cuenta todavía no tiene…"); zero second-person formal forms.
   `pnpm test`: 29 files / 239 tests passed; `pnpm lint`: exit 0; `pnpm build`: succeeded.
 
+- T2 evidence: `src/app/(app)/pet-menu.tsx` (server; `<details>` menu with pet forms calling
+  `selectPet`, add/edit links, sign out; account-only trigger when there is no current pet,
+  `getPetChoices` never redirects), `src/app/(app)/menu-disclosure.tsx` (client: closes on outside
+  pointerdown, Escape (refocuses the trigger), focus leaving, link click and form submit, since the
+  layout persists and Cache Components keeps `<details>` state), `src/app/(app)/layout.tsx` (one
+  non-wrapping row; nav on its own row from `md`, bottom tab bar below), old `pet-switcher.tsx`
+  removed, `pets.switcher` keys replaced by `pets.menu` in en/es. Test-first: `src/lib/pets/initial.test.ts`
+  RED (module missing) then GREEN (5 tests) for `petInitial` (grapheme-safe, "?" when blank).
+  `pnpm test`: 30 files / 244 tests passed; `pnpm lint`: exit 0; `pnpm build`: succeeded.
+  Visual check: headless Firefox screenshots of a static harness using the compiled production CSS
+  and the component markup (app pages need a login, not available to the writer) at 360px and
+  1280px: one row at 360px (long pet names and the app name truncate), the open panel fits the
+  screen above the mobile tab bar; at 1280px nav is its own row under the header bar.
+
 ## Next step
-T2.
+Manual check in the real app (signed in): switch pet from the menu, open/close behavior after navigation.
