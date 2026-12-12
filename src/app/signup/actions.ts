@@ -1,0 +1,34 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { MIN_PASSWORD_LENGTH, parseSignup } from "@/lib/auth/signup";
+import { t } from "@/lib/i18n";
+import { fill } from "@/lib/medications/text";
+import { createClient } from "@/lib/supabase/server";
+
+export type SignupState = { error: string | null; checkEmailFor: string | null };
+
+const errors = t.auth.signupErrors;
+
+export async function signUp(_prev: SignupState, formData: FormData): Promise<SignupState> {
+  const parsed = parseSignup(formData);
+  if (!parsed.ok) {
+    return { error: fill(errors[parsed.error], { min: MIN_PASSWORD_LENGTH }), checkEmailFor: null };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signUp(parsed.value);
+  if (error) {
+    if (error.code === "weak_password") return { error: errors.weakPassword, checkEmailFor: null };
+    if (error.code === "user_already_exists" || error.code === "email_exists") {
+      return { error: errors.emailTaken, checkEmailFor: null };
+    }
+    console.error("Sign up failed", error.code, error.message);
+    return { error: errors.failed, checkEmailFor: null };
+  }
+
+  // No session means the project requires email confirmation before signing in.
+  if (!data.session) return { error: null, checkEmailFor: parsed.value.email };
+
+  redirect("/");
+}
