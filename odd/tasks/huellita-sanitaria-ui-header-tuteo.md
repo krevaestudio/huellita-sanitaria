@@ -30,7 +30,7 @@ The user also asked for informal Spanish everywhere.
 - [x] T3 Species icon avatar instead of the name initial in the pet menu (route: delegated) — commit 50a3929
 - [x] T4 Show who is signed in (email) in the account menu (route: delegated) — commit fa8e65b
 
-- [ ] T5 About page: origin, what it is, why it is open source, closing dedication to Duque (route: delegated)
+- [x] T5 About page: origin, what it is, why it is open source, closing dedication to Duque (route: delegated)
 
 ## Added decisions (user request 2026-12-12)
 - Pet avatars use a species icon (lucide-react, ISC license): dog=Dog, cat=Cat, bird=Bird,
@@ -87,6 +87,18 @@ The user also asked for informal Spanish everywhere.
   `pnpm test`: 30 files / 248 passed; `pnpm lint`: exit 0; `pnpm build`: succeeded.
   Visual check: headless Firefox, static harness with the compiled production CSS and the menu markup,
   360px: species icons legible in the round avatars, long email truncates inside the panel.
+
+- T5 evidence (commit da7c65d): public `/about` (`src/app/about/page.tsx`, outside `(app)`, login-page
+  tokens, `/ico.png`, `max-w-[40rem]`, `leading-relaxed`, "Volver" link to `/`, dedication centered,
+  italic, with a PawPrint icon under a divider); `/about` added to `PUBLIC_PATHS` in
+  `src/lib/supabase/proxy.ts` (signed-in users are not redirected away; only /login and /signup are);
+  copy under `about` in en/es (sections array + title/link/back/dedication) plus `pets.menu.about`;
+  "Acerca de" link under the login and signup cards; "Acerca de Huellita Sanitaria" item (lucide `Info`)
+  above the account section in both menu states. Metadata title from `about.title`
+  (`<title>Acerca de Huellita Sanitaria</title>` observed). No meaningful RED (static copy).
+  `curl http://localhost:3100/about` signed out: 200; HTML contains the dedication text; /login HTML
+  links to /about. `pnpm test`: 30 files / 248 passed; `pnpm lint`: exit 0; `pnpm build`: succeeded
+  (`/about` static). Visual check: headless Firefox against the dev server at 360px.
 
 ## Next step
 Manual check in the real app (signed in): switch pet from the menu, open/close behavior after navigation.
