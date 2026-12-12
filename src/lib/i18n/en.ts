@@ -20,6 +20,7 @@ export const en = {
         body: "Duque is gone, but what we learned caring for him can help others going through the same. That is why the code is open: anyone can copy it, make their own version, install it on a server and use their own database to run a version of their own. No subscriptions, no payments, no data collection. Huellita Sanitaria is free.",
       },
     ],
+    photoAlt: "Duque, a white toy poodle, sleeping curled up on a blanket",
     dedication: "For Duque, who taught us the true meaning of pure love and to care with patience. Every little paw print saved here carries a bit of his.",
   },
   nav: {

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, PawPrint } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { t } from "@/lib/i18n";
 
 const a = t.about;
@@ -35,7 +35,14 @@ export default function AboutPage() {
         </div>
 
         <footer className="mt-10 border-t border-border pt-8 text-center">
-          <PawPrint aria-hidden focusable="false" size={20} className="mx-auto mb-3 text-accent" />
+          <Image
+            src="/duque.webp"
+            alt={a.photoAlt}
+            width={800}
+            height={800}
+            sizes="(min-width: 640px) 16rem, 12rem"
+            className="mx-auto mb-5 size-48 rounded-2xl object-cover shadow-sm sm:size-64"
+          />
           <p className="mx-auto max-w-[28rem] text-base leading-relaxed text-pretty text-foreground/80 italic">
             {a.dedication}
           </p>

@@ -24,6 +24,7 @@ export const es = {
         body: "Duque ya no está, pero lo que aprendimos cuidándolo puede servirle a otras personas que están pasando por lo mismo. Por eso el código es abierto: cualquiera puede copiarlo, hacer su propia versión, instalarlo en un servidor y usar su propia base de datos para tener una versión propia. Sin suscripciones, sin pagos, sin recopilación de datos. Huellita Sanitaria es libre.",
       },
     ],
+    photoAlt: "Duque, un caniche toy blanco, durmiendo acurrucado sobre una manta",
     dedication: "Para Duque, que nos enseñó el verdadero significado del amor puro y a cuidar con paciencia. Cada huellita guardada acá lleva un poco de la suya.",
   },
   nav: {

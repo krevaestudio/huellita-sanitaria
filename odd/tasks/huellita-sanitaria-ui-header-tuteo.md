@@ -113,3 +113,6 @@ Manual check in the real app (signed in): switch pet from the menu, open/close b
 - About copy revised by the user (parent, inline): "Por qué es libre" closing and dedication
   updated in es/en. `pnpm test` 248 passed; `pnpm lint` clean; `/about` serves the new text.
 - Backlog (user, later): donations section.
+- About photo (parent, inline, user request): `public/duque.webp` from the user's photo, resized to
+  800px and metadata stripped (only an ICC profile was present; no EXIF/GPS); shown above the
+  dedication with es/en alt text. `pnpm test` 248 passed; lint clean; build passed; 360px screenshot ok.
