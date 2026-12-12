@@ -1,5 +1,8 @@
 // Hand-written to match supabase/migrations (0001_init.sql through 0006_multi_pet.sql) (Supabase `Database` type shape).
-// Regenerate with `supabase gen types typescript` once the CLI is linked, and keep it in sync with migrations.
+// Checked against `supabase gen types typescript --local` (CLI 3.6). Intentional differences:
+// create_pet's optional args accept null and try_uuid returns `string | null` (the generator
+// types neither as nullable); the generated graphql_public schema, Relationships and Constants
+// are omitted because the app does not use them.
 
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
@@ -21,7 +24,7 @@ export type Database = {
         Insert: {
           id?: string;
           name: string;
-          species?: string;
+          species: string;
           breed?: string | null;
           sex?: string | null;
           birth_date?: string | null;
