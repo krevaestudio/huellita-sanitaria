@@ -6,7 +6,7 @@ export type CurrentPet = Pick<Tables<"pets">, "id" | "name" | "species" | "breed
 
 export type PetContext = {
   supabase: Awaited<ReturnType<typeof createClient>>;
-  /** `null` when the user is not a member of any household. */
+  /** `null` only when the lookup failed (users without pets are sent to `/pets/new`). */
   pet: CurrentPet | null;
   /** True when the lookup itself failed (already logged). */
   error: boolean;
@@ -14,7 +14,8 @@ export type PetContext = {
 
 /**
  * Requires a session and loads the first pet the user can see (multi-pet
- * selection comes later). Must be called from a component inside <Suspense>.
+ * selection comes later). Users without any pet are redirected to create one.
+ * Must be called from a component inside <Suspense>.
  */
 export async function getCurrentPet(): Promise<PetContext> {
   const supabase = await createClient();
@@ -32,5 +33,6 @@ export async function getCurrentPet(): Promise<PetContext> {
     console.error("Failed to load pet", error);
     return { supabase, pet: null, error: true };
   }
+  if (!pet) redirect("/pets/new");
   return { supabase, pet, error: false };
 }

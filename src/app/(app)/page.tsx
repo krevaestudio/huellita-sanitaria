@@ -40,7 +40,12 @@ async function Dashboard() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-3xl font-semibold text-foreground">{pet.name}</h1>
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-3xl font-semibold text-foreground">{pet.name}</h1>
+          <Link href={`/pets/${pet.id}/edit`} aria-label={t.pets.editTitle} className={panelLinkClass}>
+            {t.pets.edit}
+          </Link>
+        </div>
         {details.length > 0 && <p className="mt-1 text-muted">{details.join(" · ")}</p>}
       </header>
 
