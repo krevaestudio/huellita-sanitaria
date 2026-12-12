@@ -18,6 +18,7 @@ describe("inviteErrorKey", () => {
     expect(inviteErrorKey("invite_not_found")).toBe("notFound");
     expect(inviteErrorKey("invite_used")).toBe("used");
     expect(inviteErrorKey("invite_expired")).toBe("expired");
+    expect(inviteErrorKey("invite_revoked")).toBe("revoked");
   });
   it("treats anything else as a generic failure", () => {
     expect(inviteErrorKey("not_authenticated")).toBe("failed");

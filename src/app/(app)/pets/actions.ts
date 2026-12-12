@@ -8,6 +8,7 @@ import { t } from "@/lib/i18n";
 import { setCurrentPetCookie } from "@/lib/pet";
 import { parsePetForm } from "@/lib/pets/form";
 import { inviteOrigin, inviteUrl } from "@/lib/pets/invites";
+import { memberErrorKey } from "@/lib/pets/members";
 import { createClient } from "@/lib/supabase/server";
 import { errorSummary } from "@/lib/security/log";
 
@@ -113,4 +114,99 @@ export async function createInvite(petId: string): Promise<InviteResult> {
   }
 
   return { ok: true, url: inviteUrl(origin, token), expiresAt: invite.expires_at };
+}
+
+export type MemberActionResult = { ok: true } | { ok: false; error: string };
+
+const memberErrors = t.pets.members.errors;
+
+function memberFailure(context: string, petId: string, error: { message?: string } | null): MemberActionResult {
+  const key = memberErrorKey(error?.message);
+  if (key === "failed") console.error(context, petId, errorSummary(error));
+  return { ok: false, error: memberErrors[key] };
+}
+
+function revalidatePet(petId: string) {
+  revalidatePath(`/pets/${petId}/edit`);
+  revalidatePath("/", "layout");
+}
+
+/** Owner removes a caregiver (the RPC checks ownership). */
+export async function removeMember(petId: string, userId: string): Promise<MemberActionResult> {
+  if (!isUuid(petId) || !isUuid(userId)) return { ok: false, error: memberErrors.failed };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("remove_pet_member", { p_pet_id: petId, p_user_id: userId });
+  if (error) return memberFailure("Failed to remove member", petId, error);
+  revalidatePet(petId);
+  return { ok: true };
+}
+
+/** Owner hands ownership to another member and becomes a caregiver. */
+export async function transferOwnership(petId: string, userId: string): Promise<MemberActionResult> {
+  if (!isUuid(petId) || !isUuid(userId)) return { ok: false, error: memberErrors.failed };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("transfer_pet_ownership", { p_pet_id: petId, p_user_id: userId });
+  if (error) return memberFailure("Failed to transfer ownership", petId, error);
+  revalidatePet(petId);
+  return { ok: true };
+}
+
+/** Owner revokes a pending invite link. */
+export async function revokeInvite(petId: string, inviteId: string): Promise<MemberActionResult> {
+  if (!isUuid(petId) || !isUuid(inviteId)) return { ok: false, error: memberErrors.failed };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("revoke_pet_invite", { p_invite_id: inviteId });
+  if (error) return memberFailure("Failed to revoke invite", petId, error);
+  revalidatePet(petId);
+  return { ok: true };
+}
+
+/** A caregiver leaves the pet and goes back to the dashboard (another pet, or pet creation). */
+export async function leavePet(petId: string): Promise<MemberActionResult> {
+  if (!isUuid(petId)) return { ok: false, error: memberErrors.failed };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("leave_pet", { p_pet_id: petId });
+  if (error) return memberFailure("Failed to leave pet", petId, error);
+  revalidatePath("/", "layout");
+  redirect("/");
+}
+
+/**
+ * Owner deletes the pet. Storage objects go first: once the pet row is gone, storage RLS no
+ * longer lets anyone reach its folder. The row delete cascades to records, members and invites.
+ */
+export async function deletePet(petId: string): Promise<MemberActionResult> {
+  if (!isUuid(petId)) return { ok: false, error: memberErrors.failed };
+  const supabase = await createClient();
+
+  const { data: isOwner, error: ownerError } = await supabase.rpc("is_pet_owner", { target_pet: petId });
+  if (ownerError) return memberFailure("Failed to check pet owner", petId, ownerError);
+  if (!isOwner) return { ok: false, error: memberErrors.notOwner };
+
+  const [{ data: docs, error: docsError }, { data: listed, error: listError }] = await Promise.all([
+    supabase.from("documents").select("storage_path").eq("pet_id", petId),
+    // Also catches objects whose row insert failed (orphans) in the pet folder.
+    supabase.storage.from("documents").list(petId, { limit: 1000 }),
+  ]);
+  if (docsError || listError) {
+    console.error("Failed to list pet files before delete", petId, errorSummary(docsError ?? listError));
+    return { ok: false, error: memberErrors.failed };
+  }
+  const paths = new Set([
+    ...(docs ?? []).map((doc) => doc.storage_path),
+    ...(listed ?? []).filter((item) => item.id).map((item) => `${petId}/${item.name}`),
+  ]);
+  if (paths.size > 0) {
+    const { error: removeError } = await supabase.storage.from("documents").remove([...paths]);
+    if (removeError) {
+      console.error("Failed to remove pet files", petId, errorSummary(removeError));
+      return { ok: false, error: memberErrors.failed };
+    }
+  }
+
+  const { data, error } = await supabase.from("pets").delete().eq("id", petId).select("id").maybeSingle();
+  if (error || !data) return memberFailure("Failed to delete pet", petId, error);
+
+  revalidatePath("/", "layout");
+  redirect("/");
 }

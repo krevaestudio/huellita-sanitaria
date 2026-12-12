@@ -5,9 +5,11 @@ import { isUuid } from "@/lib/documents/metadata";
 import { t } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { backLinkClass } from "../../../styles";
-import { updatePet } from "../../actions";
+import { deletePet, leavePet, removeMember, revokeInvite, transferOwnership, updatePet } from "../../actions";
 import { PetForm } from "../../pet-form";
+import { ConfirmAction } from "./confirm-action";
 import { InvitePanel } from "./invite-panel";
+import { PendingInviteList } from "./pending-invite-list";
 import { errorSummary } from "@/lib/security/log";
 
 const p = t.pets;
@@ -79,32 +81,131 @@ async function Members({
   // RLS lets members read their pets' memberships. Emails live in auth.users and are not exposed.
   const { data: members, error } = await supabase
     .from("pet_members")
-    .select("user_id, display_name")
+    .select("user_id, display_name, role")
     .eq("pet_id", petId)
     .order("created_at");
   if (error) console.error("Failed to load pet members", petId, errorSummary(error));
 
+  const isOwner = members?.some((member) => member.user_id === userId && member.role === "owner") ?? false;
+
   return (
-    <section aria-labelledby="pet-members-title" className="space-y-3 rounded-xl border border-border bg-surface p-4">
-      <h2 id="pet-members-title" className="text-lg font-semibold text-foreground">
-        {m.title}
-      </h2>
-      <p className="text-sm text-muted">{m.description}</p>
-      {error || !members ? (
+    <>
+      <section aria-labelledby="pet-members-title" className="space-y-3 rounded-xl border border-border bg-surface p-4">
+        <h2 id="pet-members-title" className="text-lg font-semibold text-foreground">
+          {m.title}
+        </h2>
+        <p className="text-sm text-muted">{m.description}</p>
+        {error || !members ? (
+          <p role="alert" className="text-sm text-danger">
+            {m.loadError}
+          </p>
+        ) : (
+          <ul className="divide-y divide-border">
+            {members.map((member) => {
+              const self = member.user_id === userId;
+              return (
+                <li key={member.user_id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-foreground">
+                  <span>
+                    {member.display_name || m.unnamed}
+                    {self && <span className="text-sm text-muted"> ({m.you})</span>}{" "}
+                    <span className="ml-1 rounded-full border border-border px-2 py-0.5 text-xs text-muted">
+                      {member.role === "owner" ? m.ownerBadge : m.caregiverBadge}
+                    </span>
+                  </span>
+                  {isOwner && !self && (
+                    <span className="flex flex-wrap gap-2">
+                      <ConfirmAction
+                        label={m.makeOwner}
+                        question={m.makeOwnerConfirm}
+                        pendingLabel={m.transferring}
+                        action={transferOwnership.bind(null, petId, member.user_id)}
+                      />
+                      <ConfirmAction
+                        label={m.remove}
+                        question={m.removeConfirm}
+                        pendingLabel={m.removing}
+                        action={removeMember.bind(null, petId, member.user_id)}
+                      />
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {isOwner ? (
+          <>
+            <PendingInvites petId={petId} supabase={supabase} />
+            <InvitePanel petId={petId} />
+          </>
+        ) : (
+          members && (
+            <>
+              <p className="text-sm text-muted">{m.ownerOnlyInvites}</p>
+              <ConfirmAction
+                label={m.leave}
+                question={m.leaveConfirm}
+                pendingLabel={m.leaving}
+                action={leavePet.bind(null, petId)}
+                variant="button"
+              />
+            </>
+          )
+        )}
+      </section>
+      {isOwner && (
+        <section aria-labelledby="pet-danger-title" className="space-y-3 rounded-xl border border-danger bg-surface p-4">
+          <h2 id="pet-danger-title" className="text-lg font-semibold text-foreground">
+            {m.dangerTitle}
+          </h2>
+          <p className="text-sm text-muted">{m.deleteHelp}</p>
+          <ConfirmAction
+            label={m.deletePet}
+            question={m.deleteHelp}
+            confirmLabel={m.deleteConfirm}
+            pendingLabel={m.deleting}
+            action={deletePet.bind(null, petId)}
+            variant="button"
+          />
+        </section>
+      )}
+    </>
+  );
+}
+
+async function PendingInvites({
+  petId,
+  supabase,
+}: {
+  petId: string;
+  supabase: Awaited<ReturnType<typeof createClient>>;
+}) {
+  // Only the owner can read invites (RLS). Request-time clock: this component is dynamic.
+  const { data: invites, error } = await supabase
+    .from("pet_invites")
+    .select("id, created_at, expires_at")
+    .eq("pet_id", petId)
+    .is("accepted_at", null)
+    .is("revoked_at", null)
+    .gt("expires_at", new Date().toISOString())
+    .order("created_at", { ascending: false });
+  if (error) console.error("Failed to load pet invites", petId, errorSummary(error));
+
+  return (
+    <div className="space-y-2">
+      <h3 className="text-sm font-semibold text-foreground">{m.pendingInvites}</h3>
+      {error || !invites ? (
         <p role="alert" className="text-sm text-danger">
           {m.loadError}
         </p>
       ) : (
-        <ul className="divide-y divide-border">
-          {members.map((member) => (
-            <li key={member.user_id} className="py-2 text-foreground">
-              {member.display_name || m.unnamed}
-              {member.user_id === userId && <span className="text-sm text-muted"> ({m.you})</span>}
-            </li>
-          ))}
-        </ul>
+        <PendingInviteList
+          invites={invites.map((invite) => ({
+            ...invite,
+            revoke: revokeInvite.bind(null, petId, invite.id),
+          }))}
+        />
       )}
-      <InvitePanel petId={petId} />
-    </section>
+    </div>
   );
 }

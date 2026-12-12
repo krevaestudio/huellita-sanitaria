@@ -5,7 +5,7 @@ export function isInviteToken(value: string): boolean {
   return TOKEN_RE.test(value);
 }
 
-export type InviteErrorKey = "notFound" | "used" | "expired" | "failed";
+export type InviteErrorKey = "notFound" | "used" | "revoked" | "expired" | "failed";
 
 /** Maps the stable error codes raised by `accept_pet_invite` to copy keys. */
 export function inviteErrorKey(message: string | undefined): InviteErrorKey {
@@ -14,6 +14,8 @@ export function inviteErrorKey(message: string | undefined): InviteErrorKey {
       return "notFound";
     case "invite_used":
       return "used";
+    case "invite_revoked":
+      return "revoked";
     case "invite_expired":
       return "expired";
     default:

@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(18);
+select plan(19);
 
 -- A owns the pet; B and C are not members yet.
 insert into auth.users (id, email) values
@@ -12,8 +12,8 @@ insert into auth.users (id, email) values
   ('33333333-3333-3333-3333-333333333333', 'c@example.test');
 insert into public.pets (id, name, species) values
   ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'Pet A', 'dog');
-insert into public.pet_members (pet_id, user_id) values
-  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '11111111-1111-1111-1111-111111111111');
+insert into public.pet_members (pet_id, user_id, role) values
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '11111111-1111-1111-1111-111111111111', 'owner');
 
 -- Fixed-token invites for the accept cases.
 insert into public.pet_invites (pet_id, token, created_by, created_at, expires_at, accepted_by, accepted_at) values
@@ -46,11 +46,11 @@ select throws_ok($$select public.create_pet_invite('aaaaaaaa-aaaa-aaaa-aaaa-aaaa
 select set_config('request.jwt.claims',
   '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
 select matches(public.create_pet_invite('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'), '^[0-9a-f]{64}$',
-  'a member creates an invite and gets a 64-hex token');
+  'the owner creates an invite and gets a 64-hex token');
 select results_eq(
   $$select count(*)::int from public.pet_invites
     where created_by = '11111111-1111-1111-1111-111111111111' and expires_at > now()$$,
-  $$values (3)$$, 'the member sees the pet invites, including the new one');
+  $$values (3)$$, 'the owner sees the pet invites, including the new one');
 
 -- An existing member accepting an invite gets the pet id back without consuming it.
 select is(public.accept_pet_invite('tok-for-member'), 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'::uuid,
@@ -67,9 +67,7 @@ select is(public.accept_pet_invite('tok-valid'), 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaa
   'accepting a valid invite returns the pet id');
 select results_eq($$select name from public.pets$$, $$values ('Pet A')$$,
   'after accepting, B can see the pet');
-select results_eq(
-  $$select accepted_by from public.pet_invites where token = 'tok-valid'$$,
-  $$values ('22222222-2222-2222-2222-222222222222'::uuid)$$, 'the invite is marked as used by B');
+select is_empty($$select 1 from public.pet_invites$$, 'B, a caregiver, cannot read the invite tokens');
 select is(public.accept_pet_invite('tok-valid'), 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'::uuid,
   'accepting the same invite again as the new member returns the pet id');
 select results_eq(
@@ -95,6 +93,9 @@ select throws_ok($$select public.accept_pet_invite('tok-for-member')$$, '28000',
   'accept requires a user id');
 
 reset role;
+select results_eq(
+  $$select accepted_by from public.pet_invites where token = 'tok-valid'$$,
+  $$values ('22222222-2222-2222-2222-222222222222'::uuid)$$, 'the invite is marked as used by B');
 select results_eq(
   $$select count(*)::int from public.pet_members where pet_id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'$$,
   $$values (2)$$, 'the pet has exactly A and B as members');

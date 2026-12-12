@@ -66,18 +66,21 @@ export type Database = {
           user_id: string;
           display_name: string | null;
           created_at: string;
+          role: "owner" | "caregiver";
         };
         Insert: {
           pet_id: string;
           user_id: string;
           display_name?: string | null;
           created_at?: string;
+          role?: "owner" | "caregiver";
         };
         Update: {
           pet_id?: string;
           user_id?: string;
           display_name?: string | null;
           created_at?: string;
+          role?: "owner" | "caregiver";
         };
         Relationships: [
           {
@@ -99,6 +102,7 @@ export type Database = {
           expires_at: string;
           accepted_by: string | null;
           accepted_at: string | null;
+          revoked_at: string | null;
         };
         Insert: {
           id?: string;
@@ -109,6 +113,7 @@ export type Database = {
           expires_at?: string;
           accepted_by?: string | null;
           accepted_at?: string | null;
+          revoked_at?: string | null;
         };
         Update: {
           id?: string;
@@ -119,6 +124,7 @@ export type Database = {
           expires_at?: string;
           accepted_by?: string | null;
           accepted_at?: string | null;
+          revoked_at?: string | null;
         };
         Relationships: [
           {
@@ -567,6 +573,26 @@ export type Database = {
       is_pet_member: {
         Args: { target_pet: string };
         Returns: boolean;
+      };
+      is_pet_owner: {
+        Args: { target_pet: string };
+        Returns: boolean;
+      };
+      leave_pet: {
+        Args: { p_pet_id: string };
+        Returns: undefined;
+      };
+      remove_pet_member: {
+        Args: { p_pet_id: string; p_user_id: string };
+        Returns: undefined;
+      };
+      revoke_pet_invite: {
+        Args: { p_invite_id: string };
+        Returns: undefined;
+      };
+      transfer_pet_ownership: {
+        Args: { p_pet_id: string; p_user_id: string };
+        Returns: undefined;
       };
       try_uuid: {
         Args: { value: string };
