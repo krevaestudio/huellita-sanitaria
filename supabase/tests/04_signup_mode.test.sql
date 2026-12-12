@@ -31,7 +31,9 @@ grant execute on function pg_temp.signup_event(jsonb) to anon, authenticated;
 -- Settings
 -- ---------------------------------------------------------------------------
 select is((select count(*)::int from public.app_settings), 1, 'app_settings has exactly one row');
-select is((select signup_mode from public.app_settings), 'open', 'signup is open by default');
+select ok((select signup_mode from public.app_settings) in ('open', 'invite_only'), 'signup mode has a valid value');
+-- Pin the mode for the rest of this file (new installs default to invite_only; see 08).
+update public.app_settings set signup_mode = 'open';
 select throws_ok($$insert into public.app_settings (id) values (false)$$, '23514', null,
   'app_settings cannot hold a second row');
 

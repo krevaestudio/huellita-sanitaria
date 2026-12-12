@@ -7,8 +7,9 @@
 -- Single-row settings table: the primary key can only be `true`.
 create table public.app_settings (
   id boolean primary key default true check (id),
-  signup_mode text not null default 'open' check (signup_mode in ('open', 'invite_only'))
+  signup_mode text not null default 'invite_only' check (signup_mode in ('open', 'invite_only'))
 );
+-- New installs start invite-only; the first account may still sign up (bootstrap, see 0009).
 insert into public.app_settings default values;
 
 -- RLS on with no policies for anon/authenticated: clients read the mode via get_signup_mode().
