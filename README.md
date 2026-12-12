@@ -152,6 +152,7 @@ Cada mascota tiene un **dueño** (quien la creó) y puede tener **cuidadores** (
 | Transferir la titularidad a otro cuidador | Sí | No |
 | Eliminar registros y documentos (con sus archivos) | Sí | Sí |
 | Eliminar la mascota (con todos sus documentos y registros) | Sí | No |
+| Ver el historial de cambios | Sí | No |
 | Dejar la mascota | Primero debe transferir la titularidad | Sí |
 
 Todo se gestiona desde la página de edición de la mascota. Las reglas viven en la base de datos
@@ -162,6 +163,20 @@ cuenta del dueño, el cuidador más antiguo pasa a serlo.
 
 Ojo: un cuidador puede editar **y eliminar** cualquier registro o documento de la mascota (y su
 archivo). Invita solo a personas de confianza.
+
+### Historial de cambios
+
+La base de datos registra quién agregó, editó o borró cada registro de la mascota: sus datos,
+documentos, medicamentos y dosis, pedidos de estudio, resultados, diagnósticos y análisis con IA.
+Por ejemplo: "Caro borró el documento «Análisis de marzo»". El dueño lo ve desde la página de
+edición de la mascota, en **Ver historial de cambios** (los últimos 200 cambios).
+
+- Lo escriben triggers de la base (migración `0011`): ninguna cuenta, ni siquiera la del dueño,
+  puede agregar, editar ni borrar entradas, y los cuidadores no pueden leerlas.
+- Cada entrada guarda el nombre de quien hizo el cambio (su nombre de cuidador o, si no tiene, el
+  email de su cuenta) y el nombre del registro, así se sigue leyendo aunque después se borren.
+- Lo que se borra en cascada (por ejemplo, los resultados de un documento borrado) queda cubierto
+  por la entrada del registro principal. Si se elimina la mascota, se elimina también su historial.
 
 ## Modos de registro
 
@@ -237,7 +252,7 @@ Elige una opción:
 | Opción | Cómo |
 | --- | --- |
 | **CLI (recomendada)** | `npx supabase link --project-ref <tu-project-ref>` y luego `npx supabase db push` |
-| **Editor SQL** | Ejecuta cada archivo de `supabase/migrations/` en orden (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`; la `0003` no existe). |
+| **Editor SQL** | Ejecuta cada archivo de `supabase/migrations/` en orden (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`, `0011`; la `0003` no existe). |
 
 Las migraciones crean las tablas, las políticas de RLS, el bucket privado `documents` y la
 configuración del modo de registro con la función de su hook.
@@ -317,7 +332,7 @@ compartirla, abre la página de edición de la mascota y crea un enlace de invit
 | `pnpm db:start` | Inicia Supabase local (Docker). |
 | `pnpm db:stop` | Detiene Supabase local. |
 | `pnpm db:reset` | Recrea la base local y vuelve a aplicar las migraciones. |
-| `pnpm db:test` | Pruebas de base de datos con pgTAP (`supabase/tests/`): aislamiento por RLS, creación de mascotas, invitaciones, modos de registro. Requiere `pnpm db:start`. |
+| `pnpm db:test` | Pruebas de base de datos con pgTAP (`supabase/tests/`): aislamiento por RLS, creación de mascotas, invitaciones, modos de registro, historial de cambios. Requiere `pnpm db:start`. |
 
 Antes de abrir un pull request:
 

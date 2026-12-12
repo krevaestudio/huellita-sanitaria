@@ -564,6 +564,38 @@ export const en = {
     saveOne: "Save 1 result",
     viewResults: "View results",
   },
+  activity: {
+    title: "Change history",
+    back: "Back to pet",
+    loading: "Loading history…",
+    description: "Who added, edited or deleted this pet's records. Only you, as the owner, can see it.",
+    sectionTitle: "Change history",
+    sectionHelp: "See who added, edited or deleted records. Only the owner can see it.",
+    link: "View change history",
+    empty: "No changes recorded yet.",
+    loadError: "The history could not be loaded.",
+    ownerOnly: "Only the pet's owner can see the change history.",
+    limitNote: "Showing the latest {count} changes.",
+    someone: "Someone",
+    you: "you",
+    untitled: "untitled",
+    unknownChange: "{actor} made a change",
+    actions: {
+      created: "{actor} added {item}",
+      updated: "{actor} edited {item}",
+      deleted: "{actor} deleted {item}",
+    },
+    entities: {
+      pet: "the pet «{label}»",
+      document: "the document «{label}»",
+      medication: "the medication «{label}»",
+      medication_regimen: "a dose of «{label}»",
+      study_order: "the study order «{label}»",
+      lab_result: "the result «{label}»",
+      diagnosis: "the diagnosis «{label}»",
+      ai_analysis: "an AI analysis «{label}»",
+    },
+  },
 } as const;
 
 export type Dictionary = typeof en;

@@ -154,6 +154,17 @@ async function Members({
         )}
       </section>
       {isOwner && (
+        <section aria-labelledby="pet-activity-title" className="space-y-3 rounded-xl border border-border bg-surface p-4">
+          <h2 id="pet-activity-title" className="text-lg font-semibold text-foreground">
+            {t.activity.sectionTitle}
+          </h2>
+          <p className="text-sm text-muted">{t.activity.sectionHelp}</p>
+          <Link href={`/pets/${petId}/activity`} className="inline-flex min-h-11 items-center font-medium text-accent hover:underline">
+            {t.activity.link}
+          </Link>
+        </section>
+      )}
+      {isOwner && (
         <section aria-labelledby="pet-danger-title" className="space-y-3 rounded-xl border border-danger bg-surface p-4">
           <h2 id="pet-danger-title" className="text-lg font-semibold text-foreground">
             {m.dangerTitle}

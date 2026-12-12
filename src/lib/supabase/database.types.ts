@@ -537,6 +537,51 @@ export type Database = {
           },
         ];
       };
+      // 0011_activity_log.sql: written by triggers only; owners can read, nobody can write.
+      activity_log: {
+        Row: {
+          id: number;
+          pet_id: string;
+          actor_id: string | null;
+          actor_name: string | null;
+          action: string;
+          entity_type: string;
+          entity_id: string;
+          entity_label: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: never;
+          pet_id: string;
+          actor_id?: string | null;
+          actor_name?: string | null;
+          action: string;
+          entity_type: string;
+          entity_id: string;
+          entity_label?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: never;
+          pet_id?: string;
+          actor_id?: string | null;
+          actor_name?: string | null;
+          action?: string;
+          entity_type?: string;
+          entity_id?: string;
+          entity_label?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "activity_log_pet_id_fkey";
+            columns: ["pet_id"];
+            isOneToOne: false;
+            referencedRelation: "pets";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;

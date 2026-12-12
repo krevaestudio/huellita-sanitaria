@@ -151,6 +151,7 @@ Every pet has one **owner** (whoever created it) and can have **caregivers** (in
 | Transfer ownership to a caregiver | Yes | No |
 | Delete records and documents (with their files) | Yes | Yes |
 | Delete the pet (with all its documents and records) | Yes | No |
+| See the change history | Yes | No |
 | Leave the pet | Must transfer ownership first | Yes |
 
 Everything is managed from the pet's edit page. The rules live in the database (migration
@@ -161,6 +162,20 @@ becomes the owner.
 
 Note: a caregiver can edit **and delete** any of the pet's records or documents (and their
 files). Only invite people you trust.
+
+### Change history
+
+The database records who added, edited or deleted each of the pet's records: its profile,
+documents, medications and doses, study orders, lab results, diagnoses and AI analyses. For
+example: "Caro deleted the document «March blood test»". The owner sees it from the pet's edit
+page, under **View change history** (the latest 200 changes).
+
+- Database triggers write it (migration `0011`): no account, not even the owner's, can add, edit
+  or delete entries, and caregivers cannot read them.
+- Each entry keeps the name of whoever made the change (their caregiver name or, without one, their
+  account email) and the record's name, so it stays readable after either is deleted.
+- Rows deleted by a cascade (for example, the results of a deleted document) are covered by the
+  main record's entry. Deleting the pet deletes its history too.
 
 ## Signup modes
 
@@ -234,7 +249,7 @@ Pick one:
 | Option | How |
 | --- | --- |
 | **CLI (recommended)** | `npx supabase link --project-ref <your-project-ref>`, then `npx supabase db push` |
-| **SQL editor** | Run each file in `supabase/migrations/` in filename order (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`; there is no `0003`). |
+| **SQL editor** | Run each file in `supabase/migrations/` in filename order (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`, `0011`; there is no `0003`). |
 
 The migrations create the tables, the RLS policies, the private `documents` storage bucket and
 the signup mode setting with its auth hook function.
@@ -307,7 +322,7 @@ pet's edit page and create an invite link.
 | `pnpm db:start` | Start the local Supabase stack (Docker). |
 | `pnpm db:stop` | Stop the local Supabase stack. |
 | `pnpm db:reset` | Recreate the local database and re-apply the migrations. |
-| `pnpm db:test` | pgTAP database tests (`supabase/tests/`): RLS isolation, pet creation, invites, signup modes. Needs `pnpm db:start`. |
+| `pnpm db:test` | pgTAP database tests (`supabase/tests/`): RLS isolation, pet creation, invites, signup modes, change history. Needs `pnpm db:start`. |
 
 Before opening a pull request:
 
