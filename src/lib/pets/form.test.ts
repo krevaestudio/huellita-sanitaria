@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_WEIGHT_KG, parsePetForm } from "./form";
+import { MAX_BREED_LENGTH, MAX_NAME_LENGTH, MAX_NOTES_LENGTH, MAX_WEIGHT_KG, parsePetForm } from "./form";
 
 const form = (fields: Record<string, string>) => {
   const data = new FormData();
@@ -49,5 +49,15 @@ describe("parsePetForm", () => {
       expect(parsePetForm(form({ ...minimal, weight_kg }))).toEqual({ ok: false, error: "invalidWeight" });
     }
     expect(parsePetForm(form({ ...minimal, weight_kg: "12.345" }))).toMatchObject({ ok: true, value: { weight_kg: 12.35 } });
+  });
+  it("caps text fields at the database limits", () => {
+    const result = parsePetForm(
+      form({ ...minimal, name: "n".repeat(MAX_NAME_LENGTH + 5), breed: "b".repeat(MAX_BREED_LENGTH + 5), notes: "x".repeat(MAX_NOTES_LENGTH + 5) }),
+    );
+    expect(result).toMatchObject({
+      ok: true,
+      value: { name: "n".repeat(MAX_NAME_LENGTH), breed: "b".repeat(MAX_BREED_LENGTH), notes: "x".repeat(MAX_NOTES_LENGTH) },
+    });
+    expect([MAX_NAME_LENGTH, MAX_BREED_LENGTH, MAX_NOTES_LENGTH]).toEqual([200, 100, 2000]);
   });
 });

@@ -47,6 +47,7 @@ directly into main (no PRs); branch `feat/stage-2-multi-pet` is based on
 - [x] T1 Migration 0006: create_pet, pet_invites, create/accept invite RPCs, RLS (route: delegated, writer trigger) — commit 57ff37e
 - [x] T2 Signup page + action, link from login (route: delegated; proxy fix inline) — commits 6392e90, see proxy fix below
 - [x] T3 Create/edit pet pages + onboarding redirect when no pets (route: delegated) — commit 88dadc3
+- [x] F1 Harden 0006 after independent review (route: delegated) — see Progress
 - [ ] T4 Current pet cookie + switcher in layout (route: delegated)
 - [ ] T5 Invite link creation + accept page (route: delegated)
 
@@ -84,6 +85,18 @@ directly into main (no PRs); branch `feat/stage-2-multi-pet` is based on
 
 - T2 closure (parent, inline): `/signup` added to `PUBLIC_PATHS` in `src/lib/supabase/proxy.ts`;
   authenticated users on `/signup` go to `/`. `pnpm test` 220 passed; `pnpm lint` clean; `pnpm build` passed.
+- F1 (review fix, 0006 edited in place; not applied anywhere yet): `accept_pet_invite` inserts
+  with `on conflict (pet_id, user_id) do nothing` and consumes the invite only when a row was
+  inserted (`get diagnostics`), so concurrent accepts of two invites for one pet no longer hit
+  23505. `create_pet` raises `invalid_species` (22023) for null/unsupported species. `pets` gets
+  `not valid` length checks (name 1-200, breed <= 100, notes <= 2000; TS limits aligned in
+  `src/lib/pets/form.ts`, inputs get `maxLength`). Sex is enforced by a trigger, not a check:
+  Postgres rechecks the whole row on every update even for `not valid` constraints, which would
+  block editing any pet that still holds a legacy free-text sex (T3 decision keeps it valid);
+  the trigger rejects only inserted or changed values outside male/female (`invalid_sex`, 23514).
+  `is_pet_member` execute revoked from anon. RED: limit test failed (exports missing), GREEN 8/8.
+  SQL: RED/GREEN exception (no database), structural self-review. `pnpm test` 26 files / 221
+  passed; `pnpm lint` clean; `pnpm build` passed.
 - Backlog: auth callback route for email confirmation links (code exchange).
 
 ## Next step

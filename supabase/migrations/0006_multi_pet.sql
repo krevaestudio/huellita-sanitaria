@@ -3,6 +3,46 @@
 -- security definer functions below, which check auth.uid() themselves. Run once.
 
 -- ---------------------------------------------------------------------------
+-- Pet field limits enforced in the database, so direct PostgREST writes cannot bypass the
+-- app's form validation (keep in sync with src/lib/pets/form.ts). Added `not valid`: rows
+-- stored before this migration are not rechecked, but every insert and update is.
+-- ---------------------------------------------------------------------------
+alter table public.pets drop constraint if exists pets_name_length_check;
+alter table public.pets
+  add constraint pets_name_length_check check (char_length(name) between 1 and 200) not valid;
+alter table public.pets drop constraint if exists pets_breed_length_check;
+alter table public.pets
+  add constraint pets_breed_length_check check (char_length(breed) <= 100) not valid;
+alter table public.pets drop constraint if exists pets_notes_length_check;
+alter table public.pets
+  add constraint pets_notes_length_check check (char_length(notes) <= 2000) not valid;
+
+-- Sex: new values must be 'male' or 'female' (or null). A check constraint would also
+-- reject any update of a row that still holds a free-text value from before the form
+-- existed (Postgres rechecks the whole row on update, even with `not valid`), so a trigger
+-- enforces the list only when the value is inserted or changed: a legacy value stays as is.
+create or replace function public.pets_check_sex()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.sex is not null
+     and new.sex not in ('male', 'female')
+     and (tg_op = 'INSERT' or new.sex is distinct from old.sex) then
+    raise exception 'invalid_sex' using errcode = '23514';
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.pets_check_sex() from public, anon, authenticated;
+
+drop trigger if exists pets_check_sex on public.pets;
+create trigger pets_check_sex
+  before insert or update of sex on public.pets
+  for each row execute function public.pets_check_sex();
+
+-- ---------------------------------------------------------------------------
 -- create_pet: insert a pet and the caller's membership atomically
 -- ---------------------------------------------------------------------------
 create or replace function public.create_pet(
@@ -30,8 +70,12 @@ begin
   if p_name is null or btrim(p_name) = '' then
     raise exception 'pet_name_required' using errcode = '22023';
   end if;
+  -- Same list as pets_species_check (0005_species.sql); checked here for a stable error code.
+  if p_species is null
+     or p_species not in ('dog', 'cat', 'bird', 'rabbit', 'rodent', 'ferret', 'reptile', 'other') then
+    raise exception 'invalid_species' using errcode = '22023';
+  end if;
 
-  -- pets_species_check (0005_species.sql) rejects unsupported species.
   insert into public.pets (name, species, breed, sex, birth_date, weight_kg, notes)
   values (
     btrim(p_name),
@@ -115,7 +159,8 @@ grant execute on function public.create_pet_invite(uuid) to authenticated;
 -- Errors (message is a stable code the app maps to copy): not_authenticated,
 -- invite_not_found, invite_used, invite_expired.
 -- A caller who is already a member gets the pet id back without consuming the invite,
--- so the link stays usable by the person it was meant for.
+-- so the link stays usable by the person it was meant for. This also covers a caller who
+-- becomes a member concurrently (e.g. accepting two invites for the same pet at once).
 create or replace function public.accept_pet_invite(p_token text)
 returns uuid
 language plpgsql
@@ -126,6 +171,7 @@ as $$
 declare
   caller uuid := auth.uid();
   invite public.pet_invites%rowtype;
+  inserted integer;
 begin
   if caller is null then
     raise exception 'not_authenticated' using errcode = '28000';
@@ -150,8 +196,15 @@ begin
     raise exception 'invite_expired' using errcode = '22023';
   end if;
 
+  -- A concurrent accept of another invite for the same pet may have added the caller
+  -- since the check above: do not fail on the primary key, and keep this invite unused.
   insert into public.pet_members (pet_id, user_id)
-  values (invite.pet_id, caller);
+  values (invite.pet_id, caller)
+  on conflict (pet_id, user_id) do nothing;
+  get diagnostics inserted = row_count;
+  if inserted = 0 then
+    return invite.pet_id;
+  end if;
 
   update public.pet_invites
   set accepted_by = caller, accepted_at = now()
@@ -162,3 +215,6 @@ end;
 $$;
 revoke all on function public.accept_pet_invite(text) from public, anon;
 grant execute on function public.accept_pet_invite(text) to authenticated;
+
+-- Pre-existing nit (0001_init.sql revoked only from public): anon never needs this helper.
+revoke execute on function public.is_pet_member(uuid) from anon;

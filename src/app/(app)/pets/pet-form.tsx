@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useTransition, type FormEvent } from "react";
 import { t } from "@/lib/i18n";
-import { MAX_NAME_LENGTH, SEXES, isSex } from "@/lib/pets/form";
+import { MAX_BREED_LENGTH, MAX_NAME_LENGTH, MAX_NOTES_LENGTH, SEXES, isSex } from "@/lib/pets/form";
 import { SPECIES } from "@/lib/pets/species";
 import { MessageText, useTransientMessage } from "../medications/use-transient-message";
 import { inputClass, labelClass, primaryButtonClass } from "../styles";
@@ -87,7 +87,7 @@ export function PetForm({ action, defaults, submitLabel, pendingLabel }: Props) 
           </label>
           <label className={labelClass}>
             {f.breed}
-            <input name="breed" defaultValue={defaults?.breed ?? ""} className={inputClass} />
+            <input name="breed" maxLength={MAX_BREED_LENGTH} defaultValue={defaults?.breed ?? ""} className={inputClass} />
           </label>
           <label className={labelClass}>
             {f.sex}
@@ -117,7 +117,7 @@ export function PetForm({ action, defaults, submitLabel, pendingLabel }: Props) 
         </div>
         <label className={labelClass}>
           {f.notes}
-          <textarea name="notes" rows={3} defaultValue={defaults?.notes ?? ""} className={inputClass} />
+          <textarea name="notes" rows={3} maxLength={MAX_NOTES_LENGTH} defaultValue={defaults?.notes ?? ""} className={inputClass} />
         </label>
       </fieldset>
       <MessageText message={message} />

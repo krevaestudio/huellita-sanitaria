@@ -1,7 +1,10 @@
 import { isValidIsoDate } from "@/lib/medications/dates";
 import { isSpecies, type Species } from "./species";
 
+/** Text limits mirror the `pets` check constraints (0006_multi_pet.sql). */
 export const MAX_NAME_LENGTH = 200;
+export const MAX_BREED_LENGTH = 100;
+export const MAX_NOTES_LENGTH = 2000;
 /** `pets.weight_kg` is numeric(5, 2). */
 export const MAX_WEIGHT_KG = 999.99;
 
@@ -66,11 +69,11 @@ export function parsePetForm(
     value: {
       name,
       species,
-      breed: text(data, "breed") || null,
+      breed: text(data, "breed").slice(0, MAX_BREED_LENGTH) || null,
       sex: sex || null,
       birth_date: birthDate || null,
       weight_kg: weight,
-      notes: text(data, "notes") || null,
+      notes: text(data, "notes").slice(0, MAX_NOTES_LENGTH) || null,
     },
   };
 }
