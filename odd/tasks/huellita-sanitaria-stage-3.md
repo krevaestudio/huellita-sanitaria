@@ -34,7 +34,7 @@ and a README that lets anyone understand, install and contribute.
 - [x] T6 `@types/node` aligned with Node 24 and vitest peer range (route: delegated) — commit d7e9762
 - [x] T7 Invite-only signup mode: DB setting + Supabase "before user created" auth hook that requires a valid invite token unless signup is open (route: delegated) — commits 6909384 (feature), d13eb71 (READMEs)
 - [ ] T8 Donations section (pending user decision on platform)
-- [ ] T11 Harden invite-only signup after independent verification: one account per invite token, missing settings row fails closed, settings row cannot be deleted; new migration 0008 applied with `supabase migration up` (no `db:reset`: the user has local test data) (route: delegated)
+- [x] T11 Harden invite-only signup after independent verification: one account per invite token, missing settings row fails closed, settings row cannot be deleted; new migration 0008 applied with `supabase migration up` (no `db:reset`: the user has local test data) (route: delegated) — commit 0ccfa8d
 - [x] T9 One shared content width (~72rem) for header, app pages and About; login/signup stay narrow cards (user, 2026-12-12) (route: delegated) — commit 96720d1
 - [x] T10 Spanish README as default: README.md = Spanish, README.en.md = English (user, 2026-12-12) (route: delegated) — commit `docs(readme): make the Spanish README the default`
 
@@ -134,3 +134,30 @@ Parent review of T4–T7. T8 waits for the donations platform decision.
 - T10: `git mv README.md README.en.md`, `git mv README.es.md README.md`; language links swapped
   (README.md -> README.en.md "English"; README.en.md -> README.md "Español"). NOTICE.md says "README"
   generically (no change). Historical T3 entries keep their original file names.
+
+### T11 evidence (0ccfa8d, 2026-12-12)
+- Migration `0008_signup_hardening.sql` (0007 untouched): `get_signup_mode()` and
+  `hook_before_user_created(jsonb)` replaced with the same signatures, `security definer` /
+  invoker and `search_path = ''` as before; revokes/grants re-applied. Missing settings row now
+  coalesces to `invite_only` in both. In `invite_only` the hook also rejects a token already present
+  in `auth.users.raw_user_meta_data ->> 'invite_token'`; the invite is still not consumed.
+  `supabase_auth_admin` owns `auth.users`, so no new grant was needed. Triggers
+  `app_settings_no_delete` (before delete, row) and `app_settings_no_truncate` (before truncate)
+  raise `app_settings row cannot be deleted`.
+- No expression index on `auth.users`: the table is owned by `supabase_auth_admin` and migrations
+  run as `postgres` (not superuser, not owner), so they cannot create it; the lookup only runs for
+  invite_only signups with an otherwise valid token. Known limit (documented in the migration): two
+  simultaneous signups with one token can both pass; acceptance is still once.
+- pgTAP `05_signup_hardening.test.sql` (11 tests). The missing-row fallback is tested by
+  `alter table public.app_settings disable trigger user` + delete inside the rolled-back test
+  transaction (the column is `not null`, so a NULL update is not possible). RED before 0008: 6/11
+  failed (token reuse, delete, truncate, row count, both fallbacks). GREEN after.
+- `npx supabase migration up`: applied only `0008_signup_hardening.sql`. `pnpm db:test`: 5 files /
+  105 PASS. `pnpm test`: 33 files / 271 passed. `pnpm lint` clean. `pnpm build` OK.
+- E2E against local Auth (`POST /auth/v1/signup`, invite_only, one fresh invite): first signup 200,
+  second signup with the same token 403. Temporary rows removed, mode back to `open`.
+- Local data: `public.pets` 0 / `auth.users` 0 before and after (the DB was already empty before T11).
+- READMEs: one account per invite link, fail-closed row, admin-created users need `invite_token`
+  in metadata (or switch mode temporarily), `NEXT_PUBLIC_*` applied at build time; migration lists
+  gain `0008`.
+- Native review: not run by the writer (parent owns RDD).
