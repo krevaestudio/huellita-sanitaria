@@ -67,6 +67,14 @@
   --color-warning-fg: var(--warning-fg);
 }
 
+/*
+ * Shared page-content width (72rem / 1152px). Every page container uses `max-w-content`;
+ * only the auth cards (login, signup, invite) stay narrow on purpose.
+ */
+@theme {
+  --container-content: 72rem;
+}
+
 body {
   background-color: var(--background);
   color: var(--foreground);

@@ -42,7 +42,7 @@ function NavList({ pathname }: { pathname: string | null }) {
       aria-label={t.nav.label}
       className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:static md:z-auto md:w-full md:border-0 md:bg-transparent md:pb-0"
     >
-      <div className="mx-auto grid max-w-4xl grid-cols-4 gap-1 px-2 py-1 text-sm md:px-0 md:py-0">
+      <div className="mx-auto grid max-w-content grid-cols-4 gap-1 px-2 py-1 text-sm md:px-0 md:py-0">
         {NAV_ITEMS.map((item) => {
           const active = isActive(pathname, item.href);
           return (

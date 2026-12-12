@@ -24,7 +24,7 @@ const projectLinks = [
 export default function AboutPage() {
   return (
     <main className="flex flex-1 items-start justify-center px-4 py-8 sm:py-12">
-      <article className="w-full max-w-[40rem] rounded-2xl border border-border bg-surface p-6 text-foreground shadow-sm sm:p-10">
+      <article className="w-full max-w-content rounded-2xl border border-border bg-surface p-6 text-foreground shadow-sm sm:p-10">
         <Link
           href="/"
           className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
