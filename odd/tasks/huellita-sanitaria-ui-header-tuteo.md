@@ -25,7 +25,7 @@ The user also asked for informal Spanish everywhere.
 
 ## Tasks
 - [x] T1 Tuteo sweep in Spanish copy (route: delegated, writer: many strings across files) — commit db6feb3
-- [x] T2 Header redesign with pet menu (route: delegated, writer: 2+ non-trivial files) — commit: see T2 evidence
+- [x] T2 Header redesign with pet menu (route: delegated, writer: 2+ non-trivial files) — commit 9972b7b
 
 ## Acceptance criteria
 - No "usted"/formal imperative left in Spanish UI copy (grep check recorded).

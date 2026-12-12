@@ -26,7 +26,7 @@ const PET_COLUMNS = "id, name, species, breed, weight_kg, notes";
 
 /**
  * Loads the user's pets (RLS returns only pets they belong to) and picks the current one
- * from the `current_pet_id` cookie. Memoized per request: the layout switcher and the page share it.
+ * from the `current_pet_id` cookie. Memoized per request: the layout pet menu and the page share it.
  */
 const loadPets = cache(async () => {
   const supabase = await createClient();
@@ -55,7 +55,7 @@ export async function getCurrentPet(): Promise<PetContext> {
   return { supabase, pet: current, error: false };
 }
 
-/** The user's pets and the current one, without redirecting (for the layout's pet switcher). */
+/** The user's pets and the current one, without redirecting (for the layout pet menu). */
 export async function getPetChoices(): Promise<PetChoices> {
   const { pets, current, error } = await loadPets();
   return { pets, current, error };
