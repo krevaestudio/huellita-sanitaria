@@ -48,7 +48,12 @@ async function MedicationDetail({ params }: Pick<PageProps<"/medications/[id]">,
   const { supabase, pet, error: petError } = await getCurrentPet();
   if (!pet) return <PetUnavailable error={petError} />;
 
-  const medicationResult = await supabase.from("medications").select(MEDICATION_COLUMNS).eq("id", id).maybeSingle();
+  const medicationResult = await supabase
+    .from("medications")
+    .select(MEDICATION_COLUMNS)
+    .eq("id", id)
+    .eq("pet_id", pet.id)
+    .maybeSingle();
   if (medicationResult.error) {
     console.error("Failed to load medication", id, errorSummary(medicationResult.error));
     return <LoadError />;

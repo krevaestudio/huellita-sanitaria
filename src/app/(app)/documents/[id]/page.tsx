@@ -49,6 +49,7 @@ async function DocumentDetail({ params }: Pick<PageProps<"/documents/[id]">, "pa
     .from("documents")
     .select("id, kind, title, document_date, issuer, notes, storage_path, mime_type, created_at")
     .eq("id", id)
+    .eq("pet_id", pet.id)
     .maybeSingle();
   if (error) {
     console.error("Failed to load document", id, errorSummary(error));

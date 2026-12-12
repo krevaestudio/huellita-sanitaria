@@ -39,7 +39,12 @@ async function EditResult({ params }: Pick<PageProps<"/studies/results/[id]/edit
   const { supabase, pet, error: petError } = await getCurrentPet();
   if (!pet) return <PetUnavailable error={petError} />;
 
-  const { data: row, error } = await supabase.from("lab_results").select(RESULT_COLUMNS).eq("id", id).maybeSingle();
+  const { data: row, error } = await supabase
+    .from("lab_results")
+    .select(RESULT_COLUMNS)
+    .eq("id", id)
+    .eq("pet_id", pet.id)
+    .maybeSingle();
   if (error) {
     console.error("Failed to load lab result", id, errorSummary(error));
     return (
