@@ -192,7 +192,8 @@
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-    // Globs: the signup confirmation link returns to <app>/auth/confirm?next=... (see templates/).
+    // Globs: sign-up sends emailRedirectTo=<app>/<next path>; the confirmation link itself is built
+    // from site_url (see templates/confirmation.html).
     "additional_redirect_urls": [
       "https://127.0.0.1:3000",
       "http://127.0.0.1:3000/**",

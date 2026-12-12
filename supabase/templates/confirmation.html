@@ -2,5 +2,9 @@
 
 <p>Follow this link to confirm your email address and finish signing up to Huellita Sanitaria.</p>
 <p>Abre este enlace para confirmar tu correo y terminar tu registro en Huellita Sanitaria.</p>
-<!-- RedirectTo is the app's /auth/confirm?next=... URL set by the signup action (emailRedirectTo). -->
-<p><a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email">Confirm email / Confirmar correo</a></p>
+<!--
+  The link is built from SiteURL (the app's URL: auth.site_url / Site URL in the dashboard), never
+  from RedirectTo, so it works even when GoTrue falls back to SITE_URL. RedirectTo is the page to
+  open afterwards (emailRedirectTo set by the signup action); /auth/confirm keeps only its path.
+-->
+<p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}">Confirm email / Confirmar correo</a></p>

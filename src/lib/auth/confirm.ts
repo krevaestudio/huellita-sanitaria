@@ -9,11 +9,30 @@ function isEmailOtpType(value: string | null): value is EmailOtpType {
 }
 
 /**
- * `emailRedirectTo` for sign-up: the confirmation email links to `/auth/confirm` on this site
- * (see supabase/templates/confirmation.html), which then continues to `next`.
+ * `emailRedirectTo` for sign-up: where to land after confirming. The confirmation email links to
+ * `{{ .SiteURL }}/auth/confirm` and passes this URL as `next={{ .RedirectTo }}` (see
+ * supabase/templates/confirmation.html). When GoTrue rejects it, `{{ .RedirectTo }}` falls back to
+ * the site URL, which still yields a working link that lands on the home page.
  */
 export function confirmRedirectUrl(origin: string, next: unknown): string {
-  return `${origin}/auth/confirm?next=${encodeURIComponent(safeNextPath(next))}`;
+  return `${origin}${safeNextPath(next)}`;
+}
+
+/**
+ * `next` of an `/auth/confirm` link as a same-origin relative path. The template sends an
+ * absolute URL ({{ .RedirectTo }}): only its path, query and hash are kept, so the redirect can
+ * never leave this site whatever host the URL names.
+ */
+function confirmNextPath(value: string | null): string {
+  if (value !== null && /^https?:\/\//i.test(value)) {
+    try {
+      const url = new URL(value);
+      return safeNextPath(`${url.pathname}${url.search}${url.hash}`);
+    } catch {
+      return "/";
+    }
+  }
+  return safeNextPath(value);
 }
 
 export type ConfirmParams = { tokenHash: string; type: EmailOtpType; next: string };
@@ -23,5 +42,5 @@ export function parseConfirmParams(params: URLSearchParams): ConfirmParams | nul
   const tokenHash = params.get("token_hash");
   const type = params.get("type");
   if (!tokenHash || !isEmailOtpType(type)) return null;
-  return { tokenHash, type, next: safeNextPath(params.get("next")) };
+  return { tokenHash, type, next: confirmNextPath(params.get("next")) };
 }
