@@ -18,7 +18,7 @@ and a README that lets anyone understand, install and contribute.
 - About page: new section about license and copies, a fixed link to the original repository,
   and a "source code of this installation" link (`NEXT_PUBLIC_SOURCE_URL`, defaults to the
   original repo) so forks can satisfy AGPL section 13 without removing the attribution.
-- README in English (`README.md`) and Spanish (`README.es.md`): about + dedication, features,
+- README in Spanish (`README.md`, default since T10) and English (`README.en.md`): about + dedication, features,
   stack, local setup with Supabase CLI, cloud deploy (Supabase + Vercel), environment variables,
   migrations, tests, security notes (open signup, RLS), AI extraction without paid APIs,
   license and fork rules, contributing.
@@ -34,8 +34,8 @@ and a README that lets anyone understand, install and contribute.
 - [x] T6 `@types/node` aligned with Node 24 and vitest peer range (route: delegated) — commit d7e9762
 - [x] T7 Invite-only signup mode: DB setting + Supabase "before user created" auth hook that requires a valid invite token unless signup is open (route: delegated) — commits 6909384 (feature), d13eb71 (READMEs)
 - [ ] T8 Donations section (pending user decision on platform)
-- [ ] T9 One shared content width (~72rem) for header, app pages and About; login/signup stay narrow cards (user, 2026-12-12) (route: delegated)
-- [ ] T10 Spanish README as default: README.md = Spanish, README.en.md = English (user, 2026-12-12) (route: delegated)
+- [x] T9 One shared content width (~72rem) for header, app pages and About; login/signup stay narrow cards (user, 2026-12-12) (route: delegated) — commit 96720d1
+- [x] T10 Spanish README as default: README.md = Spanish, README.en.md = English (user, 2026-12-12) (route: delegated) — commit `docs(readme): make the Spanish README the default`
 
 ## Decisions for T4-T7 (2026-12-12)
 - Repo stays private; the initial "Duque AI" snapshot stays in history on purpose (user).
@@ -119,3 +119,17 @@ and a README that lets anyone understand, install and contribute.
 
 ## Next step
 Parent review of T4–T7. T8 waits for the donations platform decision.
+
+### T9–T10 evidence (2026-12-12)
+- T9 (96720d1): `@theme { --container-content: 72rem; }` in `globals.css` generates
+  `max-w-content` (compiled `.max-w-content{max-width:var(--container-content)}` in `.next/static`).
+  Used by the app header row, nav row, app `<main>` and the About card. Kept as they are: auth cards
+  `max-w-sm` (login, signup, invite; approved exception), dedication text `max-w-[28rem]`, pet menu and
+  truncation widths, results table `max-w-full`. Firefox headless at 1920x1080: About card spans
+  x≈384–1536 (1152px, centered); 360x800 unchanged (full width with padding). While the dev server was
+  running, Turbopack kept serving stale Tailwind CSS (still `max-w-4xl`, no `max-w-content`) until
+  `globals.css` content changed; touching it did not help. Production build was correct.
+  `pnpm test` 33 files / 271 tests passed; `pnpm lint` clean; `pnpm build` OK.
+- T10: `git mv README.md README.en.md`, `git mv README.es.md README.md`; language links swapped
+  (README.md -> README.en.md "English"; README.en.md -> README.md "Español"). NOTICE.md says "README"
+  generically (no change). Historical T3 entries keep their original file names.
