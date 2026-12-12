@@ -110,3 +110,6 @@ Manual check in the real app (signed in): switch pet from the menu, open/close b
 - Public route `/about` (no login), linked from the login page and from the pet menu.
 - Copy drafted by the parent in es (tú) and en; the user may edit it. It avoids private details
   (no names of the caregivers, no medical data).
+- About copy revised by the user (parent, inline): "Por qué es libre" closing and dedication
+  updated in es/en. `pnpm test` 248 passed; `pnpm lint` clean; `/about` serves the new text.
+- Backlog (user, later): donations section.

@@ -21,10 +21,10 @@ export const es = {
       },
       {
         heading: "Por qué es libre",
-        body: "Duque ya no está, pero lo que aprendimos cuidándolo puede servirle a otras personas que están pasando por lo mismo. Por eso el código es abierto: cualquiera puede instalarlo con su propia base de datos, sin cuentas ajenas ni suscripciones. Tus datos y los de tu mascota son tuyos.",
+        body: "Duque ya no está, pero lo que aprendimos cuidándolo puede servirle a otras personas que están pasando por lo mismo. Por eso el código es abierto: cualquiera puede copiarlo, hacer su propia versión, instalarlo en un servidor y usar su propia base de datos para tener una versión propia. Sin suscripciones, sin pagos, sin recopilación de datos. Huellita Sanitaria es libre.",
       },
     ],
-    dedication: "Para Duque, que nos enseñó a cuidar con paciencia. Cada huellita que se guarda acá lleva un poco de la suya.",
+    dedication: "Para Duque, que nos enseñó el verdadero significado del amor puro y a cuidar con paciencia. Cada huellita guardada acá lleva un poco de la suya.",
   },
   nav: {
     dashboard: "Inicio",

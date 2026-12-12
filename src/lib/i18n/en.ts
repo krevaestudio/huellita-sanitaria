@@ -17,10 +17,10 @@ export const en = {
       },
       {
         heading: "Why it is free",
-        body: "Duque is gone, but what we learned caring for him can help others going through the same. That is why the code is open: anyone can install it with their own database, with no third-party accounts or subscriptions. Your data and your pet's data are yours.",
+        body: "Duque is gone, but what we learned caring for him can help others going through the same. That is why the code is open: anyone can copy it, make their own version, install it on a server and use their own database to run a version of their own. No subscriptions, no payments, no data collection. Huellita Sanitaria is free.",
       },
     ],
-    dedication: "For Duque, who taught us to care with patience. Every little paw print saved here carries a bit of his.",
+    dedication: "For Duque, who taught us the true meaning of pure love and to care with patience. Every little paw print saved here carries a bit of his.",
   },
   nav: {
     dashboard: "Dashboard",
