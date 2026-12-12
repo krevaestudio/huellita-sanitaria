@@ -29,7 +29,19 @@ and a README that lets anyone understand, install and contribute.
 - [x] T1 LICENSE (official AGPL-3.0 text), NOTICE.md with section 7 terms, package.json license (route: delegated) — commit 0153caa
 - [x] T2 About: license/copies section, original repo link, NEXT_PUBLIC_SOURCE_URL (route: delegated) — commit 871bcd7
 - [x] T3 README.md + README.es.md (route: delegated) — commit `docs(readme): rewrite README for self-hosters in English and Spanish`
-- [ ] T4 Later: configurable time zone, SITE_URL for invite links, @types/node, donations section
+- [ ] T4 Configurable time zone (`NEXT_PUBLIC_APP_TIME_ZONE`, default America/Argentina/Buenos_Aires, validated) (route: delegated)
+- [ ] T5 Invite links built from `NEXT_PUBLIC_SITE_URL` when set; request headers only as fallback (route: delegated)
+- [ ] T6 `@types/node` aligned with Node 24 and vitest peer range (route: delegated)
+- [ ] T7 Invite-only signup mode: DB setting + Supabase "before user created" auth hook that requires a valid invite token unless signup is open (route: delegated)
+- [ ] T8 Donations section (pending user decision on platform)
+
+## Decisions for T4-T7 (2026-12-12)
+- Repo stays private; the initial "Duque AI" snapshot stays in history on purpose (user).
+- Signup modes: `open` (default) or `invite_only`, stored in the database
+  (`public.app_settings`), enforced server-side by a Postgres `before_user_created` auth hook
+  so direct Auth API calls cannot bypass it. In `invite_only`, signup needs a valid, unused,
+  unexpired invite token passed in the signup metadata; the signup page reads it from `next`
+  (`/invite/<token>`). Documented in both READMEs.
 
 ## Acceptance criteria
 - LICENSE is the unmodified official AGPL-3.0 text; NOTICE.md states the section 7 terms.
