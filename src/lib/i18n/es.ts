@@ -285,6 +285,7 @@ export const es = {
       uploadFailed: "No se pudo subir el archivo. Verifica tu conexión e intenta nuevamente.",
       saveFailed: "No se pudo guardar el documento. Intenta nuevamente.",
       deleteFailed: "No se pudo eliminar el documento. Intenta nuevamente.",
+      contentMismatch: "El contenido del archivo no coincide con su tipo. Sube un PDF, JPG, PNG, WEBP o HEIC real.",
     },
   },
   medications: {

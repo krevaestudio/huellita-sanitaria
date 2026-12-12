@@ -7,6 +7,7 @@ import { parseMetadata } from "@/lib/documents/metadata";
 import { buildStoragePath, titleFromFilename } from "@/lib/documents/sanitize";
 import { FILE_ACCEPT, validateFile } from "@/lib/documents/validation";
 import { createClient } from "@/lib/supabase/client";
+import { createDocument } from "../actions";
 import { MetadataFields } from "../metadata-fields";
 import { inputClass, labelClass, primaryButtonClass } from "../../styles";
 import { errorSummary } from "@/lib/security/log";
@@ -59,17 +60,13 @@ export function UploadForm({ petId }: { petId: string }) {
         return;
       }
 
-      const { data: row, error: insertError } = await supabase
-        .from("documents")
-        .insert({ ...metadata.value, pet_id: petId, storage_path: storagePath, mime_type: check.mimeType })
-        .select("id")
-        .single();
-      if (insertError) {
-        console.error("Document row insert failed", errorSummary(insertError));
-        // Roll back so no orphan file is left in storage.
-        const { error: removeError } = await supabase.storage.from(BUCKET).remove([storagePath]);
-        if (removeError) console.error("Rollback failed; orphan object for pet", petId, errorSummary(removeError));
-        setError(t.documents.errors.saveFailed);
+      // The server checks the file signature and creates the row (or deletes the object).
+      // Metadata only: the file itself must not go through the server function (body limit).
+      const fields = new FormData(form);
+      fields.delete("file");
+      const result = await createDocument(petId, storagePath, check.mimeType, fields);
+      if (!result.ok) {
+        setError(result.error);
         setPending(false);
         return;
       }
@@ -78,7 +75,7 @@ export function UploadForm({ petId }: { petId: string }) {
       // so state must be reset explicitly or the next visit shows the previous upload.
       form.reset();
       setPending(false);
-      router.push(`/documents/${row.id}`);
+      router.push(`/documents/${result.id}`);
     } catch (unexpected) {
       console.error("Unexpected upload error", errorSummary(unexpected));
       setError(t.documents.errors.uploadFailed);

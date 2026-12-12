@@ -4,8 +4,79 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { t } from "@/lib/i18n";
 import { isUuid, parseMetadata } from "@/lib/documents/metadata";
+import { matchesSignature, SIGNATURE_BYTES } from "@/lib/documents/signature";
+import { ALLOWED_MIME_TYPES } from "@/lib/documents/validation";
 import { createClient } from "@/lib/supabase/server";
 import { errorSummary } from "@/lib/security/log";
+
+const BUCKET = "documents";
+
+export type CreateDocumentResult = { ok: true; id: string } | { ok: false; error: string };
+
+/** First bytes of a stored object, read with a short-lived signed URL and a Range request. */
+async function readObjectPrefix(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  path: string,
+): Promise<Uint8Array | null> {
+  const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(path, 60);
+  if (error || !data) {
+    console.error("Failed to sign uploaded object", errorSummary(error));
+    return null;
+  }
+  const response = await fetch(data.signedUrl, {
+    headers: { Range: `bytes=0-${SIGNATURE_BYTES - 1}` },
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    console.error("Failed to read uploaded object", response.status);
+    return null;
+  }
+  // A server that ignores Range sends the whole file: keep only the prefix.
+  return new Uint8Array(await response.arrayBuffer()).subarray(0, SIGNATURE_BYTES);
+}
+
+/**
+ * Creates the document row for a file the browser already uploaded (uploads go straight to
+ * storage: server functions and Vercel functions have small body limits). The file's first bytes
+ * must match the declared type; otherwise, or if the insert fails, the object is deleted.
+ */
+export async function createDocument(petId: string, storagePath: string, mimeType: string, formData: FormData): Promise<CreateDocumentResult> {
+  const errors = t.documents.errors;
+  const parsed = parseMetadata(formData);
+  if (!parsed.ok) return { ok: false, error: errors[parsed.error] };
+  // Same rules as the database checks (0009_access_and_integrity.sql).
+  if (!isUuid(petId) || !storagePath.startsWith(`${petId}/`) || !ALLOWED_MIME_TYPES.includes(mimeType)) {
+    return { ok: false, error: errors.saveFailed };
+  }
+
+  const supabase = await createClient();
+  const remove = async () => {
+    const { error } = await supabase.storage.from(BUCKET).remove([storagePath]);
+    if (error) console.error("Failed to remove rejected upload for pet", petId, errorSummary(error));
+  };
+
+  // Storage RLS only lets members read the pet folder, so this also checks membership.
+  const prefix = await readObjectPrefix(supabase, storagePath);
+  if (!prefix) return { ok: false, error: errors.uploadFailed };
+  if (!matchesSignature(prefix, mimeType)) {
+    await remove();
+    return { ok: false, error: errors.contentMismatch };
+  }
+
+  const { data: row, error } = await supabase
+    .from("documents")
+    .insert({ ...parsed.value, pet_id: petId, storage_path: storagePath, mime_type: mimeType })
+    .select("id")
+    .single();
+  if (error || !row) {
+    console.error("Document row insert failed for pet", petId, errorSummary(error));
+    await remove();
+    return { ok: false, error: errors.saveFailed };
+  }
+
+  revalidatePath("/documents");
+  return { ok: true, id: row.id };
+}
 
 export type EditState = { status: "idle" | "saved" | "error"; message: string | null };
 

@@ -281,6 +281,7 @@ export const en = {
       uploadFailed: "Could not upload the file. Check your connection and try again.",
       saveFailed: "Could not save the document. Try again.",
       deleteFailed: "Could not delete the document. Try again.",
+      contentMismatch: "The file content does not match its type. Upload a real PDF, JPG, PNG, WEBP or HEIC file.",
     },
   },
   medications: {

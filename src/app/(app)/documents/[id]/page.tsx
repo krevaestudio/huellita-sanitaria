@@ -170,8 +170,15 @@ function Preview({ url, mimeType, title }: { url: string; mimeType: string | nul
     // Mobile browsers do not render PDFs inside an iframe; point to the "open" button instead.
     return (
       <>
+        {/*
+          Sandboxed: no forms, popups, top navigation or downloads from the frame. Chrome's and
+          Firefox's built-in PDF viewers run as scripts in the document's own (storage) origin, so
+          they need allow-scripts and allow-same-origin; the frame is cross-origin to the app, so
+          these flags do not give it access to this page. Not verified in a browser yet (see T4).
+        */}
         <iframe
           src={url}
+          sandbox="allow-scripts allow-same-origin"
           title={t.documents.pdfPreviewTitle}
           className="hidden h-[70vh] w-full rounded-lg border border-border bg-surface-muted md:block"
         />
