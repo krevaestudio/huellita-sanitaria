@@ -1,14 +1,24 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ExternalLink } from "lucide-react";
 import { t } from "@/lib/i18n";
+import { LICENSE_URL, ORIGINAL_REPO_URL, resolveSourceUrl } from "@/lib/project";
 
 const a = t.about;
 
 export const metadata: Metadata = {
   title: a.title,
 };
+
+// Literal reference so Next.js inlines the value at build time.
+const sourceUrl = resolveSourceUrl(process.env.NEXT_PUBLIC_SOURCE_URL);
+
+const projectLinks = [
+  { href: ORIGINAL_REPO_URL, label: a.links.original },
+  { href: sourceUrl, label: a.links.source },
+  { href: LICENSE_URL, label: a.links.license },
+];
 
 /** Public page with the project's story. Open to everyone, signed in or not. */
 export default function AboutPage() {
@@ -33,6 +43,25 @@ export default function AboutPage() {
             </section>
           ))}
         </div>
+
+        <nav aria-label={a.links.label} className="mt-8">
+          <ul className="space-y-1">
+            {projectLinks.map((link) => (
+              <li key={link.label}>
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  {link.label}
+                  <ExternalLink aria-hidden focusable="false" size={14} />
+                  <span className="sr-only">{a.links.newTab}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         <footer className="mt-10 border-t border-border pt-8 text-center">
           <Image
