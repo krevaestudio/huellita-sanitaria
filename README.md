@@ -23,6 +23,7 @@
 - [Tecnologías](#tecnologías)
 - [Inicio rápido (local)](#inicio-rápido-local)
 - [Variables de entorno](#variables-de-entorno)
+- [Roles](#roles)
 - [Modos de registro](#modos-de-registro)
 - [Publicación (Supabase + Vercel)](#publicación-supabase--vercel)
 - [Scripts y pruebas](#scripts-y-pruebas)
@@ -60,7 +61,7 @@ su propia base de datos. Sin suscripciones, sin pagos, sin recopilación de dato
 | **Estudios pendientes** | Anotar los estudios que pidió el veterinario y marcarlos como realizados o cancelados. |
 | **Extracción con IA, sin APIs pagas** | Desde un documento, copias unas instrucciones, las pegas junto con el PDF en el chat de IA que ya usas, pegas la respuesta, revisas una vista previa editable y confirmas. La aplicación nunca envía nada a un servicio de IA. |
 | **Varias mascotas** | Perros, gatos, aves, conejos, roedores, hurones, reptiles y otras especies. |
-| **Cuidadores** | Invitar a otras personas a cuidar la misma mascota con un enlace de invitación. |
+| **Cuidadores** | Invitar a otras personas a cuidar la misma mascota con un enlace de invitación. Quien crea la mascota es su dueño (ver [Roles](#roles)). |
 | **Cuentas** | Registro e inicio de sesión con correo y contraseña. |
 | **Idiomas** | Español e inglés, según la instalación. |
 
@@ -139,14 +140,34 @@ Los valores `NEXT_PUBLIC_*` se incluyen al compilar: vuelve a compilar o publica
 cambiarlos. Los dos valores de Supabase pueden estar en el navegador porque la seguridad por fila
 controla el acceso. La aplicación nunca usa una clave secreta ni de servicio; no agregues ninguna.
 
+## Roles
+
+Cada mascota tiene un **dueño** (quien la creó) y puede tener **cuidadores** (personas invitadas).
+
+| Acción | Dueño | Cuidador |
+| --- | --- | --- |
+| Ver y editar la mascota y su historia clínica (documentos, medicación, análisis) | Sí | Sí |
+| Crear, ver y revocar enlaces de invitación | Sí | No |
+| Quitar cuidadores | Sí | No |
+| Transferir la titularidad a otro cuidador | Sí | No |
+| Eliminar la mascota (con todos sus documentos y registros) | Sí | No |
+| Dejar la mascota | Primero debe transferir la titularidad | Sí |
+
+Todo se gestiona desde la página de edición de la mascota. Las reglas viven en la base de datos
+(migración `0009`): las funciones `remove_pet_member`, `leave_pet`, `transfer_pet_ownership` y
+`revoke_pet_invite` comprueban el rol, así que no se pueden saltar desde la API. En las mascotas
+que existían antes de `0009`, el primer cuidador registrado pasó a ser el dueño. Si se borra la
+cuenta del dueño, el cuidador más antiguo pasa a serlo.
+
 ## Modos de registro
 
 | Modo | Quién puede crear una cuenta |
 | --- | --- |
-| `open` (por defecto) | Cualquier persona que llegue a tu URL. |
-| `invite_only` | Solo quien abre un enlace de invitación válido (sin usar y sin vencer) y se registra desde él. |
+| `open` | Cualquier persona que llegue a tu URL. |
+| `invite_only` | Solo quien abre un enlace de invitación válido (sin usar, sin revocar y sin vencer) y se registra desde él. **Excepción:** mientras la instalación no tenga ninguna cuenta, la primera persona puede registrarse sin invitación (para crear tu propia cuenta). |
 
-El modo se guarda en la base de datos (`public.app_settings`, migraciones `0007` y `0008`). Supabase Auth lo
+El modo se guarda en la base de datos (`public.app_settings`, migraciones `0007`, `0008` y `0009`). La fila
+que crea `0007` empieza en `open`; desde `0009` el valor por defecto de la columna es `invite_only`. Supabase Auth lo
 hace cumplir con el hook de Postgres `public.hook_before_user_created` ("before user created"),
 así que las llamadas directas a la API de Auth no pueden saltarlo. Cámbialo con SQL (editor SQL
 de Supabase, o `psql` en local):
@@ -161,9 +182,10 @@ En `invite_only`, la página de registro muestra un aviso de "solo con invitaci�
 hayas abierto desde un enlace de invitación. La invitación se acepta después de iniciar sesión,
 como siempre.
 
-- **Cada enlace de invitación permite crear una sola cuenta nueva.** Si alguien ya se registró
-  con ese enlace, un segundo registro con el mismo enlace se rechaza (aunque la invitación
-  todavía no se haya aceptado).
+- **Cada enlace de invitación permite crear una sola cuenta nueva.** El hook anota el enlace en
+  `public.pet_invite_signups` al registrar la cuenta, así que un segundo registro con el mismo
+  enlace se rechaza (aunque la invitación todavía no se haya aceptado, y aunque la cuenta cambie
+  sus metadatos).
 - **Si falta la fila de configuración, el registro queda cerrado** (se comporta como
   `invite_only`). La fila no se puede borrar.
 - **Usuarios creados por la persona administradora** (`auth.admin.createUser`, o "Add user" en el
@@ -173,6 +195,19 @@ como siempre.
 - Las variables `NEXT_PUBLIC_*` relacionadas (`NEXT_PUBLIC_SITE_URL` para los enlaces de
   invitación, `NEXT_PUBLIC_APP_TIME_ZONE`) se aplican al compilar: vuelve a compilar o publicar
   después de cambiarlas. El modo de registro, en cambio, se lee de la base y cambia al instante.
+
+**Correo de confirmación.** El enlace del correo lleva a la ruta `/auth/confirm` de la app, que
+verifica el código (`verifyOtp` con `token_hash`) en el servidor y luego te lleva a donde ibas
+(por ejemplo, a la invitación). Funciona desde cualquier navegador.
+
+- **Local:** la plantilla está en `supabase/templates/confirmation.html` y se activa en
+  `supabase/config.jsonc` (`auth.email.template.confirmation`). Las URL de la app en
+  `additional_redirect_urls` deben coincidir con el puerto que uses. El límite local de correos es
+  30 por hora (`auth.rate_limit.email_sent`).
+- **Supabase en la nube:** en Authentication → Emails → *Confirm signup*, reemplaza el enlace por
+  `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email` (o copia la plantilla), y agrega
+  `https://tu-dominio/auth/confirm**` a las Redirect URLs. El límite de correos de la nube se
+  configura en el panel (con tu SMTP propio).
 
 **Activa el hook:**
 
@@ -196,7 +231,7 @@ Elige una opción:
 | Opción | Cómo |
 | --- | --- |
 | **CLI (recomendada)** | `npx supabase link --project-ref <tu-project-ref>` y luego `npx supabase db push` |
-| **Editor SQL** | Ejecuta cada archivo de `supabase/migrations/` en orden (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`, `0008`; la `0003` no existe). |
+| **Editor SQL** | Ejecuta cada archivo de `supabase/migrations/` en orden (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`, `0008`, `0009`; la `0003` no existe). |
 
 Las migraciones crean las tablas, las políticas de RLS, el bucket privado `documents` y la
 configuración del modo de registro con la función de su hook.
@@ -207,12 +242,15 @@ En Authentication → URL Configuration:
 
 - **Site URL:** tu URL de producción, por ejemplo `https://tu-app.vercel.app`. Los correos de
   confirmación llevan a esa dirección.
-- **Redirect URLs:** agrega la misma URL (y las de vista previa, si las usas).
+- **Redirect URLs:** agrega `https://tu-dominio/auth/confirm**` (y lo mismo para las URL de vista
+  previa, si las usas). Cambia también la plantilla *Confirm signup* (ver
+  [Modos de registro](#modos-de-registro)).
 
 **Decide si el registro queda abierto.** En el modo `open` (por defecto), *cualquier persona que
 llegue a tu URL puede crear una cuenta*. Solo verá las mascotas que cree o a las que la inviten,
-pero usará tu base de datos y tu almacenamiento. Para una instalación privada, crea tu cuenta,
-cambia a `invite_only` y activa el hook (ver [Modos de registro](#modos-de-registro)): las
+pero usará tu base de datos y tu almacenamiento. Para una instalación privada, cambia a
+`invite_only` y activa el hook antes de crear tu cuenta: la primera cuenta puede registrarse sin
+invitación (ver [Modos de registro](#modos-de-registro)): las
 personas que invites podrán registrarse desde su enlace. Para cerrar el registro por completo,
 desactiva el registro de usuarios nuevos en la configuración de Auth de Supabase.
 
@@ -299,6 +337,11 @@ public/             logo (ico.png) y foto de Duque (duque.webp)
 - **Seguridad por fila según la mascota.** Cada tabla está limitada a las mascotas de las que
   formas parte; otras personas no pueden ver ni cambiar tus datos.
 - **Almacenamiento privado.** Los documentos se guardan en un bucket privado con las mismas reglas.
+- **Archivos verificados.** Al subir un documento, el servidor lee los primeros bytes y comprueba
+  que el contenido coincida con el tipo declarado (PDF, JPG, PNG, WEBP o HEIC); si no, borra el
+  archivo. La vista previa de PDF se muestra en un `iframe` con `sandbox`.
+- **Datos coherentes entre mascotas.** La base impide que un registro de una mascota apunte a un
+  documento de otra, y la ruta, la mascota y el tipo de un documento no cambian después de subirlo.
 - **Sin telemetría.** La aplicación no recopila estadísticas ni envía datos a ningún lado salvo a
   tu propio proyecto de Supabase.
 - **Extracción con IA manual.** Tú copias y pegas, así que decides qué compartir y con qué IA, y
@@ -308,6 +351,7 @@ public/             logo (ico.png) y foto de Duque (duque.webp)
 
 | Limitación | Detalle |
 | --- | --- |
+| Verificación de archivos solo en la app | La comprobación del contenido de los archivos la hace la app al subirlos; una persona con acceso a la mascota que llame directo a la API de Supabase podría guardar un documento sin pasar por ella (el tipo igual debe estar en la lista permitida). |
 | Registro abierto por defecto | Cambia a `invite_only` (ver [Modos de registro](#modos-de-registro) y [Configura Auth](#3-configura-auth)). |
 | Una zona horaria por instalación | `NEXT_PUBLIC_APP_TIME_ZONE` se aplica a todas las personas y mascotas de la instalación. |
 

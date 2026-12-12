@@ -23,6 +23,7 @@
 - [Stack](#stack)
 - [Quick start (local)](#quick-start-local)
 - [Environment variables](#environment-variables)
+- [Roles](#roles)
 - [Signup modes](#signup-modes)
 - [Deploy (Supabase + Vercel)](#deploy-supabase--vercel)
 - [Scripts and tests](#scripts-and-tests)
@@ -59,7 +60,7 @@ payments, no data collection.
 | **Pending studies** | Keep the tests the vet ordered and mark them completed or cancelled. |
 | **AI extraction, no paid APIs** | From a document, copy a prompt, paste it with the PDF into the AI chat you already use, paste the answer back, review an editable preview and confirm. The app never sends anything to an AI service. |
 | **Multiple pets** | Dogs, cats, birds, rabbits, rodents, ferrets, reptiles and other species. |
-| **Caregivers** | Invite other people to care for the same pet with an invite link. |
+| **Caregivers** | Invite other people to care for the same pet with an invite link. Whoever creates the pet is its owner (see [Roles](#roles)). |
 | **Accounts** | Sign up and sign in with email and password. |
 | **Languages** | Spanish and English, chosen per installation. |
 
@@ -138,14 +139,34 @@ the migrations (local data is deleted).
 Supabase values are safe in the browser because Row Level Security controls access. The app never
 uses a secret or service-role key; do not add one.
 
+## Roles
+
+Every pet has one **owner** (whoever created it) and can have **caregivers** (invited people).
+
+| Action | Owner | Caregiver |
+| --- | --- | --- |
+| See and edit the pet and its records (documents, medication, lab results) | Yes | Yes |
+| Create, list and revoke invite links | Yes | No |
+| Remove caregivers | Yes | No |
+| Transfer ownership to a caregiver | Yes | No |
+| Delete the pet (with all its documents and records) | Yes | No |
+| Leave the pet | Must transfer ownership first | Yes |
+
+Everything is managed from the pet's edit page. The rules live in the database (migration
+`0009`): `remove_pet_member`, `leave_pet`, `transfer_pet_ownership` and `revoke_pet_invite` check
+the role, so they cannot be skipped through the API. For pets created before `0009`, the earliest
+member became the owner. If the owner's account is deleted, the earliest remaining caregiver
+becomes the owner.
+
 ## Signup modes
 
 | Mode | Who can create an account |
 | --- | --- |
-| `open` (default) | Anyone who reaches your URL. |
-| `invite_only` | Only people who open a valid invite link (not used, not expired) and sign up from it. |
+| `open` | Anyone who reaches your URL. |
+| `invite_only` | Only people who open a valid invite link (not used, not revoked, not expired) and sign up from it. **Exception:** while the install has no accounts at all, the first person can sign up without an invite (to create your own account). |
 
-The mode lives in the database (`public.app_settings`, migrations `0007` and `0008`). Supabase Auth enforces
+The mode lives in the database (`public.app_settings`, migrations `0007`, `0008` and `0009`). The row
+created by `0007` starts as `open`; since `0009` the column default is `invite_only`. Supabase Auth enforces
 it with the Postgres auth hook `public.hook_before_user_created` ("before user created"), so
 calls straight to the Auth API cannot skip it. Switch it with SQL (Supabase SQL editor, or
 `psql` locally):
@@ -159,8 +180,10 @@ update public.app_settings set signup_mode = 'open';
 In `invite_only` the sign-up page shows an "invitation only" notice unless it was opened from an
 invite link. The invite is accepted after the new user signs in, as usual.
 
-- **Each invite link allows one new account.** Once someone signed up with a link, a second
-  sign-up with the same link is rejected (even if the invite was not accepted yet).
+- **Each invite link allows one new account.** The hook records the link in
+  `public.pet_invite_signups` when the account is created, so a second sign-up with the same link
+  is rejected (even if the invite was not accepted yet, and even if the account edits its
+  metadata).
 - **A missing settings row closes sign-up** (it behaves as `invite_only`). The row cannot be
   deleted.
 - **Users created by an admin** (`auth.admin.createUser`, or "Add user" in the Supabase
@@ -170,6 +193,19 @@ invite link. The invite is accepted after the new user signs in, as usual.
 - The related `NEXT_PUBLIC_*` values (`NEXT_PUBLIC_SITE_URL` for invite links,
   `NEXT_PUBLIC_APP_TIME_ZONE`) are applied at build time: rebuild or redeploy after changing them.
   The signup mode itself is read from the database and takes effect immediately.
+
+**Confirmation email.** The email link goes to the app's `/auth/confirm` route, which verifies
+the code on the server (`verifyOtp` with `token_hash`) and then continues where you were going
+(for example, the invite). It works from any browser.
+
+- **Local:** the template is `supabase/templates/confirmation.html`, enabled in
+  `supabase/config.jsonc` (`auth.email.template.confirmation`). The app URLs in
+  `additional_redirect_urls` must match the port you use. The local email limit is 30 per hour
+  (`auth.rate_limit.email_sent`).
+- **Supabase cloud:** in Authentication → Emails → *Confirm signup*, replace the link with
+  `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email` (or copy the template), and add
+  `https://your-domain/auth/confirm**` to the Redirect URLs. Cloud email limits are set in the
+  dashboard (with your own SMTP).
 
 **Enable the hook:**
 
@@ -192,7 +228,7 @@ Pick one:
 | Option | How |
 | --- | --- |
 | **CLI (recommended)** | `npx supabase link --project-ref <your-project-ref>`, then `npx supabase db push` |
-| **SQL editor** | Run each file in `supabase/migrations/` in filename order (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`, `0008`; there is no `0003`). |
+| **SQL editor** | Run each file in `supabase/migrations/` in filename order (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`, `0008`, `0009`; there is no `0003`). |
 
 The migrations create the tables, the RLS policies, the private `documents` storage bucket and
 the signup mode setting with its auth hook function.
@@ -203,12 +239,13 @@ In Authentication → URL Configuration:
 
 - **Site URL:** your production URL, for example `https://your-app.vercel.app`. Confirmation
   emails link back here.
-- **Redirect URLs:** add the same URL (and your preview URLs, if you use them).
+- **Redirect URLs:** add `https://your-domain/auth/confirm**` (and the same for preview URLs, if
+  you use them). Also change the *Confirm signup* template (see [Signup modes](#signup-modes)).
 
 **Decide about open sign-up.** In the default `open` mode, *anyone who reaches your URL can
 create an account*. They only see the pets they create or are invited to, but they use your
-database and storage. For a private installation, create your account, then switch to
-`invite_only` and enable the hook (see [Signup modes](#signup-modes)): invited caregivers can
+database and storage. For a private installation, switch to `invite_only` and enable
+the hook before creating your account (the first account can sign up without an invite) (see [Signup modes](#signup-modes)): invited caregivers can
 still sign up from their invite link. To close sign-up completely, turn off new user sign-ups in
 the Supabase Auth settings instead.
 
@@ -291,6 +328,11 @@ public/             logo (ico.png) and Duque's photo (duque.webp)
 - **Row Level Security by pet membership.** Every table is scoped to the pets you belong to;
   other users cannot read or change your data.
 - **Private storage.** Documents live in a private bucket with the same membership rules.
+- **Verified files.** On upload, the server reads the first bytes and checks that the content
+  matches the declared type (PDF, JPG, PNG, WEBP or HEIC); otherwise it deletes the file. PDF
+  previews render in a sandboxed `iframe`.
+- **Consistent data across pets.** The database stops a record of one pet from pointing at
+  another pet's document, and a document's path, pet and type never change after upload.
 - **No telemetry.** The app collects no analytics and sends data nowhere except your own Supabase
   project.
 - **Manual AI extraction.** You copy and paste, so you decide what to share and with which AI, and
@@ -300,6 +342,7 @@ public/             logo (ico.png) and Duque's photo (duque.webp)
 
 | Limitation | Detail |
 | --- | --- |
+| File checks only in the app | The app checks file contents on upload; a member of the pet who calls the Supabase API directly could store a document without that check (its type must still be on the allowlist). |
 | Open sign-up by default | Switch to `invite_only` (see [Signup modes](#signup-modes) and [Configure Auth](#3-configure-auth)). |
 | One time zone per installation | `NEXT_PUBLIC_APP_TIME_ZONE` applies to every user and pet of the installation. |
 

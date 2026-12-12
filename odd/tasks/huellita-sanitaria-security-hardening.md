@@ -15,7 +15,7 @@ dependencies we use. Fix what is found.
 - [x] T1 Code and configuration audit (read-only, delegated explorer): auth, RLS, storage, server actions, proxy, headers, uploads, XSS, CSRF, SSRF, open redirects, secrets, logging, dependency hygiene, Supabase config
 - [x] T2 Known vulnerabilities research (read-only, delegated researcher): CVEs/advisories, especially actively exploited, for Next.js, React/RSC, Supabase libs/CLI/auth, other deps
 - [x] T3a Dependencies, headers, auth config, info leaks (delegated writer)
-- [ ] T3b Owner role, access revocation, cross-pet integrity, invite/signup hardening, upload checks (delegated writer)
+- [x] T3b Owner role, access revocation, cross-pet integrity, invite/signup hardening, upload checks (delegated writer)
 - [ ] T4 Independent verification of the fixes
 
 ## Findings (T1 + T2, 2026-12-12)
@@ -65,5 +65,44 @@ dependencies we use. Fix what is found.
   replaced by document/pet ids. test 290/290, lint, build ok. Pending: `src/lib/pet.ts:38` still logs
   the raw error (outside the authorized edit surface).
 
+### T3b (delegated writer, 2026-12-12)
+- Route: delegated direct (one writer). 0009 was developed and checked by running it plus every
+  pgTAP file inside one rolled-back psql transaction per file, then applied once with
+  `npx supabase migration up` after commit 3 (it was never partially applied, so no 0010).
+  auth.users/pets/signup_mode: 0/0/open before and after the migration; violating-row counts
+  before the integrity constraints: 0 for all 8 checks.
+- bd83189 feat(pets): `pet_members.role` + one-owner partial unique index (earliest member
+  backfilled), `is_pet_owner`, owner-only `create_pet_invite`/invite reads, `revoke_pet_invite`
+  (`revoked_at`), `remove_pet_member`, `leave_pet`, `transfer_pet_ownership`, owner delete policy
+  on pets, `create_pet` sets owner; trigger promotes the earliest member when an owner account is
+  deleted. UI: role badges, remove/make-owner per caregiver, pending invites with revoke, delete
+  pet (deletes storage objects first), leave for caregivers, inline two-step confirms. pgTAP
+  06_owner_role (43) RED then GREEN; 01/03 fixtures now set the owner role. Vitest members/invites.
+- b880d45 fix(db): composite FKs `(document_id, pet_id)` for lab_results, diagnoses, study_orders
+  (x2), ai_analyses (ON DELETE SET NULL column lists keep pet_id); regimens trigger
+  (`cross_pet_reference`); medications.pet_id immutable; documents path/pet check, MIME allowlist,
+  immutable path/pet/type trigger. Study actions check document ownership before writes.
+  pgTAP 07_integrity (27) RED then GREEN.
+- 4404684 fix(auth): `pet_invite_signups` (PK token) written by the volatile hook; revoked
+  invites rejected; first-account bootstrap with advisory lock; `get_signup_mode` reports the
+  effective mode; column default `invite_only` (existing row untouched); `/auth/confirm`
+  (verifyOtp token_hash) + public path + login notice; `emailRedirectTo`; template
+  `supabase/templates/confirmation.html`; redirect URL globs; email_sent 30. pgTAP 08 (15) RED
+  then GREEN; 05 updated (consumed token). E2E against local GoTrue: bootstrap signup allowed,
+  second signup without invite 403; Mailpit link -> /auth/confirm 307 to next with session
+  cookie, replay -> /login?confirm=failed; same invite token: first signup ok (row user_id =
+  new user), second 403. Test users/pet removed, mode restored to open.
+- 33c1632 fix(documents): `sniffMimeType`/`matchesSignature` (11 tests, RED first);
+  `createDocument` server action reads the first 16 bytes via signed URL + Range (local storage
+  answered 206 with `%PDF-`), deletes the object on mismatch or insert failure; upload form sends
+  metadata only. PDF iframe `sandbox="allow-scripts allow-same-origin"`: NOT verified in a
+  browser (no headless Chrome; two Chrome extensions connected and none selectable by a worker).
+- Checks at the end: pnpm test 315/315, lint ok, build ok, pnpm db:test 191/191 PASS.
+- Open: new installs still get `signup_mode = 'open'` because 0007 inserts the row with its old
+  default; making fresh installs invite_only needs a change to 0007's insert (outside the
+  authorized surface) or a decision to update existing rows. Direct PostgREST document inserts
+  skip the signature check (README limitation). T4 should verify the PDF sandbox in Chrome and
+  Firefox and the owner UI end to end.
+
 ## Next step
-T1 and T2 in parallel.
+T4 independent verification (include PDF sandbox in a real browser and the signup_mode default decision).
