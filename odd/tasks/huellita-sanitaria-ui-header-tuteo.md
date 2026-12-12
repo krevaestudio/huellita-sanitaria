@@ -61,3 +61,6 @@ The user also asked for informal Spanish everywhere.
 
 ## Next step
 Manual check in the real app (signed in): switch pet from the menu, open/close behavior after navigation.
+- Parent check: `pnpm test` 244 passed; screenshot of the open menu at 360px reviewed.
+  Review assessment db0660e..HEAD (untracked `AGENTS.md` excluded): medium, 662 lines,
+  `review_due` false (`under_budget`).
