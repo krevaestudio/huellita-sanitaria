@@ -1,11 +1,11 @@
 import type { Dictionary } from "./en";
 
 // Same shape as the English dictionary, with string literals widened.
-type Translation<T> = { [K in keyof T]: T[K] extends string ? string : Translation<T[K]> };
+export type Translation<T> = { [K in keyof T]: T[K] extends string ? string : Translation<T[K]> };
 
 export const es = {
-  appName: "Duque AI",
-  appDescription: "Historia clínica compartida de Duque",
+  appName: "Huellita Sanitaria",
+  appDescription: "Historia clínica de sus mascotas",
   nav: {
     dashboard: "Inicio",
     documents: "Documentos",
@@ -15,7 +15,7 @@ export const es = {
   },
   auth: {
     loginTitle: "Iniciar sesión",
-    loginSubtitle: "El acceso está limitado a quienes cuidan a Duque.",
+    loginSubtitle: "Ingrese con su cuenta para ver la historia clínica de sus mascotas.",
     email: "Correo electrónico",
     password: "Contraseña",
     showPassword: "Mostrar contraseña",
@@ -32,7 +32,7 @@ export const es = {
     breed: "Raza",
     weight: "Peso",
     unknown: "—",
-    loadError: "No se pudieron cargar los datos de Duque. Intente recargar la página.",
+    loadError: "No se pudieron cargar los datos de su mascota. Intente recargar la página.",
     activeMedications: "Medicación activa",
     latestResults: "Últimos resultados",
     pendingStudies: "Estudios pendientes",
@@ -45,7 +45,7 @@ export const es = {
     validFrom: "desde el {date}",
     notMemberTitle: "Sin acceso",
     notMemberBody:
-      "Su cuenta todavía no tiene acceso a la ficha de Duque. Pida a quien administra la aplicación que la habilite.",
+      "Su cuenta todavía no tiene acceso a la ficha de ninguna mascota. Pida a quien administra la aplicación que la habilite.",
   },
   documents: {
     title: "Documentos",

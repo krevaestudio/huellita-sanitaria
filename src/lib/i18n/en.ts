@@ -1,7 +1,7 @@
 // Reference dictionary: defines the keys every translation must provide.
 export const en = {
-  appName: "Duque AI",
-  appDescription: "Shared health records for Duque",
+  appName: "Huellita Sanitaria",
+  appDescription: "Health records for your pets",
   nav: {
     dashboard: "Dashboard",
     documents: "Documents",
@@ -11,7 +11,7 @@ export const en = {
   },
   auth: {
     loginTitle: "Sign in",
-    loginSubtitle: "Access is limited to Duque's caregivers.",
+    loginSubtitle: "Sign in with your account to see your pets' health records.",
     email: "Email",
     password: "Password",
     showPassword: "Show password",
@@ -28,7 +28,7 @@ export const en = {
     breed: "Breed",
     weight: "Weight",
     unknown: "—",
-    loadError: "Could not load Duque's data. Try reloading the page.",
+    loadError: "Could not load your pet's data. Try reloading the page.",
     activeMedications: "Active medications",
     latestResults: "Latest results",
     pendingStudies: "Pending studies",
@@ -41,7 +41,7 @@ export const en = {
     validFrom: "from {date}",
     notMemberTitle: "No access",
     notMemberBody:
-      "Your account does not have access to Duque's record yet. Ask whoever manages the app to enable it.",
+      "Your account does not have access to any pet's record yet. Ask whoever manages the app to enable it.",
   },
   documents: {
     title: "Documents",

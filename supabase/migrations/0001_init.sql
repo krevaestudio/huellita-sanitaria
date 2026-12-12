@@ -1,4 +1,4 @@
--- Duque AI — initial schema
+-- Huellita Sanitaria — initial schema
 -- Apply in the Supabase SQL Editor (or `supabase db push`). Idempotency is not guaranteed: run once.
 
 -- ---------------------------------------------------------------------------

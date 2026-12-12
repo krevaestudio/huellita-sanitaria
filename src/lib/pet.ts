@@ -13,8 +13,8 @@ export type PetContext = {
 };
 
 /**
- * The app is built around a single pet (Duque): require a session and load the
- * first pet the user can see. Must be called from a component inside <Suspense>.
+ * Requires a session and loads the first pet the user can see (multi-pet
+ * selection comes later). Must be called from a component inside <Suspense>.
  */
 export async function getCurrentPet(): Promise<PetContext> {
   const supabase = await createClient();
