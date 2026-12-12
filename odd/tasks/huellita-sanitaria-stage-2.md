@@ -139,3 +139,11 @@ create pet, switch, invite accept/used/expired); then merge into main.
   `pets_name_length_check` uses `btrim(name)`. `pnpm test` 239 passed; `pnpm lint` clean; `pnpm build` passed.
 - Stage 3 backlog: build invite URLs from a configured `SITE_URL` instead of request headers
   (headers only as dev fallback); document open signup.
+
+## Added tasks: local Supabase (user-authorized 2026-12-12)
+Docker is available now, so the stage closes against a local Supabase stack instead of a cloud
+test project (cloud project postponed by the user until the app is more mature).
+- [ ] T6 Supabase CLI setup: `supabase` devDependency, `supabase/config.toml`, local start,
+      migrations 0001–0006 apply cleanly with `supabase db reset` (route: delegated)
+- [ ] T7 pgTAP database tests in `supabase/tests/` for RLS isolation, create_pet, invites, limits;
+      `supabase test db` passes (route: delegated)
