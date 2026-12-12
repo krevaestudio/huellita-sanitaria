@@ -1,5 +1,8 @@
-// Date helpers pinned to the dog's home time zone, independent of the server's zone.
-export const TIME_ZONE = "America/Argentina/Buenos_Aires";
+import { resolveTimeZone } from "@/lib/config/time-zone";
+
+// Date helpers pinned to the pet's home time zone, independent of the server's zone.
+// Configure it with `NEXT_PUBLIC_APP_TIME_ZONE` (defaults to America/Argentina/Buenos_Aires).
+export const TIME_ZONE = resolveTimeZone(process.env.NEXT_PUBLIC_APP_TIME_ZONE);
 
 const todayFormatter = new Intl.DateTimeFormat("en-CA", {
   timeZone: TIME_ZONE,
