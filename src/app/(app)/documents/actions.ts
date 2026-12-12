@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { t } from "@/lib/i18n";
+import { canRemoveRejectedUpload, isUniqueViolation } from "@/lib/documents/cleanup";
 import { isUuid, parseMetadata } from "@/lib/documents/metadata";
 import { matchesSignature, SIGNATURE_BYTES } from "@/lib/documents/signature";
 import { ALLOWED_MIME_TYPES } from "@/lib/documents/validation";
@@ -38,7 +39,8 @@ async function readObjectPrefix(
 /**
  * Creates the document row for a file the browser already uploaded (uploads go straight to
  * storage: server functions and Vercel functions have small body limits). The file's first bytes
- * must match the declared type; otherwise, or if the insert fails, the object is deleted.
+ * must match the declared type; otherwise, or if the insert fails, the object is deleted, but only
+ * when this upload created it: the path comes from the client and could name an existing document.
  */
 export async function createDocument(petId: string, storagePath: string, mimeType: string, formData: FormData): Promise<CreateDocumentResult> {
   const errors = t.documents.errors;
@@ -50,7 +52,17 @@ export async function createDocument(petId: string, storagePath: string, mimeTyp
   }
 
   const supabase = await createClient();
+  // Only clean up a file this upload created: one directly in the pet folder that no document
+  // row references (a client could send the path of an existing document to get it deleted).
   const remove = async () => {
+    const { data: existing, error: lookupError } = await supabase
+      .from("documents")
+      .select("id")
+      .eq("storage_path", storagePath)
+      .limit(1);
+    if (lookupError) console.error("Failed to check rejected upload for pet", petId, errorSummary(lookupError));
+    const referenced = lookupError || !existing ? null : existing.length > 0;
+    if (!canRemoveRejectedUpload(petId, storagePath, referenced)) return;
     const { error } = await supabase.storage.from(BUCKET).remove([storagePath]);
     if (error) console.error("Failed to remove rejected upload for pet", petId, errorSummary(error));
   };
@@ -70,7 +82,8 @@ export async function createDocument(petId: string, storagePath: string, mimeTyp
     .single();
   if (error || !row) {
     console.error("Document row insert failed for pet", petId, errorSummary(error));
-    await remove();
+    // A unique violation means another document already owns this path: never delete it.
+    if (!isUniqueViolation(error)) await remove();
     return { ok: false, error: errors.saveFailed };
   }
 
