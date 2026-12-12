@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { safeNextPath } from "@/lib/auth/next-path";
 import { MIN_PASSWORD_LENGTH, parseSignup } from "@/lib/auth/signup";
 import { t } from "@/lib/i18n";
 import { fill } from "@/lib/medications/text";
@@ -30,5 +31,6 @@ export async function signUp(_prev: SignupState, formData: FormData): Promise<Si
   // No session means the project requires email confirmation before signing in.
   if (!data.session) return { error: null, checkEmailFor: parsed.value.email };
 
-  redirect("/");
+  // Only same-origin relative paths: never an open redirect.
+  redirect(safeNextPath(formData.get("next")));
 }

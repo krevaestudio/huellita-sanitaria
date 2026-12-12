@@ -1,9 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { safeNextPath } from "@/lib/auth/next-path";
 import type { Database } from "./database.types";
 import { getSupabaseEnv } from "./env";
 
-const PUBLIC_PATHS = ["/login", "/signup"];
+// `/invite/<token>` is public so a signed-out invitee can reach the sign-in/sign-up links that
+// carry the token back; accepting still requires a session.
+const PUBLIC_PATHS = ["/login", "/signup", "/invite"];
 
 export async function updateSession(request: NextRequest) {
   const { url, publishableKey } = getSupabaseEnv();
@@ -36,16 +39,16 @@ export async function updateSession(request: NextRequest) {
     return redirectPreservingCookies(request, response, "/login");
   }
   if (isAuthenticated && (pathname === "/login" || pathname === "/signup")) {
-    return redirectPreservingCookies(request, response, "/");
+    // Already signed in: continue where the link pointed (e.g. an invite), same-origin only.
+    return redirectPreservingCookies(request, response, safeNextPath(request.nextUrl.searchParams.get("next")));
   }
 
   return response;
 }
 
-function redirectPreservingCookies(request: NextRequest, from: NextResponse, pathname: string) {
-  const target = request.nextUrl.clone();
-  target.pathname = pathname;
-  target.search = "";
+/** `path` must be a same-origin relative path (it may carry a query string). */
+function redirectPreservingCookies(request: NextRequest, from: NextResponse, path: string) {
+  const target = new URL(path, request.nextUrl.origin);
   const redirect = NextResponse.redirect(target);
   from.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
   const cacheControl = from.headers.get("cache-control");

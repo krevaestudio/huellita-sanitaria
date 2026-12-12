@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { t } from "@/lib/i18n";
 import { inputClass, labelClass, primaryButtonClass } from "../(app)/styles";
 import { signIn, type LoginState } from "./actions";
+import { NextField } from "./next-param";
 import { PasswordField } from "./password-field";
 
 const initialState: LoginState = { error: null };
@@ -13,6 +14,7 @@ export function LoginForm() {
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
+      <NextField />
       <label className={labelClass}>
         {t.auth.email}
         <input name="email" type="email" autoComplete="email" required className={inputClass} />

@@ -5,6 +5,7 @@ import { MIN_PASSWORD_LENGTH } from "@/lib/auth/signup";
 import { t } from "@/lib/i18n";
 import { fill } from "@/lib/medications/text";
 import { inputClass, labelClass, primaryButtonClass } from "../(app)/styles";
+import { NextField } from "../login/next-param";
 import { PasswordField } from "../login/password-field";
 import { signUp, type SignupState } from "./actions";
 
@@ -29,6 +30,7 @@ export function SignupForm() {
       ref={(form) => () => form?.reset()}
       className="flex flex-col gap-4"
     >
+      <NextField />
       <label className={labelClass}>
         {t.auth.email}
         <input name="email" type="email" autoComplete="email" required className={inputClass} />

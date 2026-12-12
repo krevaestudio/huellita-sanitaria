@@ -49,7 +49,7 @@ directly into main (no PRs); branch `feat/stage-2-multi-pet` is based on
 - [x] T3 Create/edit pet pages + onboarding redirect when no pets (route: delegated) — commit 88dadc3
 - [x] F1 Harden 0006 after independent review (route: delegated) — see Progress
 - [x] T4 Current pet cookie + switcher in layout (route: delegated) — see Progress
-- [ ] T5 Invite link creation + accept page (route: delegated)
+- [x] T5 Invite link creation + accept page (route: delegated) — see Progress
 
 ## Acceptance criteria
 - A new user can sign up, create a pet, and land on its dashboard.
@@ -112,7 +112,23 @@ directly into main (no PRs); branch `feat/stage-2-multi-pet` is based on
   scoped by RLS only: a member can open another of their pets' records by URL regardless of the
   switcher (no data leak; follow-up if strict per-pet scoping is wanted).
   `pnpm test` 27 files / 225 passed; `pnpm lint` clean; `pnpm build` passed.
+- T5: `safeNextPath` (`src/lib/auth/next-path.ts`) tests RED (module missing) then GREEN (4 tests:
+  relative paths kept; missing/non-string, absolute, protocol-relative, backslash and
+  control-character values fall back to `/`). Invite helpers (`src/lib/pets/invites.ts`: token
+  format, RPC error mapping, request origin from forwarded/host headers, URL) RED then GREEN
+  (8 tests). Edit pet page gets a "Caregivers" section: members (display name or "Caregiver", "You"
+  marker; emails are in auth.users and not exposed) and "Create invite link" (`createInvite` ->
+  `create_pet_invite`, full URL + copy button + expiry in the browser's time zone). `/invite/[token]`
+  (public in the proxy): signed out -> sign-in/sign-up links with `next=/invite/<token>`; signed in
+  -> accept (`accept_pet_invite`), sets `current_pet_id`, redirects to `/`; `invite_not_found` /
+  `invite_used` / `invite_expired` mapped to copy. Login and signup carry `next` (hidden field and
+  the links between them) and redirect only to `safeNextPath(next)`; the proxy sends an already
+  signed-in user on `/login`/`/signup` to the same safe `next`.
+  Limitation: with email confirmation on, signup shows "check your email" and the `next` is not
+  kept through the confirmation link; the invitee signs in from the invite link again.
+  `pnpm test` 29 files / 237 passed; `pnpm lint` clean; `pnpm build` passed.
 - Backlog: auth callback route for email confirmation links (code exchange).
 
 ## Next step
-T4.
+Apply 0006 to a test Supabase project and walk the acceptance criteria end to end (signup,
+create pet, switch, invite accept/used/expired); then merge into main.

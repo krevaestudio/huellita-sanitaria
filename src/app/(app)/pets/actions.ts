@@ -1,11 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { isUuid } from "@/lib/documents/metadata";
 import { t } from "@/lib/i18n";
 import { setCurrentPetCookie } from "@/lib/pet";
 import { parsePetForm } from "@/lib/pets/form";
+import { inviteUrl, requestOrigin } from "@/lib/pets/invites";
 import { createClient } from "@/lib/supabase/server";
 
 export type PetActionResult = { ok: true; redirectTo: string } | { ok: false; error: string };
@@ -78,4 +80,36 @@ export async function selectPet(formData: FormData): Promise<void> {
     }
   }
   redirect("/");
+}
+
+export type InviteResult = { ok: true; url: string; expiresAt: string } | { ok: false; error: string };
+
+/** Creates a single-use invite link for a pet the caller belongs to (the RPC checks membership). */
+export async function createInvite(petId: string): Promise<InviteResult> {
+  const failed = { ok: false, error: t.pets.members.inviteFailed } as const;
+  if (!isUuid(petId)) return failed;
+
+  const origin = requestOrigin(await headers());
+  if (!origin) {
+    console.error("Cannot build invite URL: request has no host header");
+    return failed;
+  }
+
+  const supabase = await createClient();
+  const { data: token, error } = await supabase.rpc("create_pet_invite", { p_pet_id: petId });
+  if (error || !token) {
+    console.error("Failed to create invite", petId, error);
+    return failed;
+  }
+  const { data: invite, error: loadError } = await supabase
+    .from("pet_invites")
+    .select("expires_at")
+    .eq("token", token)
+    .maybeSingle();
+  if (loadError || !invite) {
+    console.error("Failed to load new invite", petId, loadError);
+    return failed;
+  }
+
+  return { ok: true, url: inviteUrl(origin, token), expiresAt: invite.expires_at };
 }

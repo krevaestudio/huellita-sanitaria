@@ -7,8 +7,10 @@ import { createClient } from "@/lib/supabase/server";
 import { backLinkClass } from "../../../styles";
 import { updatePet } from "../../actions";
 import { PetForm } from "../../pet-form";
+import { InvitePanel } from "./invite-panel";
 
 const p = t.pets;
+const m = p.members;
 
 export default function EditPetPage({ params }: PageProps<"/pets/[id]/edit">) {
   return (
@@ -55,8 +57,53 @@ async function EditPet({ params }: Pick<PageProps<"/pets/[id]/edit">, "params">)
   }
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-4">
-      <PetForm action={updatePet.bind(null, pet.id)} defaults={pet} submitLabel={p.save} pendingLabel={p.saving} />
+    <div className="space-y-6">
+      <div className="rounded-xl border border-border bg-surface p-4">
+        <PetForm action={updatePet.bind(null, pet.id)} defaults={pet} submitLabel={p.save} pendingLabel={p.saving} />
+      </div>
+      <Members petId={pet.id} userId={claims.claims.sub} supabase={supabase} />
     </div>
+  );
+}
+
+async function Members({
+  petId,
+  userId,
+  supabase,
+}: {
+  petId: string;
+  userId: string;
+  supabase: Awaited<ReturnType<typeof createClient>>;
+}) {
+  // RLS lets members read their pets' memberships. Emails live in auth.users and are not exposed.
+  const { data: members, error } = await supabase
+    .from("pet_members")
+    .select("user_id, display_name")
+    .eq("pet_id", petId)
+    .order("created_at");
+  if (error) console.error("Failed to load pet members", petId, error);
+
+  return (
+    <section aria-labelledby="pet-members-title" className="space-y-3 rounded-xl border border-border bg-surface p-4">
+      <h2 id="pet-members-title" className="text-lg font-semibold text-foreground">
+        {m.title}
+      </h2>
+      <p className="text-sm text-muted">{m.description}</p>
+      {error || !members ? (
+        <p role="alert" className="text-sm text-danger">
+          {m.loadError}
+        </p>
+      ) : (
+        <ul className="divide-y divide-border">
+          {members.map((member) => (
+            <li key={member.user_id} className="py-2 text-foreground">
+              {member.display_name || m.unnamed}
+              {member.user_id === userId && <span className="text-sm text-muted"> ({m.you})</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+      <InvitePanel petId={petId} />
+    </section>
   );
 }
