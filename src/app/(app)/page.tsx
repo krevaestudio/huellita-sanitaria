@@ -6,6 +6,7 @@ import { fill } from "@/lib/medications/text";
 import { formatReference, formatValue } from "@/lib/studies/format";
 import { isCurrentStatus } from "@/lib/medications/status";
 import { getCurrentPet, type PetContext } from "@/lib/pet";
+import { speciesLabel } from "@/lib/pets/species";
 import { loadMedications } from "./medications/data";
 import { MedicationCompactList } from "./medications/medication-list";
 import { PetUnavailable } from "./pet-status";
@@ -30,6 +31,7 @@ async function Dashboard() {
   if (!pet) return <PetUnavailable error={error} />;
 
   const details = [
+    speciesLabel(pet.species, t.pets.species),
     pet.breed,
     pet.weight_kg != null ? `${pet.weight_kg} kg` : null,
     pet.notes,

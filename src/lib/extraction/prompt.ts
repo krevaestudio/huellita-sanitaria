@@ -1,5 +1,9 @@
 // The owner pastes this prompt, together with the lab report, into their own AI assistant.
 // The app never calls an AI service; it only parses the JSON answer pasted back.
+// The prompt is always in Spanish, whatever the UI locale.
+
+import { es } from "@/lib/i18n/es";
+import { isSpecies } from "@/lib/pets/species";
 
 /** Example answer embedded in the prompt; it must stay parseable by `parseExtraction`. */
 export const EXTRACTION_EXAMPLE = `{
@@ -12,14 +16,25 @@ export const EXTRACTION_EXAMPLE = `{
   ]
 }`;
 
-export type PromptDocument = { title: string; documentDate: string | null; issuer: string | null };
+export type PromptDocument = {
+  title: string;
+  documentDate: string | null;
+  issuer: string | null;
+  /** The pet's stored species; "other" or unknown values keep the prompt generic. */
+  species: string;
+};
 
-export function buildExtractionPrompt({ title, documentDate, issuer }: PromptDocument): string {
+function describePet(species: string): string {
+  if (!isSpecies(species) || species === "other") return "una mascota";
+  return `una mascota (especie: ${es.pets.species[species].toLowerCase()})`;
+}
+
+export function buildExtractionPrompt({ title, documentDate, issuer, species }: PromptDocument): string {
   const details = [`Documento: ${title}`];
   if (documentDate) details.push(`Fecha del documento: ${documentDate}`);
   if (issuer) details.push(`Emisor: ${issuer}`);
 
-  return `Le adjunto el informe de un análisis de laboratorio veterinario de un perro.
+  return `Le adjunto el informe de un análisis de laboratorio veterinario de ${describePet(species)}.
 ${details.join("\n")}
 
 Lea el informe completo y responda ÚNICAMENTE con un objeto JSON válido, sin texto antes ni después y sin comentarios, con esta forma exacta:

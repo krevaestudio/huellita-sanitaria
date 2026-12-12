@@ -26,6 +26,18 @@ export const es = {
     missingCredentials: "Ingrese su correo electrónico y contraseña.",
     invalidCredentials: "Correo electrónico o contraseña incorrectos.",
   },
+  pets: {
+    species: {
+      dog: "Perro",
+      cat: "Gato",
+      bird: "Ave",
+      rabbit: "Conejo",
+      rodent: "Roedor",
+      ferret: "Hurón",
+      reptile: "Reptil",
+      other: "Otra",
+    },
+  },
   dashboard: {
     title: "Inicio",
     loading: "Cargando…",

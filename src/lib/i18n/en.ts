@@ -22,6 +22,18 @@ export const en = {
     missingCredentials: "Enter your email and password.",
     invalidCredentials: "Invalid email or password.",
   },
+  pets: {
+    species: {
+      dog: "Dog",
+      cat: "Cat",
+      bird: "Bird",
+      rabbit: "Rabbit",
+      rodent: "Rodent",
+      ferret: "Ferret",
+      reptile: "Reptile",
+      other: "Other",
+    },
+  },
   dashboard: {
     title: "Dashboard",
     loading: "Loading…",

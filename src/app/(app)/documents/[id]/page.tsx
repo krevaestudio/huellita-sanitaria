@@ -124,7 +124,12 @@ async function DocumentDetail({ params }: Pick<PageProps<"/documents/[id]">, "pa
           <ExtractionPanel
             key={doc.id}
             documentId={doc.id}
-            prompt={buildExtractionPrompt({ title: doc.title, documentDate: doc.document_date, issuer: doc.issuer })}
+            prompt={buildExtractionPrompt({
+              title: doc.title,
+              documentDate: doc.document_date,
+              issuer: doc.issuer,
+              species: pet.species,
+            })}
             documentDate={doc.document_date}
             existingCount={existing.count ?? 0}
           />

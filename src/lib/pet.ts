@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Tables } from "@/lib/supabase/database.types";
 
-export type CurrentPet = Pick<Tables<"pets">, "id" | "name" | "breed" | "weight_kg" | "notes">;
+export type CurrentPet = Pick<Tables<"pets">, "id" | "name" | "species" | "breed" | "weight_kg" | "notes">;
 
 export type PetContext = {
   supabase: Awaited<ReturnType<typeof createClient>>;
@@ -23,7 +23,7 @@ export async function getCurrentPet(): Promise<PetContext> {
 
   const { data: pet, error } = await supabase
     .from("pets")
-    .select("id, name, breed, weight_kg, notes")
+    .select("id, name, species, breed, weight_kg, notes")
     .order("created_at")
     .limit(1)
     .maybeSingle();
