@@ -17,6 +17,8 @@ export async function signIn(_prev: LoginState, formData: FormData): Promise<Log
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
+    // Supabase checks the password before reporting an unconfirmed email, so this reveals nothing new.
+    if (error.code === "email_not_confirmed") return { error: t.auth.emailNotConfirmed };
     return { error: t.auth.invalidCredentials };
   }
 

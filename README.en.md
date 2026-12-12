@@ -115,7 +115,9 @@ running (for the local Supabase stack).
    ```
 
 6. **Open <http://localhost:3000>**, choose *Create account*, sign up and add your first pet.
-   Email confirmation is off locally, so you are signed in right away. Supabase Studio runs at
+   Email confirmation is on locally too: the message lands in Mailpit
+   (<http://127.0.0.1:54324>); open the link, then sign in. Passwords need at least 10
+   characters with uppercase and lowercase letters and a number. Supabase Studio runs at
    <http://127.0.0.1:54323>.
 
 Stop the stack with `pnpm db:stop`. `pnpm db:reset` recreates the local database and re-applies
@@ -212,6 +214,23 @@ the Supabase Auth settings instead.
 
 Cloud projects require email confirmation by default: new users click the link in the email
 before signing in.
+
+**Production Auth security checklist.** `supabase/config.jsonc` only applies to the local stack;
+on a cloud project check these by hand (Authentication → Providers → Email, Policies/Attack
+Protection and URL Configuration):
+
+- [ ] **Passwords:** at least 10 characters with lowercase, uppercase letters and digits (matches
+      the app's signup form).
+- [ ] **Secure password change** on: changing the password requires recent authentication.
+- [ ] **Confirm email** on.
+- [ ] **Leaked password protection** (HaveIBeenPwned) on, if your plan includes it.
+- [ ] **CAPTCHA** (hCaptcha or Turnstile) recommended: the app calls Auth from the server, so all
+      users share the server's IP for rate limits; without CAPTCHA, someone abusing the form can
+      exhaust the limit for everyone.
+- [ ] **Site URL** and **Redirect URLs** set to your real domain (no `localhost`).
+- [ ] **`NEXT_PUBLIC_SITE_URL`** set on Vercel to that same origin.
+- [ ] Refresh token rotation on (the default).
+- [ ] Set up your own SMTP: Supabase's built-in email has a very low hourly sending limit.
 
 ### 4. Deploy on Vercel
 

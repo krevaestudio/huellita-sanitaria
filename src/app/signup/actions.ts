@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { inviteTokenFromNext, isSignupRequiresInvite } from "@/lib/auth/invite-token";
 import { safeNextPath } from "@/lib/auth/next-path";
-import { MIN_PASSWORD_LENGTH, parseSignup } from "@/lib/auth/signup";
+import { isExistingAccountError, MIN_PASSWORD_LENGTH, parseSignup } from "@/lib/auth/signup";
 import { t } from "@/lib/i18n";
 import { fill } from "@/lib/medications/text";
 import { createClient } from "@/lib/supabase/server";
@@ -28,9 +28,8 @@ export async function signUp(_prev: SignupState, formData: FormData): Promise<Si
   if (error) {
     if (isSignupRequiresInvite(error)) return { error: errors.inviteRequired, checkEmailFor: null };
     if (error.code === "weak_password") return { error: errors.weakPassword, checkEmailFor: null };
-    if (error.code === "user_already_exists" || error.code === "email_exists") {
-      return { error: errors.emailTaken, checkEmailFor: null };
-    }
+    // Same answer as a new signup: the form must not reveal which emails already have an account.
+    if (isExistingAccountError(error)) return { error: null, checkEmailFor: parsed.value.email };
     console.error("Sign up failed", error.code, error.message);
     return { error: errors.failed, checkEmailFor: null };
   }

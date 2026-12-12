@@ -116,8 +116,10 @@ ejecución (para Supabase local).
    ```
 
 6. **Abre <http://localhost:3000>**, elige *Crear cuenta*, regístrate y agrega tu primera mascota.
-   En local la confirmación por correo está desactivada, así que entras de inmediato. Supabase
-   Studio está en <http://127.0.0.1:54323>.
+   En local también se pide confirmar el correo: el mensaje llega a Mailpit
+   (<http://127.0.0.1:54324>); abre el enlace y luego inicia sesión. La contraseña necesita al
+   menos 10 caracteres, con mayúsculas, minúsculas y un número. Supabase Studio está en
+   <http://127.0.0.1:54323>.
 
 Detén Supabase con `pnpm db:stop`. `pnpm db:reset` recrea la base local y vuelve a aplicar las
 migraciones (se borran los datos locales).
@@ -216,6 +218,26 @@ desactiva el registro de usuarios nuevos en la configuración de Auth de Supabas
 
 En la nube, Supabase pide confirmar el correo por defecto: cada persona nueva debe abrir el enlace
 del correo antes de iniciar sesión.
+
+**Lista de seguridad de Auth para producción.** `supabase/config.jsonc` solo aplica al stack
+local; en un proyecto en la nube revisa esto a mano (Authentication → Providers → Email,
+Policies/Attack Protection y URL Configuration):
+
+- [ ] **Contraseñas:** mínimo 10 caracteres con minúsculas, mayúsculas y números (igual que el
+      formulario de registro de la app).
+- [ ] **Cambio seguro de contraseña** (*Secure password change*) activado: pide reautenticarse
+      para cambiarla.
+- [ ] **Confirmación de correo** (*Confirm email*) activada.
+- [ ] **Protección contra contraseñas filtradas** (*Leaked password protection*, HaveIBeenPwned)
+      activada, si tu plan la incluye.
+- [ ] **CAPTCHA** (hCaptcha o Turnstile) recomendado: la app llama a Auth desde el servidor, así
+      que todas las personas comparten la IP del servidor para los límites de intentos; sin
+      CAPTCHA, alguien que abuse del formulario puede agotar el límite para todos.
+- [ ] **Site URL** y **Redirect URLs** con tu dominio real (sin `localhost`).
+- [ ] **`NEXT_PUBLIC_SITE_URL`** configurada en Vercel con ese mismo origen.
+- [ ] Rotación de *refresh tokens* activada (viene así por defecto).
+- [ ] Configura un SMTP propio: el correo integrado de Supabase tiene un límite muy bajo de envíos
+      por hora.
 
 ### 4. Publica en Vercel
 
