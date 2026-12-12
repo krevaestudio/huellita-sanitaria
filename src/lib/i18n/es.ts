@@ -272,6 +272,7 @@ export const es = {
     download: "Descargar",
     previewUnavailable: "La vista previa no está disponible para este tipo de archivo. Usa los botones para abrirlo o descargarlo.",
     pdfPreviewTitle: "Vista previa del PDF",
+    pdfOpenInNewTab: "Abrir en una pestaña nueva",
     pdfMobileHint: "En el teléfono, usa el botón «Abrir archivo» para ver el PDF.",
     linkError: "No se pudo generar el enlace al archivo. Intenta recargar la página.",
     errors: {

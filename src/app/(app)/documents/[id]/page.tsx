@@ -171,17 +171,26 @@ function Preview({ url, mimeType, title }: { url: string; mimeType: string | nul
     return (
       <>
         {/*
-          Sandboxed: no forms, popups, top navigation or downloads from the frame. Chrome's and
-          Firefox's built-in PDF viewers run as scripts in the document's own (storage) origin, so
-          they need allow-scripts and allow-same-origin; the frame is cross-origin to the app, so
-          these flags do not give it access to this page. Not verified in a browser yet (see T4).
+          No sandbox attribute: Chrome refuses to start its built-in PDF viewer inside a sandboxed
+          frame (it shows a blocked-page icon instead). The frame is still isolated: it loads a
+          short-lived signed URL from the Supabase storage origin, which is cross-origin to the
+          app (no access to this page), the CSP frame-src pins that single origin, and uploads are
+          signature-checked PDFs that cannot be overwritten (0010_storage_no_overwrite.sql).
         */}
         <iframe
           src={url}
-          sandbox="allow-scripts allow-same-origin"
           title={t.documents.pdfPreviewTitle}
           className="hidden h-[70vh] w-full rounded-lg border border-border bg-surface-muted md:block"
         />
+        {/* Fallback for browsers that still do not render the PDF inside the frame. */}
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center text-sm text-accent hover:underline"
+        >
+          {t.documents.pdfOpenInNewTab}
+        </a>
         <p className="text-sm text-muted md:hidden">{t.documents.pdfMobileHint}</p>
       </>
     );

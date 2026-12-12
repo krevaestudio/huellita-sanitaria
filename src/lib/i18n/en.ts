@@ -268,6 +268,7 @@ export const en = {
     download: "Download",
     previewUnavailable: "Preview is not available for this file type. Use the buttons to open or download it.",
     pdfPreviewTitle: "PDF preview",
+    pdfOpenInNewTab: "Open in a new tab",
     pdfMobileHint: "On a phone, use the “Open file” button to view the PDF.",
     linkError: "Could not generate a link to the file. Try reloading the page.",
     errors: {
