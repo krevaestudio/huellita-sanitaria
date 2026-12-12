@@ -1,0 +1,34 @@
+# Medical documents contain personal data: never commit them
+docs/
+
+# dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# testing
+/coverage
+
+# next.js
+.next/
+/out/
+/build
+
+# env files: only the example template may be committed
+.env*
+!.env.example
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*
+.pnpm-debug.log*
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+usuarios.txt
+# Local notes (may contain credentials)
+usuarios.txt
+
+# Generated SQL with medical data extracted from docs/
+supabase/private/

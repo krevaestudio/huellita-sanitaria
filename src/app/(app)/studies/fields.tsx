@@ -1,0 +1,73 @@
+import { t } from "@/lib/i18n";
+import { formatDate } from "@/lib/medications/dates";
+import { MAX_ORDER_TEXT } from "@/lib/studies/orders";
+import { inputClass, labelClass } from "../styles";
+import type { DocumentOption } from "./data";
+
+const f = t.studies.orderFields;
+const hintClass = "font-normal text-muted";
+
+export function documentOptionLabel(doc: Pick<DocumentOption, "title" | "document_date">): string {
+  return doc.document_date ? `${doc.title} (${formatDate(doc.document_date)})` : doc.title;
+}
+
+export function DocumentSelect({
+  name,
+  label,
+  documents,
+  defaultValue = "",
+}: {
+  name: string;
+  label: string;
+  documents: readonly DocumentOption[];
+  defaultValue?: string;
+}) {
+  return (
+    <label className={labelClass}>
+      {label}
+      <select name={name} defaultValue={defaultValue} className={inputClass}>
+        <option value="">{f.noDocument}</option>
+        {documents.map((doc) => (
+          <option key={doc.id} value={doc.id}>
+            {documentOptionLabel(doc)}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+export function OrderFields({ documents }: { documents: readonly DocumentOption[] }) {
+  return (
+    <>
+      <label className={labelClass}>
+        {f.title}
+        <input name="title" type="text" required maxLength={MAX_ORDER_TEXT} placeholder={f.titleHint} className={inputClass} />
+      </label>
+      <label className={labelClass}>
+        {f.studies}
+        <textarea name="studies" rows={4} className={inputClass} />
+        <span className={hintClass}>{f.studiesHint}</span>
+      </label>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className={labelClass}>
+          {f.requestedOn}
+          <input name="requested_on" type="date" className={inputClass} />
+        </label>
+        <label className={labelClass}>
+          {f.validFrom}
+          <input name="valid_from" type="date" className={inputClass} />
+        </label>
+      </div>
+      <label className={labelClass}>
+        {f.requestedBy}
+        <input name="requested_by" type="text" maxLength={MAX_ORDER_TEXT} className={inputClass} />
+      </label>
+      <label className={labelClass}>
+        {f.instructions}
+        <textarea name="instructions" rows={2} placeholder={f.instructionsHint} className={inputClass} />
+      </label>
+      <DocumentSelect name="request_document_id" label={f.requestDocument} documents={documents} />
+    </>
+  );
+}

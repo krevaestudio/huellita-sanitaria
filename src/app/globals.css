@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+/*
+ * Semantic color tokens. Components must use these (bg-surface, text-muted, ...)
+ * instead of raw palette utilities so both OS color schemes stay legible.
+ * Contrast (WCAG AA) was checked for every text/background pairing.
+ */
+:root {
+  color-scheme: light;
+  --background: #f8fafc;
+  --surface: #ffffff;
+  --surface-muted: #f1f5f9;
+  --border: #e2e8f0;
+  --input-border: #64748b;
+  --foreground: #0f172a;
+  --muted: #475569;
+  --placeholder: #64748b;
+  --accent: #0369a1;
+  --accent-hover: #075985;
+  --on-accent: #ffffff;
+  /* Focus indicator: >= 3:1 against background/surface/surface-muted (WCAG 1.4.11). */
+  --ring: #0369a1;
+  --danger: #b91c1c;
+  --warning-bg: #fffbeb;
+  --warning-border: #fcd34d;
+  --warning-fg: #78350f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --background: #0b1120;
+    --surface: #131c2e;
+    --surface-muted: #1e293b;
+    --border: #273449;
+    --input-border: #64748b;
+    --foreground: #e2e8f0;
+    --muted: #94a3b8;
+    --placeholder: #8291a6;
+    --accent: #38bdf8;
+    --accent-hover: #7dd3fc;
+    --on-accent: #0b1120;
+    --ring: #38bdf8;
+    --danger: #f87171;
+    --warning-bg: #2a1d07;
+    --warning-border: #92400e;
+    --warning-fg: #fcd34d;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-input-border: var(--input-border);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-placeholder: var(--placeholder);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-ring: var(--ring);
+  --color-danger: var(--danger);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-border: var(--warning-border);
+  --color-warning-fg: var(--warning-fg);
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}

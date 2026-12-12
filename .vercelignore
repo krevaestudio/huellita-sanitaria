@@ -1,0 +1,7 @@
+# Never upload private data to Vercel
+docs/
+supabase/private/
+.env*
+usuarios.txt
+.atl/
+odd/
