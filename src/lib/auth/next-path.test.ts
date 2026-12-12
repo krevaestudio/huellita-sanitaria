@@ -9,6 +9,14 @@ describe("safeNextPath", () => {
     // Percent-encoded characters stay encoded in the path: harmless.
     expect(safeNextPath("/%0a")).toBe("/%0a");
   });
+  it("rejects dot segments that normalize to a protocol-relative path", () => {
+    expect(safeNextPath("/..//evil.com")).toBe("/");
+    expect(safeNextPath("/.//evil.com")).toBe("/");
+    expect(safeNextPath("/a/../..//evil.com")).toBe("/");
+  });
+  it("normalizes harmless dot segments", () => {
+    expect(safeNextPath("/a/../invite/abc")).toBe("/invite/abc");
+  });
   it("falls back to / for missing or non-string values", () => {
     expect(safeNextPath(null)).toBe("/");
     expect(safeNextPath(undefined)).toBe("/");

@@ -132,3 +132,10 @@ directly into main (no PRs); branch `feat/stage-2-multi-pet` is based on
 ## Next step
 Apply 0006 to a test Supabase project and walk the acceptance criteria end to end (signup,
 create pet, switch, invite accept/used/expired); then merge into main.
+
+## Second independent verification (0fd6822..57dc8d6, after native review was declined)
+- No blockers. Fixed inline by the parent: `safeNextPath` now normalizes with the URL parser so
+  `/..//evil.com`-style dot segments fall back to `/` (RED: 2 new tests failed; GREEN: all pass);
+  `pets_name_length_check` uses `btrim(name)`. `pnpm test` 239 passed; `pnpm lint` clean; `pnpm build` passed.
+- Stage 3 backlog: build invite URLs from a configured `SITE_URL` instead of request headers
+  (headers only as dev fallback); document open signup.

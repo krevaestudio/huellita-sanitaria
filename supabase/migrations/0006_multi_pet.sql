@@ -9,7 +9,7 @@
 -- ---------------------------------------------------------------------------
 alter table public.pets drop constraint if exists pets_name_length_check;
 alter table public.pets
-  add constraint pets_name_length_check check (char_length(name) between 1 and 200) not valid;
+  add constraint pets_name_length_check check (char_length(btrim(name)) between 1 and 200) not valid;
 alter table public.pets drop constraint if exists pets_breed_length_check;
 alter table public.pets
   add constraint pets_breed_length_check check (char_length(breed) <= 100) not valid;
