@@ -143,7 +143,7 @@ uses a secret or service-role key; do not add one.
 | `open` (default) | Anyone who reaches your URL. |
 | `invite_only` | Only people who open a valid invite link (not used, not expired) and sign up from it. |
 
-The mode lives in the database (`public.app_settings`, migration `0007`). Supabase Auth enforces
+The mode lives in the database (`public.app_settings`, migrations `0007` and `0008`). Supabase Auth enforces
 it with the Postgres auth hook `public.hook_before_user_created` ("before user created"), so
 calls straight to the Auth API cannot skip it. Switch it with SQL (Supabase SQL editor, or
 `psql` locally):
@@ -156,6 +156,18 @@ update public.app_settings set signup_mode = 'open';
 
 In `invite_only` the sign-up page shows an "invitation only" notice unless it was opened from an
 invite link. The invite is accepted after the new user signs in, as usual.
+
+- **Each invite link allows one new account.** Once someone signed up with a link, a second
+  sign-up with the same link is rejected (even if the invite was not accepted yet).
+- **A missing settings row closes sign-up** (it behaves as `invite_only`). The row cannot be
+  deleted.
+- **Users created by an admin** (`auth.admin.createUser`, or "Add user" in the Supabase
+  dashboard) also go through the hook: in `invite_only`, put `invite_token` (of a valid invite)
+  in the user metadata, or switch the mode to `open` while you create them and back to
+  `invite_only` afterwards.
+- The related `NEXT_PUBLIC_*` values (`NEXT_PUBLIC_SITE_URL` for invite links,
+  `NEXT_PUBLIC_APP_TIME_ZONE`) are applied at build time: rebuild or redeploy after changing them.
+  The signup mode itself is read from the database and takes effect immediately.
 
 **Enable the hook:**
 
@@ -178,7 +190,7 @@ Pick one:
 | Option | How |
 | --- | --- |
 | **CLI (recommended)** | `npx supabase link --project-ref <your-project-ref>`, then `npx supabase db push` |
-| **SQL editor** | Run each file in `supabase/migrations/` in filename order (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`; there is no `0003`). |
+| **SQL editor** | Run each file in `supabase/migrations/` in filename order (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`, `0008`; there is no `0003`). |
 
 The migrations create the tables, the RLS policies, the private `documents` storage bucket and
 the signup mode setting with its auth hook function.
