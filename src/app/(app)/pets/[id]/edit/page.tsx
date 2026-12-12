@@ -8,6 +8,7 @@ import { backLinkClass } from "../../../styles";
 import { updatePet } from "../../actions";
 import { PetForm } from "../../pet-form";
 import { InvitePanel } from "./invite-panel";
+import { errorSummary } from "@/lib/security/log";
 
 const p = t.pets;
 const m = p.members;
@@ -41,7 +42,7 @@ async function EditPet({ params }: Pick<PageProps<"/pets/[id]/edit">, "params">)
     .eq("id", id)
     .maybeSingle();
   if (error) {
-    console.error("Failed to load pet", id, error);
+    console.error("Failed to load pet", id, errorSummary(error));
     return (
       <p role="alert" className="text-danger">
         {t.dashboard.loadError}
@@ -81,7 +82,7 @@ async function Members({
     .select("user_id, display_name")
     .eq("pet_id", petId)
     .order("created_at");
-  if (error) console.error("Failed to load pet members", petId, error);
+  if (error) console.error("Failed to load pet members", petId, errorSummary(error));
 
   return (
     <section aria-labelledby="pet-members-title" className="space-y-3 rounded-xl border border-border bg-surface p-4">

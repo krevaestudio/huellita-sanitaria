@@ -9,6 +9,7 @@ import { parseResultBatch, parseResultRow, type ResultFormError } from "@/lib/st
 import { getCurrentPet } from "@/lib/pet";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionResult } from "../medications/actions";
+import { errorSummary } from "@/lib/security/log";
 
 const s = t.studies;
 const errors = s.errors;
@@ -33,7 +34,7 @@ export async function createStudyOrder(formData: FormData): Promise<ActionResult
 
   const { error } = await supabase.from("study_orders").insert({ ...order.value, pet_id: pet.id });
   if (error) {
-    console.error("Failed to create study order", error);
+    console.error("Failed to create study order", errorSummary(error));
     return { ok: false, error: errors.saveFailed };
   }
   revalidateStudies();
@@ -53,7 +54,7 @@ export async function completeStudyOrder(id: string, formData: FormData): Promis
     .select("id")
     .maybeSingle();
   if (error || !data) {
-    console.error("Failed to complete study order", id, error);
+    console.error("Failed to complete study order", id, errorSummary(error));
     return { ok: false, error: errors.saveFailed };
   }
   revalidateStudies();
@@ -70,7 +71,7 @@ export async function cancelStudyOrder(id: string): Promise<ActionResult> {
     .select("id")
     .maybeSingle();
   if (error || !data) {
-    console.error("Failed to cancel study order", id, error);
+    console.error("Failed to cancel study order", id, errorSummary(error));
     return { ok: false, error: errors.saveFailed };
   }
   revalidateStudies();
@@ -88,7 +89,7 @@ export async function createResults(formData: FormData): Promise<ActionResult> {
   const rows = batch.value.map((row) => ({ ...row, pet_id: pet.id }));
   const { data, error } = await supabase.from("lab_results").insert(rows).select("id");
   if (error || data.length !== rows.length) {
-    console.error("Failed to insert lab results", error);
+    console.error("Failed to insert lab results", errorSummary(error));
     return { ok: false, error: errors.saveFailed };
   }
   revalidateStudies();
@@ -108,7 +109,7 @@ export async function updateResult(id: string, formData: FormData): Promise<Acti
     .select("id, document_id")
     .maybeSingle();
   if (error || !data) {
-    console.error("Failed to update lab result", id, error);
+    console.error("Failed to update lab result", id, errorSummary(error));
     return { ok: false, error: errors.saveFailed };
   }
   revalidateStudies();
@@ -120,7 +121,7 @@ export async function deleteResult(id: string): Promise<ActionResult> {
   const supabase = await createClient();
   const { data, error } = await supabase.from("lab_results").delete().eq("id", id).select("id").maybeSingle();
   if (error || !data) {
-    console.error("Failed to delete lab result", id, error);
+    console.error("Failed to delete lab result", id, errorSummary(error));
     return { ok: false, error: errors.deleteFailed };
   }
   revalidateStudies();

@@ -9,6 +9,7 @@ import { planRegimenChange } from "@/lib/medications/regimens";
 import { isMedicationStatus } from "@/lib/medications/status";
 import { getCurrentPet } from "@/lib/pet";
 import { createClient } from "@/lib/supabase/server";
+import { errorSummary } from "@/lib/security/log";
 
 export type ActionResult =
   | { ok: true; message?: string; redirectTo?: string }
@@ -37,7 +38,7 @@ export async function createMedication(formData: FormData): Promise<ActionResult
     .select("id")
     .single();
   if (error) {
-    console.error("Failed to create medication", error);
+    console.error("Failed to create medication", errorSummary(error));
     return { ok: false, error: errors.saveFailed };
   }
 
@@ -45,9 +46,9 @@ export async function createMedication(formData: FormData): Promise<ActionResult
     .from("medication_regimens")
     .insert({ ...regimen.value, medication_id: medication.id });
   if (regimenError) {
-    console.error("Failed to create first regimen; rolling back medication", regimenError);
+    console.error("Failed to create first regimen; rolling back medication", errorSummary(regimenError));
     const { error: rollbackError } = await supabase.from("medications").delete().eq("id", medication.id);
-    if (rollbackError) console.error("Rollback failed; medication without regimen", medication.id, rollbackError);
+    if (rollbackError) console.error("Rollback failed; medication without regimen", medication.id, errorSummary(rollbackError));
     return { ok: false, error: errors.saveFailed };
   }
 
@@ -63,7 +64,7 @@ export async function updateMedication(id: string, formData: FormData): Promise<
   const supabase = await createClient();
   const { data, error } = await supabase.from("medications").update(info.value).eq("id", id).select("id").maybeSingle();
   if (error || !data) {
-    console.error("Failed to update medication", id, error);
+    console.error("Failed to update medication", id, errorSummary(error));
     return { ok: false, error: errors.saveFailed };
   }
   revalidateMedication(id);
@@ -78,7 +79,7 @@ export async function setMedicationStatus(id: string, formData: FormData): Promi
   const supabase = await createClient();
   const { data, error } = await supabase.from("medications").update({ status }).eq("id", id).select("id").maybeSingle();
   if (error || !data) {
-    console.error("Failed to update medication status", id, error);
+    console.error("Failed to update medication status", id, errorSummary(error));
     return { ok: false, error: errors.saveFailed };
   }
   revalidateMedication(id);
@@ -90,7 +91,7 @@ export async function deleteMedication(id: string): Promise<{ error: string }> {
   const supabase = await createClient();
   const { data, error } = await supabase.from("medications").delete().eq("id", id).select("id").maybeSingle();
   if (error || !data) {
-    console.error("Failed to delete medication", id, error);
+    console.error("Failed to delete medication", id, errorSummary(error));
     return { error: errors.deleteFailed };
   }
   revalidateMedication();
@@ -109,7 +110,7 @@ export async function changeDose(medicationId: string, formData: FormData): Prom
     .select("id, starts_on, ends_on")
     .eq("medication_id", medicationId);
   if (loadError) {
-    console.error("Failed to load regimens", medicationId, loadError);
+    console.error("Failed to load regimens", medicationId, errorSummary(loadError));
     return { ok: false, error: errors.saveFailed };
   }
 
@@ -125,7 +126,7 @@ export async function changeDose(medicationId: string, formData: FormData): Prom
       .select("id")
       .maybeSingle();
     if (error || !data) {
-      console.error("Failed to close previous regimen", plan.close.id, error);
+      console.error("Failed to close previous regimen", plan.close.id, errorSummary(error));
       return { ok: false, error: errors.saveFailed };
     }
   }
@@ -134,13 +135,13 @@ export async function changeDose(medicationId: string, formData: FormData): Prom
     .from("medication_regimens")
     .insert({ ...regimen.value, medication_id: medicationId });
   if (insertError) {
-    console.error("Failed to insert new regimen", medicationId, insertError);
+    console.error("Failed to insert new regimen", medicationId, errorSummary(insertError));
     if (plan.close && previous) {
       const { error: revertError } = await supabase
         .from("medication_regimens")
         .update({ ends_on: previous.ends_on })
         .eq("id", previous.id);
-      if (revertError) console.error("Failed to reopen previous regimen", previous.id, revertError);
+      if (revertError) console.error("Failed to reopen previous regimen", previous.id, errorSummary(revertError));
     }
     return { ok: false, error: errors.saveFailed };
   }

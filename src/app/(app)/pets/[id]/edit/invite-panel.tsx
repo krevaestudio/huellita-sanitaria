@@ -6,6 +6,7 @@ import { fill } from "@/lib/medications/text";
 import { MessageText, useTransientMessage } from "../../../medications/use-transient-message";
 import { inputClass, labelClass, secondaryButtonClass } from "../../../styles";
 import { createInvite } from "../../actions";
+import { errorSummary } from "@/lib/security/log";
 
 const m = t.pets.members;
 
@@ -30,7 +31,7 @@ export function InvitePanel({ petId }: { petId: string }) {
         }
         setInvite({ url: result.url, expiresAt: result.expiresAt });
       } catch (unexpected) {
-        console.error("Unexpected invite error", unexpected);
+        console.error("Unexpected invite error", errorSummary(unexpected));
         setMessage({ tone: "error", text: m.inviteFailed });
       }
     });

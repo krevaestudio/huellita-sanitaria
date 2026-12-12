@@ -15,6 +15,7 @@ import { createResults } from "../../actions";
 import type { DocumentOption } from "../../data";
 import { documentOptionLabel } from "../../fields";
 import { FlagBadge } from "../../flag-badge";
+import { errorSummary } from "@/lib/security/log";
 
 const s = t.studies;
 const e = s.entry;
@@ -106,7 +107,7 @@ export function ResultsEntryForm({ documents, defaultDocumentId, defaultSampledO
         if (result.redirectTo) router.push(result.redirectTo);
         else setMessage(result.message ? { tone: "status", text: result.message } : null);
       } catch (unexpected) {
-        console.error("Unexpected results form error", unexpected);
+        console.error("Unexpected results form error", errorSummary(unexpected));
         setMessage({ tone: "error", text: s.errors.saveFailed });
       }
     });

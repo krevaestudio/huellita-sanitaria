@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { backLinkClass } from "../../styles";
 import { createPet } from "../actions";
 import { PetForm } from "../pet-form";
+import { errorSummary } from "@/lib/security/log";
 
 const p = t.pets;
 
@@ -26,7 +27,7 @@ async function NewPet() {
 
   // First pet: show the onboarding copy and no way back to an empty dashboard.
   const { data: existing, error } = await supabase.from("pets").select("id").limit(1);
-  if (error) console.error("Failed to check existing pets", error);
+  if (error) console.error("Failed to check existing pets", errorSummary(error));
   const onboarding = !error && existing.length === 0;
 
   return (

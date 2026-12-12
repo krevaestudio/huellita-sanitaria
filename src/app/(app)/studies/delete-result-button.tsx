@@ -4,6 +4,7 @@ import { useTransition } from "react";
 import { t } from "@/lib/i18n";
 import { MessageText, useTransientMessage } from "../medications/use-transient-message";
 import { deleteResult } from "./actions";
+import { errorSummary } from "@/lib/security/log";
 
 export function DeleteResultButton({ id }: { id: string }) {
   const [pending, startTransition] = useTransition();
@@ -17,7 +18,7 @@ export function DeleteResultButton({ id }: { id: string }) {
         const result = await deleteResult(id);
         if (!result.ok) setMessage({ tone: "error", text: result.error });
       } catch (unexpected) {
-        console.error("Unexpected delete error", unexpected);
+        console.error("Unexpected delete error", errorSummary(unexpected));
         setMessage({ tone: "error", text: t.studies.errors.deleteFailed });
       }
     });

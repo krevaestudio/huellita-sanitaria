@@ -5,6 +5,7 @@ import { t } from "@/lib/i18n";
 import { dangerTextButtonClass } from "../styles";
 import { MessageText, useTransientMessage } from "../medications/use-transient-message";
 import { cancelStudyOrder } from "./actions";
+import { errorSummary } from "@/lib/security/log";
 
 export function CancelOrderButton({ id }: { id: string }) {
   const [pending, startTransition] = useTransition();
@@ -18,7 +19,7 @@ export function CancelOrderButton({ id }: { id: string }) {
         const result = await cancelStudyOrder(id);
         if (!result.ok) setMessage({ tone: "error", text: result.error });
       } catch (unexpected) {
-        console.error("Unexpected cancel error", unexpected);
+        console.error("Unexpected cancel error", errorSummary(unexpected));
         setMessage({ tone: "error", text: t.studies.errors.saveFailed });
       }
     });

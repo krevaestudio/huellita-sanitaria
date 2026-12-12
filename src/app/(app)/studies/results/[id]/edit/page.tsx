@@ -12,6 +12,7 @@ import { PetUnavailable } from "../../../../pet-status";
 import { backLinkClass, inputClass, labelClass } from "../../../../styles";
 import { updateResult } from "../../../actions";
 import { RESULT_COLUMNS, type LabResult } from "../../../data";
+import { errorSummary } from "@/lib/security/log";
 
 const s = t.studies;
 const e = s.entry;
@@ -40,7 +41,7 @@ async function EditResult({ params }: Pick<PageProps<"/studies/results/[id]/edit
 
   const { data: row, error } = await supabase.from("lab_results").select(RESULT_COLUMNS).eq("id", id).maybeSingle();
   if (error) {
-    console.error("Failed to load lab result", id, error);
+    console.error("Failed to load lab result", id, errorSummary(error));
     return (
       <p role="alert" className="text-danger">
         {s.loadError}

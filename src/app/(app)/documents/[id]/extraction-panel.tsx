@@ -14,6 +14,7 @@ import { MessageText, useTransientMessage } from "../../medications/use-transien
 import { FlagBadge } from "../../studies/flag-badge";
 import { inputClass, labelClass, primaryButtonClass, secondaryButtonClass } from "../../styles";
 import { saveExtractedResults } from "./extraction-actions";
+import { errorSummary } from "@/lib/security/log";
 
 const x = t.extraction;
 const s = t.studies;
@@ -121,7 +122,7 @@ export function ExtractionPanel({ documentId, prompt, documentDate, existingCoun
         setWarnings([]);
         setSaved(result.message);
       } catch (unexpected) {
-        console.error("Unexpected extraction save error", unexpected);
+        console.error("Unexpected extraction save error", errorSummary(unexpected));
         setMessage({ tone: "error", text: s.errors.saveFailed });
       }
     });

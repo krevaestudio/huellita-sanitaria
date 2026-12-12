@@ -6,6 +6,7 @@ import { isUuid } from "@/lib/documents/metadata";
 import { parseConfirmedExtraction } from "@/lib/extraction/confirm";
 import { confirmErrorMessage, savedMessage } from "@/lib/extraction/messages";
 import { getCurrentPet } from "@/lib/pet";
+import { errorSummary } from "@/lib/security/log";
 
 const x = t.extraction;
 const studyErrors = t.studies.errors;
@@ -29,7 +30,7 @@ export async function saveExtractedResults(documentId: string, payload: unknown)
     .eq("pet_id", pet.id)
     .maybeSingle();
   if (docError) {
-    console.error("Failed to load document for extraction", documentId, docError);
+    console.error("Failed to load document for extraction", documentId, errorSummary(docError));
     return { ok: false, error: studyErrors.saveFailed };
   }
   if (!doc) return { ok: false, error: x.saveErrors.documentNotFound };
@@ -38,7 +39,7 @@ export async function saveExtractedResults(documentId: string, payload: unknown)
   const inserts = rows.map((row) => ({ ...row, pet_id: pet.id, document_id: doc.id, sampled_on, lab }));
   const { data, error } = await supabase.from("lab_results").insert(inserts).select("id");
   if (error || data.length !== inserts.length) {
-    console.error("Failed to insert extracted lab results", documentId, error);
+    console.error("Failed to insert extracted lab results", documentId, errorSummary(error));
     return { ok: false, error: studyErrors.saveFailed };
   }
 

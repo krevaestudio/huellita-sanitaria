@@ -16,6 +16,7 @@ import { MEDICATION_COLUMNS } from "../data";
 import { InfoFields, RegimenFields } from "../fields";
 import { RegimenSummary, StatusBadge } from "../regimen-summary";
 import { DeleteMedicationButton } from "./delete-button";
+import { errorSummary } from "@/lib/security/log";
 
 const m = t.medications;
 
@@ -49,7 +50,7 @@ async function MedicationDetail({ params }: Pick<PageProps<"/medications/[id]">,
 
   const medicationResult = await supabase.from("medications").select(MEDICATION_COLUMNS).eq("id", id).maybeSingle();
   if (medicationResult.error) {
-    console.error("Failed to load medication", id, medicationResult.error);
+    console.error("Failed to load medication", id, errorSummary(medicationResult.error));
     return <LoadError />;
   }
   const medication = medicationResult.data;

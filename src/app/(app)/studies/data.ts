@@ -1,5 +1,6 @@
 import type { PetContext } from "@/lib/pet";
 import type { Tables } from "@/lib/supabase/database.types";
+import { errorSummary } from "@/lib/security/log";
 
 type Supabase = PetContext["supabase"];
 
@@ -54,7 +55,7 @@ export async function loadResults(supabase: Supabase, petId: string): Promise<La
     .order("panel", { ascending: true, nullsFirst: true })
     .order("created_at", { ascending: true });
   if (error) {
-    console.error("Failed to load lab results", error);
+    console.error("Failed to load lab results", errorSummary(error));
     return null;
   }
   return data;
@@ -68,7 +69,7 @@ export async function loadOrders(supabase: Supabase, petId: string): Promise<Stu
     .order("valid_from", { ascending: true, nullsFirst: false })
     .order("created_at", { ascending: false });
   if (error) {
-    console.error("Failed to load study orders", error);
+    console.error("Failed to load study orders", errorSummary(error));
     return null;
   }
   return data;
@@ -82,7 +83,7 @@ export async function loadDocumentOptions(supabase: Supabase, petId: string): Pr
     .order("document_date", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: false });
   if (error) {
-    console.error("Failed to load documents", error);
+    console.error("Failed to load documents", errorSummary(error));
     return null;
   }
   return data;

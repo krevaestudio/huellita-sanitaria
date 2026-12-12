@@ -6,12 +6,13 @@ import { t } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { AuthLink } from "../login/next-param";
 import { SignupGate } from "./signup-gate";
+import { errorSummary } from "@/lib/security/log";
 
 // The mode is request data (read at request time), so it streams in behind Suspense.
 async function SignupContent() {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("get_signup_mode");
-  if (error) console.error("Failed to read signup mode", error);
+  if (error) console.error("Failed to read signup mode", errorSummary(error));
   return <SignupGate mode={parseSignupMode(data)} />;
 }
 

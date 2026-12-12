@@ -14,6 +14,7 @@ import { RESULT_COLUMNS, type LabResult } from "./studies/data";
 import { FlagBadge, flagValueClass } from "./studies/flag-badge";
 import { analyteHref } from "./studies/results-table";
 import { listRowLinkClass } from "./styles";
+import { errorSummary } from "@/lib/security/log";
 
 const d = t.dashboard;
 const panelLinkClass = "inline-flex min-h-11 shrink-0 items-center text-sm text-accent hover:underline";
@@ -102,7 +103,7 @@ async function LatestResultsPanel({ supabase, petId }: { supabase: PetContext["s
         .limit(MAX_DASHBOARD_RESULTS)
     : null;
   const error = latest.error ?? rows?.error;
-  if (error) console.error("Failed to load latest results", error);
+  if (error) console.error("Failed to load latest results", errorSummary(error));
   // The panel lists out-of-range values, so open the studies page with the same filter when there are any.
   const resultsHref = rows?.data?.length ? "/studies?out=1" : "/studies";
 
@@ -165,7 +166,7 @@ async function PendingStudiesPanel({ supabase, petId }: { supabase: PetContext["
     .eq("status", "pending")
     .order("valid_from", { ascending: true, nullsFirst: false })
     .order("created_at", { ascending: false });
-  if (error) console.error("Failed to load pending study orders", error);
+  if (error) console.error("Failed to load pending study orders", errorSummary(error));
 
   return (
     <section className="min-w-0 space-y-3 rounded-xl border border-border bg-surface p-4">

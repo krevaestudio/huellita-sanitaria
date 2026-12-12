@@ -6,6 +6,7 @@ import { t } from "@/lib/i18n";
 import { primaryButtonClass } from "../styles";
 import type { ActionResult } from "./actions";
 import { MessageText, useTransientMessage } from "./use-transient-message";
+import { errorSummary } from "@/lib/security/log";
 
 type Props = {
   /** A server action (possibly bound to an id). */
@@ -42,7 +43,7 @@ export function ActionForm({ action, submitLabel, pendingLabel, resetOnSuccess =
         }
         setMessage(result.message ? { tone: "status", text: result.message } : null);
       } catch (unexpected) {
-        console.error("Unexpected form error", unexpected);
+        console.error("Unexpected form error", errorSummary(unexpected));
         setMessage({ tone: "error", text: t.medications.errors.saveFailed });
       }
     });

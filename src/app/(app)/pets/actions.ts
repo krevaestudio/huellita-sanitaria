@@ -9,6 +9,7 @@ import { setCurrentPetCookie } from "@/lib/pet";
 import { parsePetForm } from "@/lib/pets/form";
 import { inviteOrigin, inviteUrl } from "@/lib/pets/invites";
 import { createClient } from "@/lib/supabase/server";
+import { errorSummary } from "@/lib/security/log";
 
 export type PetActionResult = { ok: true; redirectTo: string } | { ok: false; error: string };
 
@@ -31,7 +32,7 @@ export async function createPet(formData: FormData): Promise<PetActionResult> {
     p_notes: pet.notes,
   });
   if (error || !petId) {
-    console.error("Failed to create pet", error);
+    console.error("Failed to create pet", errorSummary(error));
     return { ok: false, error: errors.saveFailed };
   }
 
@@ -48,7 +49,7 @@ export async function updatePet(id: string, formData: FormData): Promise<PetActi
   // RLS limits both queries to pets the caller belongs to; no row means no access.
   const { data: current, error: loadError } = await supabase.from("pets").select("sex").eq("id", id).maybeSingle();
   if (loadError || !current) {
-    console.error("Failed to load pet for update", id, loadError);
+    console.error("Failed to load pet for update", id, errorSummary(loadError));
     return { ok: false, error: errors.saveFailed };
   }
 
@@ -58,7 +59,7 @@ export async function updatePet(id: string, formData: FormData): Promise<PetActi
 
   const { data, error } = await supabase.from("pets").update(parsed.value).eq("id", id).select("id").maybeSingle();
   if (error || !data) {
-    console.error("Failed to update pet", id, error);
+    console.error("Failed to update pet", id, errorSummary(error));
     return { ok: false, error: errors.saveFailed };
   }
 
@@ -73,7 +74,7 @@ export async function selectPet(formData: FormData): Promise<void> {
     const supabase = await createClient();
     // RLS returns the pet only to its members.
     const { data, error } = await supabase.from("pets").select("id").eq("id", petId).maybeSingle();
-    if (error) console.error("Failed to check pet membership", petId, error);
+    if (error) console.error("Failed to check pet membership", petId, errorSummary(error));
     if (data) {
       await setCurrentPetCookie(data.id);
       revalidatePath("/", "layout");
@@ -98,7 +99,7 @@ export async function createInvite(petId: string): Promise<InviteResult> {
   const supabase = await createClient();
   const { data: token, error } = await supabase.rpc("create_pet_invite", { p_pet_id: petId });
   if (error || !token) {
-    console.error("Failed to create invite", petId, error);
+    console.error("Failed to create invite", petId, errorSummary(error));
     return failed;
   }
   const { data: invite, error: loadError } = await supabase
@@ -107,7 +108,7 @@ export async function createInvite(petId: string): Promise<InviteResult> {
     .eq("token", token)
     .maybeSingle();
   if (loadError || !invite) {
-    console.error("Failed to load new invite", petId, loadError);
+    console.error("Failed to load new invite", petId, errorSummary(loadError));
     return failed;
   }
 

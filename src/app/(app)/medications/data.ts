@@ -1,5 +1,6 @@
 import type { PetContext } from "@/lib/pet";
 import type { Tables } from "@/lib/supabase/database.types";
+import { errorSummary } from "@/lib/security/log";
 
 type Supabase = PetContext["supabase"];
 
@@ -22,7 +23,7 @@ export async function loadMedications(supabase: Supabase, petId: string): Promis
     .eq("pet_id", petId)
     .order("name");
   if (error) {
-    console.error("Failed to load medications", error);
+    console.error("Failed to load medications", errorSummary(error));
     return null;
   }
   return data;

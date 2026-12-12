@@ -7,6 +7,7 @@ import { isExistingAccountError, MIN_PASSWORD_LENGTH, parseSignup } from "@/lib/
 import { t } from "@/lib/i18n";
 import { fill } from "@/lib/medications/text";
 import { createClient } from "@/lib/supabase/server";
+import { errorSummary } from "@/lib/security/log";
 
 export type SignupState = { error: string | null; checkEmailFor: string | null };
 
@@ -30,7 +31,7 @@ export async function signUp(_prev: SignupState, formData: FormData): Promise<Si
     if (error.code === "weak_password") return { error: errors.weakPassword, checkEmailFor: null };
     // Same answer as a new signup: the form must not reveal which emails already have an account.
     if (isExistingAccountError(error)) return { error: null, checkEmailFor: parsed.value.email };
-    console.error("Sign up failed", error.code, error.message);
+    console.error("Sign up failed", errorSummary(error));
     return { error: errors.failed, checkEmailFor: null };
   }
 

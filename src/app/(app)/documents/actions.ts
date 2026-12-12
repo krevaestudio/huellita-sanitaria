@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { t } from "@/lib/i18n";
 import { isUuid, parseMetadata } from "@/lib/documents/metadata";
 import { createClient } from "@/lib/supabase/server";
+import { errorSummary } from "@/lib/security/log";
 
 export type EditState = { status: "idle" | "saved" | "error"; message: string | null };
 
@@ -22,7 +23,7 @@ export async function updateDocument(id: string, _prev: EditState, formData: For
     .maybeSingle();
   if (error || !data) {
     // No row back means RLS hid it or it no longer exists.
-    console.error("Failed to update document", id, error);
+    console.error("Failed to update document", id, errorSummary(error));
     return { status: "error", message: t.documents.errors.saveFailed };
   }
 
@@ -44,13 +45,13 @@ export async function deleteDocument(id: string): Promise<{ error: string }> {
     .select("storage_path")
     .maybeSingle();
   if (error || !doc) {
-    console.error("Failed to delete document", id, error);
+    console.error("Failed to delete document", id, errorSummary(error));
     return { error: t.documents.errors.deleteFailed };
   }
 
   const { error: storageError } = await supabase.storage.from("documents").remove([doc.storage_path]);
   if (storageError) {
-    console.error("Document row deleted but storage object remains", doc.storage_path, storageError);
+    console.error("Document row deleted but storage object remains", id, errorSummary(storageError));
   }
 
   revalidatePath("/documents");

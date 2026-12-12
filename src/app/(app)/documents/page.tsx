@@ -6,6 +6,7 @@ import { DOCUMENT_KINDS, formatDocumentDate, isDocumentKind, type DocumentKind }
 import { getCurrentPet } from "@/lib/pet";
 import { PetUnavailable } from "../pet-status";
 import { primaryButtonClass } from "../styles";
+import { errorSummary } from "@/lib/security/log";
 
 export default function DocumentsPage({ searchParams }: PageProps<"/documents">) {
   return (
@@ -41,7 +42,7 @@ async function DocumentList({ searchParams }: Pick<PageProps<"/documents">, "sea
     .order("created_at", { ascending: false });
 
   if (error) {
-    console.error("Failed to load documents", error);
+    console.error("Failed to load documents", errorSummary(error));
     return (
       <p role="alert" className="text-danger">
         {t.documents.loadError}

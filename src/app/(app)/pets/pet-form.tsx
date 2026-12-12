@@ -8,6 +8,7 @@ import { SPECIES } from "@/lib/pets/species";
 import { MessageText, useTransientMessage } from "../medications/use-transient-message";
 import { inputClass, labelClass, primaryButtonClass } from "../styles";
 import type { PetActionResult } from "./actions";
+import { errorSummary } from "@/lib/security/log";
 
 const p = t.pets;
 const f = p.fields;
@@ -53,7 +54,7 @@ export function PetForm({ action, defaults, submitLabel, pendingLabel }: Props) 
         form.reset();
         router.push(result.redirectTo);
       } catch (unexpected) {
-        console.error("Unexpected pet form error", unexpected);
+        console.error("Unexpected pet form error", errorSummary(unexpected));
         setMessage({ tone: "error", text: p.errors.saveFailed });
       }
     });

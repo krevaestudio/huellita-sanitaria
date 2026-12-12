@@ -9,6 +9,7 @@ import { FILE_ACCEPT, validateFile } from "@/lib/documents/validation";
 import { createClient } from "@/lib/supabase/client";
 import { MetadataFields } from "../metadata-fields";
 import { inputClass, labelClass, primaryButtonClass } from "../../styles";
+import { errorSummary } from "@/lib/security/log";
 
 const BUCKET = "documents";
 
@@ -52,7 +53,7 @@ export function UploadForm({ petId }: { petId: string }) {
         .from(BUCKET)
         .upload(storagePath, file, { contentType: check.mimeType, upsert: false });
       if (uploadError) {
-        console.error("Document upload failed", uploadError);
+        console.error("Document upload failed", errorSummary(uploadError));
         setError(t.documents.errors.uploadFailed);
         setPending(false);
         return;
@@ -64,10 +65,10 @@ export function UploadForm({ petId }: { petId: string }) {
         .select("id")
         .single();
       if (insertError) {
-        console.error("Document row insert failed", insertError);
+        console.error("Document row insert failed", errorSummary(insertError));
         // Roll back so no orphan file is left in storage.
         const { error: removeError } = await supabase.storage.from(BUCKET).remove([storagePath]);
-        if (removeError) console.error("Rollback failed; orphan object", storagePath, removeError);
+        if (removeError) console.error("Rollback failed; orphan object for pet", petId, errorSummary(removeError));
         setError(t.documents.errors.saveFailed);
         setPending(false);
         return;
@@ -79,7 +80,7 @@ export function UploadForm({ petId }: { petId: string }) {
       setPending(false);
       router.push(`/documents/${row.id}`);
     } catch (unexpected) {
-      console.error("Unexpected upload error", unexpected);
+      console.error("Unexpected upload error", errorSummary(unexpected));
       setError(t.documents.errors.uploadFailed);
       setPending(false);
     }

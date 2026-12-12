@@ -8,6 +8,7 @@ import { PetUnavailable } from "../../../pet-status";
 import { backLinkClass } from "../../../styles";
 import { RESULT_COLUMNS } from "../../data";
 import { ResultsTable } from "../../results-table";
+import { errorSummary } from "@/lib/security/log";
 
 const s = t.studies;
 const CODE_RE = /^[a-z0-9_]{1,100}$/;
@@ -40,7 +41,7 @@ async function AnalyteHistory({ params }: Pick<PageProps<"/studies/analytes/[cod
     .order("sampled_on", { ascending: false })
     .order("created_at", { ascending: false });
   if (error) {
-    console.error("Failed to load analyte history", code, error);
+    console.error("Failed to load analyte history", code, errorSummary(error));
     return (
       <p role="alert" className="text-danger">
         {s.loadError}

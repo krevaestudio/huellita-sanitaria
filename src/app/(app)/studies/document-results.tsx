@@ -4,6 +4,7 @@ import type { PetContext } from "@/lib/pet";
 import { secondaryButtonClass } from "../styles";
 import { RESULT_COLUMNS } from "./data";
 import { ResultsTable } from "./results-table";
+import { errorSummary } from "@/lib/security/log";
 
 const s = t.studies;
 
@@ -24,7 +25,7 @@ export async function DocumentResults({
     .order("sampled_on", { ascending: false })
     .order("panel", { ascending: true, nullsFirst: true })
     .order("created_at", { ascending: true });
-  if (error) console.error("Failed to load document results", documentId, error);
+  if (error) console.error("Failed to load document results", documentId, errorSummary(error));
   if (!isLabResult && !error && rows.length === 0) return null;
 
   return (

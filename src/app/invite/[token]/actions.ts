@@ -6,6 +6,7 @@ import { t } from "@/lib/i18n";
 import { setCurrentPetCookie } from "@/lib/pet";
 import { inviteErrorKey, isInviteToken } from "@/lib/pets/invites";
 import { createClient } from "@/lib/supabase/server";
+import { errorSummary } from "@/lib/security/log";
 
 export type AcceptInviteState = { error: string | null };
 
@@ -19,7 +20,7 @@ export async function acceptInvite(token: string): Promise<AcceptInviteState> {
   const { data: petId, error } = await supabase.rpc("accept_pet_invite", { p_token: token });
   if (error || !petId) {
     const key = inviteErrorKey(error?.message);
-    if (key === "failed") console.error("Failed to accept invite", error);
+    if (key === "failed") console.error("Failed to accept invite", errorSummary(error));
     return { error: errors[key] };
   }
 

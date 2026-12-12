@@ -19,6 +19,7 @@ import {
 import { DeleteButton } from "./delete-button";
 import { EditForm } from "./edit-form";
 import { ExtractionPanel } from "./extraction-panel";
+import { errorSummary } from "@/lib/security/log";
 
 const SIGNED_URL_TTL_SECONDS = 10 * 60;
 // Formats browsers render natively in <img>; HEIC is offered as a download only.
@@ -50,7 +51,7 @@ async function DocumentDetail({ params }: Pick<PageProps<"/documents/[id]">, "pa
     .eq("id", id)
     .maybeSingle();
   if (error) {
-    console.error("Failed to load document", id, error);
+    console.error("Failed to load document", id, errorSummary(error));
     return (
       <p role="alert" className="text-danger">
         {t.documents.loadError}
@@ -68,8 +69,8 @@ async function DocumentDetail({ params }: Pick<PageProps<"/documents/[id]">, "pa
     // Lets the extraction preview warn before adding a second copy of the same report.
     supabase.from("lab_results").select("id", { count: "exact", head: true }).eq("document_id", doc.id),
   ]);
-  if (existing.error) console.error("Failed to count document results", id, existing.error);
-  if (view.error || download.error) console.error("Failed to sign document URL", id, view.error ?? download.error);
+  if (existing.error) console.error("Failed to count document results", id, errorSummary(existing.error));
+  if (view.error || download.error) console.error("Failed to sign document URL", id, errorSummary(view.error ?? download.error));
   const viewUrl = view.data?.signedUrl ?? null;
   const downloadUrl = download.data?.signedUrl ?? null;
 
