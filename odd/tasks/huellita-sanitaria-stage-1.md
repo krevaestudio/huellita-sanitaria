@@ -27,7 +27,7 @@ defaults assume a specific dog and Spanish only.
 
 ## Tasks
 - [x] T1 Branding + locale selection (route: delegated, writer trigger: 2+ non-trivial files) — commit 75d0b4c
-- [ ] T2 Species model + species-aware prompt and dashboard (route: delegated, writer trigger)
+- [x] T2 Species model + species-aware prompt and dashboard (route: delegated, writer trigger) — commit c7ca7ec
 
 ## Acceptance criteria
 - No "Duque" string in src/ or migrations; app name is "Huellita Sanitaria".
@@ -43,6 +43,10 @@ defaults assume a specific dog and Spanish only.
   `pnpm test` 23 files / 201 tests passed; `pnpm lint` clean; `pnpm build` passed on retry
   (first run stopped on a Next.js security-advisory notice, unrelated to this change; Next upgrade not done).
   `grep -ri duque src supabase package.json` returns nothing.
+- T2 (c7ca7ec): species/prompt tests RED (missing `./species` module; 2 prompt assertions failed on "de un perro")
+  then GREEN (11 tests); `pnpm test` 24 files / 208 tests passed; `pnpm lint` clean; `pnpm build` passed on retry
+  (same Next.js security-advisory stop on the first run). Migration 0005 not applied to a database here.
+- Follow-up outside T1/T2 edit surface: `src/lib/medications/dates.ts:1` comment still says "the dog's home time zone".
 
 ## Next step
-T2.
+Apply `supabase/migrations/0005_species.sql`; then stage 2.
