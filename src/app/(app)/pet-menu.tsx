@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { t } from "@/lib/i18n";
-import { getPetChoices, type CurrentPet } from "@/lib/pet";
-import { petInitial } from "@/lib/pets/initial";
+import { getPetChoices } from "@/lib/pet";
 import { signOut } from "../actions";
 import { MenuDisclosure } from "./menu-disclosure";
+import { PetAvatar } from "./pet-avatar";
 import { selectPet } from "./pets/actions";
 
 const m = t.pets.menu;
@@ -60,7 +60,7 @@ async function PetMenuContent() {
       panelClassName={panelClass}
       trigger={
         <>
-          <Avatar pet={current} />
+          <PetAvatar species={current.species} />
           <span className="max-w-[7rem] truncate sm:max-w-[12rem]">
             <span className="sr-only">{m.currentPet}: </span>
             {current.name}
@@ -80,7 +80,7 @@ async function PetMenuContent() {
               <form action={selectPet}>
                 <input type="hidden" name="pet_id" value={pet.id} />
                 <button type="submit" aria-current={isCurrent ? "true" : undefined} className={itemClass}>
-                  <Avatar pet={pet} />
+                  <PetAvatar species={pet.species} />
                   <span className={`min-w-0 flex-1 truncate ${isCurrent ? "font-semibold" : ""}`}>{pet.name}</span>
                   {isCurrent ? <CheckIcon /> : null}
                 </button>
@@ -118,17 +118,6 @@ function SignOutItem() {
         {t.auth.signOut}
       </button>
     </form>
-  );
-}
-
-function Avatar({ pet }: { pet: CurrentPet }) {
-  return (
-    <span
-      aria-hidden
-      className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-on-accent"
-    >
-      {petInitial(pet.name)}
-    </span>
   );
 }
 
