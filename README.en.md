@@ -132,7 +132,7 @@ the migrations (local data is deleted).
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes | Supabase publishable key (`sb_publishable_…`), from the project's API keys. |
 | `NEXT_PUBLIC_APP_LOCALE` | No | UI language: `es` or `en`. Default: `es`. |
 | `NEXT_PUBLIC_SOURCE_URL` | No | Public URL of the source code of *your* installation, linked from the About page. Must start with `http://` or `https://`. Default: the original repository. Set it if you run a modified version. |
-| `NEXT_PUBLIC_SITE_URL` | No (recommended in production) | Public origin of your app, for example `https://your-app.vercel.app`, used to build invite links. Must be a bare `http(s)` origin (no path); a trailing slash is ignored. Unset or invalid: links use the request's `Host`/`X-Forwarded-*` headers. |
+| `NEXT_PUBLIC_SITE_URL` | Yes, in production | Public origin of your app, for example `https://your-app.vercel.app`, used to build invite links. Must be a bare `http(s)` origin (no path); a trailing slash is ignored. Unset or invalid: links use the request's `Host`/`X-Forwarded-*` headers. |
 | `NEXT_PUBLIC_APP_TIME_ZONE` | No | IANA time zone for "today" (current regimens, dates), for example `Europe/Madrid`. Unset or invalid: `America/Argentina/Buenos_Aires`. |
 
 `NEXT_PUBLIC_*` values are inlined at build time: rebuild or redeploy after changing them. Both
@@ -149,6 +149,7 @@ Every pet has one **owner** (whoever created it) and can have **caregivers** (in
 | Create, list and revoke invite links | Yes | No |
 | Remove caregivers | Yes | No |
 | Transfer ownership to a caregiver | Yes | No |
+| Delete records and documents (with their files) | Yes | Yes |
 | Delete the pet (with all its documents and records) | Yes | No |
 | Leave the pet | Must transfer ownership first | Yes |
 
@@ -157,6 +158,9 @@ Everything is managed from the pet's edit page. The rules live in the database (
 the role, so they cannot be skipped through the API. For pets created before `0009`, the earliest
 member became the owner. If the owner's account is deleted, the earliest remaining caregiver
 becomes the owner.
+
+Note: a caregiver can edit **and delete** any of the pet's records or documents (and their
+files). Only invite people you trust.
 
 ## Signup modes
 
@@ -203,8 +207,10 @@ the code on the server (`verifyOtp` with `token_hash`) and then continues where 
   `additional_redirect_urls` must match the port you use. The local email limit is 30 per hour
   (`auth.rate_limit.email_sent`).
 - **Supabase cloud:** in Authentication → Emails → *Confirm signup*, replace the link with
-  `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email` (or copy the template), and add
-  `https://your-domain/auth/confirm**` to the Redirect URLs. Cloud email limits are set in the
+  `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}` (or
+  copy the template), and add `https://your-domain/**` to the Redirect URLs. The link is built
+  from the *Site URL*, so it works even if Supabase rejects the redirect; `next` only says which
+  page to open afterwards. Cloud email limits are set in the
   dashboard (with your own SMTP).
 
 **Enable the hook:**
@@ -228,7 +234,7 @@ Pick one:
 | Option | How |
 | --- | --- |
 | **CLI (recommended)** | `npx supabase link --project-ref <your-project-ref>`, then `npx supabase db push` |
-| **SQL editor** | Run each file in `supabase/migrations/` in filename order (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`, `0008`, `0009`; there is no `0003`). |
+| **SQL editor** | Run each file in `supabase/migrations/` in filename order (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`; there is no `0003`). |
 
 The migrations create the tables, the RLS policies, the private `documents` storage bucket and
 the signup mode setting with its auth hook function.
@@ -239,10 +245,10 @@ In Authentication → URL Configuration:
 
 - **Site URL:** your production URL, for example `https://your-app.vercel.app`. Confirmation
   emails link back here.
-- **Redirect URLs:** add `https://your-domain/auth/confirm**` (and the same for preview URLs, if
-  you use them). Also change the *Confirm signup* template (see [Signup modes](#signup-modes)).
+- **Redirect URLs:** add `https://your-domain/**` (and the same for preview URLs, if you use
+  them). Also change the *Confirm signup* template (see [Signup modes](#signup-modes)).
 
-**Decide about open sign-up.** In the default `open` mode, *anyone who reaches your URL can
+**Decide about open sign-up.** In `open` mode (databases created before `0009`), *anyone who reaches your URL can
 create an account*. They only see the pets they create or are invited to, but they use your
 database and storage. For a private installation, switch to `invite_only` and enable
 the hook before creating your account (the first account can sign up without an invite) (see [Signup modes](#signup-modes)): invited caregivers can
@@ -261,11 +267,18 @@ Protection and URL Configuration):
 - [ ] **Secure password change** on: changing the password requires recent authentication.
 - [ ] **Confirm email** on.
 - [ ] **Leaked password protection** (HaveIBeenPwned) on, if your plan includes it.
-- [ ] **CAPTCHA** (hCaptcha or Turnstile) recommended: the app calls Auth from the server, so all
-      users share the server's IP for rate limits; without CAPTCHA, someone abusing the form can
-      exhaust the limit for everyone.
+- [ ] **CAPTCHA** (hCaptcha or Turnstile) strongly recommended: the app calls Auth from the
+      server, so Supabase's rate limits *and* the app's own rate limit are counted per server IP,
+      shared by every user. Without CAPTCHA, someone abusing the form can exhaust the limit for
+      everyone.
 - [ ] **Site URL** and **Redirect URLs** set to your real domain (no `localhost`).
-- [ ] **`NEXT_PUBLIC_SITE_URL`** set on Vercel to that same origin.
+- [ ] **`NEXT_PUBLIC_SITE_URL`** set on Vercel to that same origin (required in production:
+      without it, invite and confirmation links depend on request headers).
+- [ ] **Signup mode:** a database created before migration `0009` is still `open`. Close it in
+      the SQL editor:
+      `update public.app_settings set signup_mode = 'invite_only';`
+- [ ] ***Confirm signup* template** uses the `{{ .SiteURL }}`-based link (see
+      [Signup modes](#signup-modes)).
 - [ ] Refresh token rotation on (the default).
 - [ ] Set up your own SMTP: Supabase's built-in email has a very low hourly sending limit.
 
@@ -273,7 +286,7 @@ Protection and URL Configuration):
 
 1. Import the repository in [Vercel](https://vercel.com/new). The Next.js defaults work as is.
 2. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, plus
-   `NEXT_PUBLIC_SITE_URL` (recommended) and the optional `NEXT_PUBLIC_APP_LOCALE`,
+   `NEXT_PUBLIC_SITE_URL` (required in production) and the optional `NEXT_PUBLIC_APP_LOCALE`,
    `NEXT_PUBLIC_APP_TIME_ZONE` and `NEXT_PUBLIC_SOURCE_URL`.
 3. Deploy.
 

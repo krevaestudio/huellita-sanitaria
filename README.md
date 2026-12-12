@@ -133,7 +133,7 @@ migraciones (se borran los datos locales).
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Sí | Clave publicable de Supabase (`sb_publishable_…`), en las claves de API del proyecto. |
 | `NEXT_PUBLIC_APP_LOCALE` | No | Idioma de la interfaz: `es` o `en`. Por defecto: `es`. |
 | `NEXT_PUBLIC_SOURCE_URL` | No | URL pública del código fuente de *tu* instalación, enlazada desde la página Acerca de. Debe empezar con `http://` o `https://`. Por defecto: el repositorio original. Configúrala si usas una versión modificada. |
-| `NEXT_PUBLIC_SITE_URL` | No (recomendada en producción) | Origen público de tu app, por ejemplo `https://tu-app.vercel.app`, con el que se arman los enlaces de invitación. Debe ser un origen `http(s)` sin ruta; la barra final se ignora. Sin valor o inválida: los enlaces usan los encabezados `Host`/`X-Forwarded-*` del pedido. |
+| `NEXT_PUBLIC_SITE_URL` | En producción, sí | Origen público de tu app, por ejemplo `https://tu-app.vercel.app`, con el que se arman los enlaces de invitación. Debe ser un origen `http(s)` sin ruta; la barra final se ignora. Sin valor o inválida: los enlaces usan los encabezados `Host`/`X-Forwarded-*` del pedido. |
 | `NEXT_PUBLIC_APP_TIME_ZONE` | No | Zona horaria IANA para "hoy" (tratamientos vigentes, fechas), por ejemplo `America/Mexico_City`. Sin valor o inválida: `America/Argentina/Buenos_Aires`. |
 
 Los valores `NEXT_PUBLIC_*` se incluyen al compilar: vuelve a compilar o publicar después de
@@ -150,6 +150,7 @@ Cada mascota tiene un **dueño** (quien la creó) y puede tener **cuidadores** (
 | Crear, ver y revocar enlaces de invitación | Sí | No |
 | Quitar cuidadores | Sí | No |
 | Transferir la titularidad a otro cuidador | Sí | No |
+| Eliminar registros y documentos (con sus archivos) | Sí | Sí |
 | Eliminar la mascota (con todos sus documentos y registros) | Sí | No |
 | Dejar la mascota | Primero debe transferir la titularidad | Sí |
 
@@ -158,6 +159,9 @@ Todo se gestiona desde la página de edición de la mascota. Las reglas viven en
 `revoke_pet_invite` comprueban el rol, así que no se pueden saltar desde la API. En las mascotas
 que existían antes de `0009`, el primer cuidador registrado pasó a ser el dueño. Si se borra la
 cuenta del dueño, el cuidador más antiguo pasa a serlo.
+
+Ojo: un cuidador puede editar **y eliminar** cualquier registro o documento de la mascota (y su
+archivo). Invita solo a personas de confianza.
 
 ## Modos de registro
 
@@ -205,8 +209,10 @@ verifica el código (`verifyOtp` con `token_hash`) en el servidor y luego te lle
   `additional_redirect_urls` deben coincidir con el puerto que uses. El límite local de correos es
   30 por hora (`auth.rate_limit.email_sent`).
 - **Supabase en la nube:** en Authentication → Emails → *Confirm signup*, reemplaza el enlace por
-  `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email` (o copia la plantilla), y agrega
-  `https://tu-dominio/auth/confirm**` a las Redirect URLs. El límite de correos de la nube se
+  `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}` (o
+  copia la plantilla), y agrega `https://tu-dominio/**` a las Redirect URLs. El enlace se arma con
+  la *Site URL*, así que funciona aunque Supabase rechace la redirección; `next` solo indica a qué
+  página ir después. El límite de correos de la nube se
   configura en el panel (con tu SMTP propio).
 
 **Activa el hook:**
@@ -231,7 +237,7 @@ Elige una opción:
 | Opción | Cómo |
 | --- | --- |
 | **CLI (recomendada)** | `npx supabase link --project-ref <tu-project-ref>` y luego `npx supabase db push` |
-| **Editor SQL** | Ejecuta cada archivo de `supabase/migrations/` en orden (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`, `0008`, `0009`; la `0003` no existe). |
+| **Editor SQL** | Ejecuta cada archivo de `supabase/migrations/` en orden (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`; la `0003` no existe). |
 
 Las migraciones crean las tablas, las políticas de RLS, el bucket privado `documents` y la
 configuración del modo de registro con la función de su hook.
@@ -242,11 +248,11 @@ En Authentication → URL Configuration:
 
 - **Site URL:** tu URL de producción, por ejemplo `https://tu-app.vercel.app`. Los correos de
   confirmación llevan a esa dirección.
-- **Redirect URLs:** agrega `https://tu-dominio/auth/confirm**` (y lo mismo para las URL de vista
-  previa, si las usas). Cambia también la plantilla *Confirm signup* (ver
+- **Redirect URLs:** agrega `https://tu-dominio/**` (y lo mismo para las URL de vista previa, si
+  las usas). Cambia también la plantilla *Confirm signup* (ver
   [Modos de registro](#modos-de-registro)).
 
-**Decide si el registro queda abierto.** En el modo `open` (por defecto), *cualquier persona que
+**Decide si el registro queda abierto.** En el modo `open` (el de las bases creadas antes de `0009`), *cualquier persona que
 llegue a tu URL puede crear una cuenta*. Solo verá las mascotas que cree o a las que la inviten,
 pero usará tu base de datos y tu almacenamiento. Para una instalación privada, cambia a
 `invite_only` y activa el hook antes de crear tu cuenta: la primera cuenta puede registrarse sin
@@ -268,11 +274,19 @@ Policies/Attack Protection y URL Configuration):
 - [ ] **Confirmación de correo** (*Confirm email*) activada.
 - [ ] **Protección contra contraseñas filtradas** (*Leaked password protection*, HaveIBeenPwned)
       activada, si tu plan la incluye.
-- [ ] **CAPTCHA** (hCaptcha o Turnstile) recomendado: la app llama a Auth desde el servidor, así
-      que todas las personas comparten la IP del servidor para los límites de intentos; sin
-      CAPTCHA, alguien que abuse del formulario puede agotar el límite para todos.
+- [ ] **CAPTCHA** (hCaptcha o Turnstile) muy recomendado: la app llama a Auth desde el servidor,
+      así que los límites de intentos de Supabase *y* el límite propio de la app se cuentan por la
+      IP del servidor, compartida por todas las personas. Sin CAPTCHA, alguien que abuse del
+      formulario puede agotar el límite para todos.
 - [ ] **Site URL** y **Redirect URLs** con tu dominio real (sin `localhost`).
-- [ ] **`NEXT_PUBLIC_SITE_URL`** configurada en Vercel con ese mismo origen.
+- [ ] **`NEXT_PUBLIC_SITE_URL`** configurada en Vercel con ese mismo origen (obligatoria en
+      producción: sin ella, los enlaces de invitación y de confirmación dependen de los encabezados
+      del pedido).
+- [ ] **Modo de registro:** si tu base se creó antes de la migración `0009`, sigue en `open`.
+      Ciérralo en el editor SQL:
+      `update public.app_settings set signup_mode = 'invite_only';`
+- [ ] **Plantilla *Confirm signup*** con el enlace basado en `{{ .SiteURL }}` (ver
+      [Modos de registro](#modos-de-registro)).
 - [ ] Rotación de *refresh tokens* activada (viene así por defecto).
 - [ ] Configura un SMTP propio: el correo integrado de Supabase tiene un límite muy bajo de envíos
       por hora.
@@ -282,7 +296,7 @@ Policies/Attack Protection y URL Configuration):
 1. Importa el repositorio en [Vercel](https://vercel.com/new). La configuración por defecto de
    Next.js funciona tal cual.
 2. Agrega `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, además de
-   `NEXT_PUBLIC_SITE_URL` (recomendada) y, si quieres, `NEXT_PUBLIC_APP_LOCALE`,
+   `NEXT_PUBLIC_SITE_URL` (obligatoria en producción) y, si quieres, `NEXT_PUBLIC_APP_LOCALE`,
    `NEXT_PUBLIC_APP_TIME_ZONE` y `NEXT_PUBLIC_SOURCE_URL`.
 3. Publica.
 
