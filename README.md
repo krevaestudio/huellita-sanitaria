@@ -23,6 +23,7 @@
 - [Stack](#stack)
 - [Quick start (local)](#quick-start-local)
 - [Environment variables](#environment-variables)
+- [Signup modes](#signup-modes)
 - [Deploy (Supabase + Vercel)](#deploy-supabase--vercel)
 - [Scripts and tests](#scripts-and-tests)
 - [Project structure](#project-structure)
@@ -128,10 +129,41 @@ the migrations (local data is deleted).
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes | Supabase publishable key (`sb_publishable_…`), from the project's API keys. |
 | `NEXT_PUBLIC_APP_LOCALE` | No | UI language: `es` or `en`. Default: `es`. |
 | `NEXT_PUBLIC_SOURCE_URL` | No | Public URL of the source code of *your* installation, linked from the About page. Must start with `http://` or `https://`. Default: the original repository. Set it if you run a modified version. |
+| `NEXT_PUBLIC_SITE_URL` | No (recommended in production) | Public origin of your app, for example `https://your-app.vercel.app`, used to build invite links. Must be a bare `http(s)` origin (no path); a trailing slash is ignored. Unset or invalid: links use the request's `Host`/`X-Forwarded-*` headers. |
+| `NEXT_PUBLIC_APP_TIME_ZONE` | No | IANA time zone for "today" (current regimens, dates), for example `Europe/Madrid`. Unset or invalid: `America/Argentina/Buenos_Aires`. |
 
 `NEXT_PUBLIC_*` values are inlined at build time: rebuild or redeploy after changing them. Both
 Supabase values are safe in the browser because Row Level Security controls access. The app never
 uses a secret or service-role key; do not add one.
+
+## Signup modes
+
+| Mode | Who can create an account |
+| --- | --- |
+| `open` (default) | Anyone who reaches your URL. |
+| `invite_only` | Only people who open a valid invite link (not used, not expired) and sign up from it. |
+
+The mode lives in the database (`public.app_settings`, migration `0007`). Supabase Auth enforces
+it with the Postgres auth hook `public.hook_before_user_created` ("before user created"), so
+calls straight to the Auth API cannot skip it. Switch it with SQL (Supabase SQL editor, or
+`psql` locally):
+
+```sql
+update public.app_settings set signup_mode = 'invite_only';
+-- back to open:
+update public.app_settings set signup_mode = 'open';
+```
+
+In `invite_only` the sign-up page shows an "invitation only" notice unless it was opened from an
+invite link. The invite is accepted after the new user signs in, as usual.
+
+**Enable the hook:**
+
+- **Local:** already enabled in `supabase/config.jsonc` (`auth.hook.before_user_created`). Restart
+  the stack (`pnpm db:stop && pnpm db:start`) if you started it before pulling this change.
+- **Supabase cloud:** after applying the migrations, go to Authentication → Hooks, add a
+  *Before User Created* hook, choose *Postgres* and select the function
+  `public.hook_before_user_created`. Without the hook, sign-up stays open whatever the mode says.
 
 ## Deploy (Supabase + Vercel)
 
@@ -146,9 +178,10 @@ Pick one:
 | Option | How |
 | --- | --- |
 | **CLI (recommended)** | `npx supabase link --project-ref <your-project-ref>`, then `npx supabase db push` |
-| **SQL editor** | Run each file in `supabase/migrations/` in filename order (`0001`, `0002`, `0004`, `0005`, `0006`; there is no `0003`). |
+| **SQL editor** | Run each file in `supabase/migrations/` in filename order (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`; there is no `0003`). |
 
-The migrations create the tables, the RLS policies and the private `documents` storage bucket.
+The migrations create the tables, the RLS policies, the private `documents` storage bucket and
+the signup mode setting with its auth hook function.
 
 ### 3. Configure Auth
 
@@ -158,11 +191,12 @@ In Authentication → URL Configuration:
   emails link back here.
 - **Redirect URLs:** add the same URL (and your preview URLs, if you use them).
 
-**Decide about open sign-up.** While sign-up is enabled, *anyone who reaches your URL can create
-an account*. They only see the pets they create or are invited to, but they use your database and
-storage. For a private installation, create your accounts and then turn off new user sign-ups in
-the Supabase Auth settings. Invited caregivers also need an account, so let them sign up before
-you turn it off.
+**Decide about open sign-up.** In the default `open` mode, *anyone who reaches your URL can
+create an account*. They only see the pets they create or are invited to, but they use your
+database and storage. For a private installation, create your account, then switch to
+`invite_only` and enable the hook (see [Signup modes](#signup-modes)): invited caregivers can
+still sign up from their invite link. To close sign-up completely, turn off new user sign-ups in
+the Supabase Auth settings instead.
 
 Cloud projects require email confirmation by default: new users click the link in the email
 before signing in.
@@ -170,8 +204,9 @@ before signing in.
 ### 4. Deploy on Vercel
 
 1. Import the repository in [Vercel](https://vercel.com/new). The Next.js defaults work as is.
-2. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, plus the optional
-   `NEXT_PUBLIC_APP_LOCALE` and `NEXT_PUBLIC_SOURCE_URL`.
+2. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, plus
+   `NEXT_PUBLIC_SITE_URL` (recommended) and the optional `NEXT_PUBLIC_APP_LOCALE`,
+   `NEXT_PUBLIC_APP_TIME_ZONE` and `NEXT_PUBLIC_SOURCE_URL`.
 3. Deploy.
 
 ### 5. First login
@@ -191,7 +226,7 @@ pet's edit page and create an invite link.
 | `pnpm db:start` | Start the local Supabase stack (Docker). |
 | `pnpm db:stop` | Stop the local Supabase stack. |
 | `pnpm db:reset` | Recreate the local database and re-apply the migrations. |
-| `pnpm db:test` | pgTAP database tests (`supabase/tests/`): RLS isolation, pet creation, invites. Needs `pnpm db:start`. |
+| `pnpm db:test` | pgTAP database tests (`supabase/tests/`): RLS isolation, pet creation, invites, signup modes. Needs `pnpm db:start`. |
 
 Before opening a pull request:
 
@@ -234,9 +269,8 @@ public/             logo (ico.png) and Duque's photo (duque.webp)
 
 | Limitation | Detail |
 | --- | --- |
-| Fixed time zone | Dates use `America/Argentina/Buenos_Aires`. It will be configurable in a future version. |
-| Invite link host | Invite links are built from the request host. Behind a proxy that rewrites the host, links can point to the wrong address. |
-| Open sign-up | See [Configure Auth](#3-configure-auth). |
+| Open sign-up by default | Switch to `invite_only` (see [Signup modes](#signup-modes) and [Configure Auth](#3-configure-auth)). |
+| One time zone per installation | `NEXT_PUBLIC_APP_TIME_ZONE` applies to every user and pet of the installation. |
 
 ## License and forks
 

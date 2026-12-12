@@ -23,6 +23,7 @@
 - [Tecnologías](#tecnologías)
 - [Inicio rápido (local)](#inicio-rápido-local)
 - [Variables de entorno](#variables-de-entorno)
+- [Modos de registro](#modos-de-registro)
 - [Publicación (Supabase + Vercel)](#publicación-supabase--vercel)
 - [Scripts y pruebas](#scripts-y-pruebas)
 - [Estructura del proyecto](#estructura-del-proyecto)
@@ -129,10 +130,43 @@ migraciones (se borran los datos locales).
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Sí | Clave publicable de Supabase (`sb_publishable_…`), en las claves de API del proyecto. |
 | `NEXT_PUBLIC_APP_LOCALE` | No | Idioma de la interfaz: `es` o `en`. Por defecto: `es`. |
 | `NEXT_PUBLIC_SOURCE_URL` | No | URL pública del código fuente de *tu* instalación, enlazada desde la página Acerca de. Debe empezar con `http://` o `https://`. Por defecto: el repositorio original. Configúrala si usas una versión modificada. |
+| `NEXT_PUBLIC_SITE_URL` | No (recomendada en producción) | Origen público de tu app, por ejemplo `https://tu-app.vercel.app`, con el que se arman los enlaces de invitación. Debe ser un origen `http(s)` sin ruta; la barra final se ignora. Sin valor o inválida: los enlaces usan los encabezados `Host`/`X-Forwarded-*` del pedido. |
+| `NEXT_PUBLIC_APP_TIME_ZONE` | No | Zona horaria IANA para "hoy" (tratamientos vigentes, fechas), por ejemplo `America/Mexico_City`. Sin valor o inválida: `America/Argentina/Buenos_Aires`. |
 
 Los valores `NEXT_PUBLIC_*` se incluyen al compilar: vuelve a compilar o publicar después de
 cambiarlos. Los dos valores de Supabase pueden estar en el navegador porque la seguridad por fila
 controla el acceso. La aplicación nunca usa una clave secreta ni de servicio; no agregues ninguna.
+
+## Modos de registro
+
+| Modo | Quién puede crear una cuenta |
+| --- | --- |
+| `open` (por defecto) | Cualquier persona que llegue a tu URL. |
+| `invite_only` | Solo quien abre un enlace de invitación válido (sin usar y sin vencer) y se registra desde él. |
+
+El modo se guarda en la base de datos (`public.app_settings`, migración `0007`). Supabase Auth lo
+hace cumplir con el hook de Postgres `public.hook_before_user_created` ("before user created"),
+así que las llamadas directas a la API de Auth no pueden saltarlo. Cámbialo con SQL (editor SQL
+de Supabase, o `psql` en local):
+
+```sql
+update public.app_settings set signup_mode = 'invite_only';
+-- para volver a abrirlo:
+update public.app_settings set signup_mode = 'open';
+```
+
+En `invite_only`, la página de registro muestra un aviso de "solo con invitación" salvo que la
+hayas abierto desde un enlace de invitación. La invitación se acepta después de iniciar sesión,
+como siempre.
+
+**Activa el hook:**
+
+- **Local:** ya está activado en `supabase/config.jsonc` (`auth.hook.before_user_created`).
+  Reinicia el entorno (`pnpm db:stop && pnpm db:start`) si lo iniciaste antes de este cambio.
+- **Supabase en la nube:** después de aplicar las migraciones, ve a Authentication → Hooks,
+  agrega un hook *Before User Created*, elige *Postgres* y selecciona la función
+  `public.hook_before_user_created`. Sin el hook, el registro queda abierto diga lo que diga el
+  modo.
 
 ## Publicación (Supabase + Vercel)
 
@@ -147,9 +181,10 @@ Elige una opción:
 | Opción | Cómo |
 | --- | --- |
 | **CLI (recomendada)** | `npx supabase link --project-ref <tu-project-ref>` y luego `npx supabase db push` |
-| **Editor SQL** | Ejecuta cada archivo de `supabase/migrations/` en orden (`0001`, `0002`, `0004`, `0005`, `0006`; la `0003` no existe). |
+| **Editor SQL** | Ejecuta cada archivo de `supabase/migrations/` en orden (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`; la `0003` no existe). |
 
-Las migraciones crean las tablas, las políticas de RLS y el bucket privado `documents`.
+Las migraciones crean las tablas, las políticas de RLS, el bucket privado `documents` y la
+configuración del modo de registro con la función de su hook.
 
 ### 3. Configura Auth
 
@@ -159,12 +194,12 @@ En Authentication → URL Configuration:
   confirmación llevan a esa dirección.
 - **Redirect URLs:** agrega la misma URL (y las de vista previa, si las usas).
 
-**Decide si el registro queda abierto.** Mientras el registro esté activado, *cualquier persona que
+**Decide si el registro queda abierto.** En el modo `open` (por defecto), *cualquier persona que
 llegue a tu URL puede crear una cuenta*. Solo verá las mascotas que cree o a las que la inviten,
-pero usará tu base de datos y tu almacenamiento. Para una instalación privada, crea tus cuentas y
-luego desactiva el registro de usuarios nuevos en la configuración de Auth de Supabase. Las
-personas que invites también necesitan una cuenta, así que deja que se registren antes de
-desactivarlo.
+pero usará tu base de datos y tu almacenamiento. Para una instalación privada, crea tu cuenta,
+cambia a `invite_only` y activa el hook (ver [Modos de registro](#modos-de-registro)): las
+personas que invites podrán registrarse desde su enlace. Para cerrar el registro por completo,
+desactiva el registro de usuarios nuevos en la configuración de Auth de Supabase.
 
 En la nube, Supabase pide confirmar el correo por defecto: cada persona nueva debe abrir el enlace
 del correo antes de iniciar sesión.
@@ -173,8 +208,9 @@ del correo antes de iniciar sesión.
 
 1. Importa el repositorio en [Vercel](https://vercel.com/new). La configuración por defecto de
    Next.js funciona tal cual.
-2. Agrega `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, y si quieres
-   `NEXT_PUBLIC_APP_LOCALE` y `NEXT_PUBLIC_SOURCE_URL`.
+2. Agrega `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, además de
+   `NEXT_PUBLIC_SITE_URL` (recomendada) y, si quieres, `NEXT_PUBLIC_APP_LOCALE`,
+   `NEXT_PUBLIC_APP_TIME_ZONE` y `NEXT_PUBLIC_SOURCE_URL`.
 3. Publica.
 
 ### 5. Primer inicio de sesión
@@ -194,7 +230,7 @@ compartirla, abre la página de edición de la mascota y crea un enlace de invit
 | `pnpm db:start` | Inicia Supabase local (Docker). |
 | `pnpm db:stop` | Detiene Supabase local. |
 | `pnpm db:reset` | Recrea la base local y vuelve a aplicar las migraciones. |
-| `pnpm db:test` | Pruebas de base de datos con pgTAP (`supabase/tests/`): aislamiento por RLS, creación de mascotas, invitaciones. Requiere `pnpm db:start`. |
+| `pnpm db:test` | Pruebas de base de datos con pgTAP (`supabase/tests/`): aislamiento por RLS, creación de mascotas, invitaciones, modos de registro. Requiere `pnpm db:start`. |
 
 Antes de abrir un pull request:
 
@@ -237,9 +273,8 @@ public/             logo (ico.png) y foto de Duque (duque.webp)
 
 | Limitación | Detalle |
 | --- | --- |
-| Zona horaria fija | Las fechas usan `America/Argentina/Buenos_Aires`. Será configurable en una versión futura. |
-| Dirección de las invitaciones | Los enlaces de invitación se arman con el host del pedido. Detrás de un proxy que cambie el host, pueden apuntar a una dirección equivocada. |
-| Registro abierto | Ver [Configura Auth](#3-configura-auth). |
+| Registro abierto por defecto | Cambia a `invite_only` (ver [Modos de registro](#modos-de-registro) y [Configura Auth](#3-configura-auth)). |
+| Una zona horaria por instalación | `NEXT_PUBLIC_APP_TIME_ZONE` se aplica a todas las personas y mascotas de la instalación. |
 
 ## Licencia y copias
 
