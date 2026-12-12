@@ -2,6 +2,26 @@
 export const en = {
   appName: "Huellita Sanitaria",
   appDescription: "Health records for your pets",
+  about: {
+    title: "About Huellita Sanitaria",
+    link: "About",
+    back: "Back",
+    sections: [
+      {
+        heading: "How it started",
+        body: "Huellita Sanitaria was born to care for Duque, a toy poodle whose health was fragile in his last years. Two of us looked after him, and lab results, prescriptions and dose changes kept getting lost in messages, photos and paper. We built a shared notebook to keep his whole history in one place and know, at every vet visit, what had happened and what came next.",
+      },
+      {
+        heading: "What it is",
+        body: "It is your pets' health record, on your phone. You can store tests and documents, track medication and its changes, see lab results with out-of-range values flagged and follow how each one evolves. If you have a lab report PDF, you can turn it into data with the help of an AI by copying and pasting, without paying for APIs. And you can invite other people to care for the same pet together.",
+      },
+      {
+        heading: "Why it is free",
+        body: "Duque is gone, but what we learned caring for him can help others going through the same. That is why the code is open: anyone can install it with their own database, with no third-party accounts or subscriptions. Your data and your pet's data are yours.",
+      },
+    ],
+    dedication: "For Duque, who taught us to care with patience. Every little paw print saved here carries a bit of his.",
+  },
   nav: {
     dashboard: "Dashboard",
     documents: "Documents",
@@ -102,6 +122,7 @@ export const en = {
       edit: "Edit pet and caregivers",
       account: "Account",
       signedInAs: "Signed in as",
+      about: "About Huellita Sanitaria",
     },
     errors: {
       nameRequired: "Enter the pet's name.",

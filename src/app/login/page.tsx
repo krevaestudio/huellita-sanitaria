@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { t } from "@/lib/i18n";
 import { AuthLink } from "./next-param";
 import { LoginForm } from "./login-form";
@@ -17,6 +18,11 @@ export default function LoginPage() {
           <AuthLink href="/signup" className="inline-flex min-h-11 items-center font-medium text-accent hover:underline">
             {t.auth.signupLink}
           </AuthLink>
+        </p>
+        <p className="mt-2 text-center text-xs">
+          <Link href="/about" className="inline-flex min-h-11 items-center text-muted hover:text-foreground hover:underline">
+            {t.about.link}
+          </Link>
         </p>
       </div>
     </main>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Info } from "lucide-react";
 import { Suspense, type ReactNode } from "react";
 import { t } from "@/lib/i18n";
 import { getPetChoices } from "@/lib/pet";
@@ -49,6 +50,8 @@ async function PetMenuContent() {
           </>
         }
       >
+        <AboutItem />
+        <Separator />
         <AccountItem email={email} />
         <SignOutItem />
       </MenuDisclosure>
@@ -104,9 +107,22 @@ async function PetMenuContent() {
         {m.edit}
       </Link>
       <Separator />
+      <AboutItem />
+      <Separator />
       <AccountItem email={email} />
       <SignOutItem />
     </MenuDisclosure>
+  );
+}
+
+function AboutItem() {
+  return (
+    <Link href="/about" className={itemClass}>
+      <IconSlot>
+        <Info aria-hidden focusable="false" size={18} strokeWidth={2} />
+      </IconSlot>
+      {m.about}
+    </Link>
   );
 }
 

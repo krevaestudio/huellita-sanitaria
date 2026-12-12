@@ -6,6 +6,26 @@ export type Translation<T> = { [K in keyof T]: T[K] extends string ? string : Tr
 export const es = {
   appName: "Huellita Sanitaria",
   appDescription: "Historia clínica de tus mascotas",
+  about: {
+    title: "Acerca de Huellita Sanitaria",
+    link: "Acerca de",
+    back: "Volver",
+    sections: [
+      {
+        heading: "Cómo surgió",
+        body: "Huellita Sanitaria nació para cuidar a Duque, un caniche toy que pasó sus últimos años con la salud delicada. Lo cuidábamos entre dos personas y los análisis, las recetas y los cambios de dosis se perdían entre mensajes, fotos y papeles. Armamos una libreta compartida para tener toda su historia en un solo lugar y saber, en cada visita al veterinario, qué había pasado y qué tocaba hacer.",
+      },
+      {
+        heading: "De qué se trata",
+        body: "Es la historia clínica de tus mascotas, en el celular. Puedes guardar estudios y documentos, llevar la medicación y sus cambios, ver los resultados de laboratorio con los valores fuera de rango marcados y seguir cómo evoluciona cada uno. Si tienes un PDF de análisis, puedes pasarlo a datos con ayuda de una IA copiando y pegando, sin pagar APIs. Y puedes invitar a otras personas para cuidar juntas a la misma mascota.",
+      },
+      {
+        heading: "Por qué es libre",
+        body: "Duque ya no está, pero lo que aprendimos cuidándolo puede servirle a otras personas que están pasando por lo mismo. Por eso el código es abierto: cualquiera puede instalarlo con su propia base de datos, sin cuentas ajenas ni suscripciones. Tus datos y los de tu mascota son tuyos.",
+      },
+    ],
+    dedication: "Para Duque, que nos enseñó a cuidar con paciencia. Cada huellita que se guarda acá lleva un poco de la suya.",
+  },
   nav: {
     dashboard: "Inicio",
     documents: "Documentos",
@@ -106,6 +126,7 @@ export const es = {
       edit: "Editar mascota y cuidadores",
       account: "Cuenta",
       signedInAs: "Sesión iniciada como",
+      about: "Acerca de Huellita Sanitaria",
     },
     errors: {
       nameRequired: "Ingresa el nombre de la mascota.",
