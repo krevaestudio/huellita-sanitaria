@@ -20,6 +20,24 @@ function revalidateStudies() {
   revalidatePath("/documents/[id]", "page");
 }
 
+type Client = Awaited<ReturnType<typeof createClient>>;
+
+/**
+ * Defense in depth for the same-pet foreign keys (0009_access_and_integrity.sql): a missing
+ * document id passes; otherwise the document must exist and belong to `petId`.
+ */
+async function documentInPet(supabase: Client, documentId: string | null, petId: string): Promise<boolean> {
+  if (!documentId) return true;
+  const { data, error } = await supabase
+    .from("documents")
+    .select("id")
+    .eq("id", documentId)
+    .eq("pet_id", petId)
+    .maybeSingle();
+  if (error) console.error("Failed to check document pet", documentId, errorSummary(error));
+  return Boolean(data);
+}
+
 function resultError(error: ResultFormError, row?: number): string {
   const message = errors[error];
   return row ? fill(errors.rowError, { row, message }) : message;
@@ -31,6 +49,9 @@ export async function createStudyOrder(formData: FormData): Promise<ActionResult
 
   const { supabase, pet } = await getCurrentPet();
   if (!pet) return { ok: false, error: errors.saveFailed };
+  if (!(await documentInPet(supabase, order.value.request_document_id, pet.id))) {
+    return { ok: false, error: errors.invalidDocument };
+  }
 
   const { error } = await supabase.from("study_orders").insert({ ...order.value, pet_id: pet.id });
   if (error) {
@@ -47,6 +68,18 @@ export async function completeStudyOrder(id: string, formData: FormData): Promis
   if (!isUuid(id)) return { ok: false, error: errors.saveFailed };
 
   const supabase = await createClient();
+  const { data: order, error: orderError } = await supabase
+    .from("study_orders")
+    .select("pet_id")
+    .eq("id", id)
+    .maybeSingle();
+  if (orderError || !order) {
+    console.error("Failed to load study order", id, errorSummary(orderError));
+    return { ok: false, error: errors.saveFailed };
+  }
+  if (!(await documentInPet(supabase, completion.value.result_document_id, order.pet_id))) {
+    return { ok: false, error: errors.invalidDocument };
+  }
   const { data, error } = await supabase
     .from("study_orders")
     .update({ status: "completed", ...completion.value })
@@ -86,6 +119,10 @@ export async function createResults(formData: FormData): Promise<ActionResult> {
   const { supabase, pet } = await getCurrentPet();
   if (!pet) return { ok: false, error: errors.saveFailed };
 
+  // Every row of a batch shares one document.
+  if (!(await documentInPet(supabase, batch.value[0]?.document_id ?? null, pet.id))) {
+    return { ok: false, error: errors.invalidDocument };
+  }
   const rows = batch.value.map((row) => ({ ...row, pet_id: pet.id }));
   const { data, error } = await supabase.from("lab_results").insert(rows).select("id");
   if (error || data.length !== rows.length) {

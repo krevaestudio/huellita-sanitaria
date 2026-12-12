@@ -3,6 +3,10 @@
 -- 1. Owner + caregivers: every pet has exactly one owner (its creator; for existing pets the
 --    earliest member). Only the owner creates, reads and revokes invites, removes caregivers,
 --    transfers ownership and deletes the pet. Caregivers create and edit records and can leave.
+-- 2. Same-pet references: foreign key checks bypass RLS, so a user who belongs to two pets could
+--    link one pet's records to the other pet's documents. Composite foreign keys (and a trigger
+--    for regimens, which have no pet_id) tie every document reference to the record's own pet.
+--    Document paths, pets and types are fixed after insert and must match the storage layout.
 
 -- ===========================================================================
 -- 1. Owner role
@@ -413,3 +417,114 @@ end;
 $$;
 revoke execute on function public.hook_before_user_created(jsonb) from public, anon, authenticated;
 grant execute on function public.hook_before_user_created(jsonb) to supabase_auth_admin;
+
+-- ===========================================================================
+-- 2. Same-pet references and document integrity
+-- ===========================================================================
+-- Existing installs: every check below is validated against current rows, so the migration
+-- fails (and changes nothing) if a row already breaks one of them.
+
+-- Target of the composite foreign keys.
+alter table public.documents add constraint documents_id_pet_key unique (id, pet_id);
+
+-- ON DELETE keeps the 0001_init.sql behavior: lab results go with their document; elsewhere
+-- only the document column is cleared (Postgres 15+ column list), never pet_id.
+alter table public.lab_results
+  drop constraint lab_results_document_id_fkey,
+  add constraint lab_results_document_same_pet_fkey
+    foreign key (document_id, pet_id) references public.documents (id, pet_id) on delete cascade;
+alter table public.diagnoses
+  drop constraint diagnoses_source_document_id_fkey,
+  add constraint diagnoses_source_document_same_pet_fkey
+    foreign key (source_document_id, pet_id) references public.documents (id, pet_id)
+    on delete set null (source_document_id);
+alter table public.study_orders
+  drop constraint study_orders_request_document_id_fkey,
+  drop constraint study_orders_result_document_id_fkey,
+  add constraint study_orders_request_document_same_pet_fkey
+    foreign key (request_document_id, pet_id) references public.documents (id, pet_id)
+    on delete set null (request_document_id),
+  add constraint study_orders_result_document_same_pet_fkey
+    foreign key (result_document_id, pet_id) references public.documents (id, pet_id)
+    on delete set null (result_document_id);
+alter table public.ai_analyses
+  drop constraint ai_analyses_document_id_fkey,
+  add constraint ai_analyses_document_same_pet_fkey
+    foreign key (document_id, pet_id) references public.documents (id, pet_id)
+    on delete set null (document_id);
+
+-- Regimens reach their pet through the medication. security definer: the check must see the
+-- rows even where RLS would hide them (a hidden row is still a foreign reference).
+create or replace function public.medication_regimens_check_document()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.source_document_id is not null and not exists (
+    select 1
+    from public.documents d
+    join public.medications m on m.pet_id = d.pet_id
+    where d.id = new.source_document_id and m.id = new.medication_id
+  ) then
+    raise exception 'cross_pet_reference' using errcode = '23503';
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.medication_regimens_check_document() from public, anon, authenticated;
+
+create trigger medication_regimens_check_document
+  before insert or update of source_document_id, medication_id on public.medication_regimens
+  for each row execute function public.medication_regimens_check_document();
+
+-- A medication cannot move to another pet: its regimens' documents would then be foreign.
+create or replace function public.prevent_pet_id_change()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.pet_id is distinct from old.pet_id then
+    raise exception 'pet_id_immutable' using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.prevent_pet_id_change() from public, anon, authenticated;
+
+create trigger medications_pet_id_immutable
+  before update of pet_id on public.medications
+  for each row execute function public.prevent_pet_id_change();
+
+-- Documents: the file lives under the pet's storage folder (storage RLS is keyed on it) and has
+-- one of the bucket's allowed types (0002_documents_mime_types.sql).
+alter table public.documents
+  add constraint documents_storage_path_pet_check
+    check (split_part(storage_path, '/', 1) = pet_id::text),
+  add constraint documents_mime_type_check
+    check (mime_type in (
+      'application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'
+    ));
+
+-- The file reference is fixed once stored: path, pet and type never change (metadata still can).
+create or replace function public.documents_file_immutable()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.storage_path is distinct from old.storage_path
+     or new.pet_id is distinct from old.pet_id
+     or new.mime_type is distinct from old.mime_type then
+    raise exception 'document_file_immutable' using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.documents_file_immutable() from public, anon, authenticated;
+
+create trigger documents_file_immutable
+  before update of storage_path, pet_id, mime_type on public.documents
+  for each row execute function public.documents_file_immutable();
