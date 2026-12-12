@@ -1,8 +1,19 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
+import { parseSignupMode } from "@/lib/auth/invite-token";
 import { t } from "@/lib/i18n";
+import { createClient } from "@/lib/supabase/server";
 import { AuthLink } from "../login/next-param";
-import { SignupForm } from "./signup-form";
+import { SignupGate } from "./signup-gate";
+
+// The mode is request data (read at request time), so it streams in behind Suspense.
+async function SignupContent() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_signup_mode");
+  if (error) console.error("Failed to read signup mode", error);
+  return <SignupGate mode={parseSignupMode(data)} />;
+}
 
 export default function SignupPage() {
   return (
@@ -12,7 +23,9 @@ export default function SignupPage() {
         <h1 className="text-center text-2xl font-semibold">{t.appName}</h1>
         <p className="mt-1 mb-6 text-center text-sm text-muted">{t.auth.signupSubtitle}</p>
         <h2 className="sr-only">{t.auth.signupTitle}</h2>
-        <SignupForm />
+        <Suspense fallback={null}>
+          <SignupContent />
+        </Suspense>
         <p className="mt-6 text-center text-sm text-muted">
           {t.auth.haveAccount}{" "}
           <AuthLink href="/login" className="inline-flex min-h-11 items-center font-medium text-accent hover:underline">

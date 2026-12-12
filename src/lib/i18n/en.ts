@@ -65,6 +65,8 @@ export const en = {
     signupSubmitting: "Creating account…",
     checkEmailTitle: "Check your email",
     checkEmail: "We sent a confirmation link to {email}. Open it to confirm your account, then sign in.",
+    inviteOnlyTitle: "Sign up by invitation only",
+    inviteOnly: "New accounts need an invite link. Ask someone who already uses the app to invite you to a pet, then open their link.",
     signupErrors: {
       missingFields: "Enter your email and the password twice.",
       invalidEmail: "Enter a valid email address.",
@@ -73,6 +75,7 @@ export const en = {
       weakPassword: "That password is too weak. Try a longer one.",
       emailTaken: "An account with that email already exists. Sign in instead.",
       failed: "Could not create the account. Please try again.",
+      inviteRequired: "Signing up requires a valid invite link. It may have expired or already been used: ask for a new one.",
     },
   },
   pets: {

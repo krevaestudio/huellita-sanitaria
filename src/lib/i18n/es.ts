@@ -69,6 +69,8 @@ export const es = {
     signupSubmitting: "Creando cuenta…",
     checkEmailTitle: "Revisa tu correo",
     checkEmail: "Te enviamos un enlace de confirmación a {email}. Ábrelo para confirmar tu cuenta y luego ingresa.",
+    inviteOnlyTitle: "Registro solo con invitación",
+    inviteOnly: "Para crear una cuenta necesitas un enlace de invitación. Pide a alguien que ya usa la app que te invite a una mascota y abre su enlace.",
     signupErrors: {
       missingFields: "Ingresa tu correo electrónico y la contraseña dos veces.",
       invalidEmail: "Ingresa un correo electrónico válido.",
@@ -77,6 +79,7 @@ export const es = {
       weakPassword: "La contraseña es demasiado débil. Prueba con una más larga.",
       emailTaken: "Ya existe una cuenta con ese correo electrónico. Ingresa con ella.",
       failed: "No se pudo crear la cuenta. Intenta nuevamente.",
+      inviteRequired: "Para crear una cuenta necesitas un enlace de invitación válido. Puede que haya vencido o ya se haya usado: pide uno nuevo.",
     },
   },
   pets: {

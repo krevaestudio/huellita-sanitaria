@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { inviteTokenFromNext, isSignupRequiresInvite } from "@/lib/auth/invite-token";
 import { safeNextPath } from "@/lib/auth/next-path";
 import { MIN_PASSWORD_LENGTH, parseSignup } from "@/lib/auth/signup";
 import { t } from "@/lib/i18n";
@@ -17,9 +18,15 @@ export async function signUp(_prev: SignupState, formData: FormData): Promise<Si
     return { error: fill(errors[parsed.error], { min: MIN_PASSWORD_LENGTH }), checkEmailFor: null };
   }
 
+  // In invite-only mode the auth hook allows the signup only with a valid invite token.
+  const inviteToken = inviteTokenFromNext(formData.get("next"));
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp(parsed.value);
+  const { data, error } = await supabase.auth.signUp({
+    ...parsed.value,
+    ...(inviteToken ? { options: { data: { invite_token: inviteToken } } } : {}),
+  });
   if (error) {
+    if (isSignupRequiresInvite(error)) return { error: errors.inviteRequired, checkEmailFor: null };
     if (error.code === "weak_password") return { error: errors.weakPassword, checkEmailFor: null };
     if (error.code === "user_already_exists" || error.code === "email_exists") {
       return { error: errors.emailTaken, checkEmailFor: null };

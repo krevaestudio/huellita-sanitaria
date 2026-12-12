@@ -337,6 +337,15 @@
     //   "inactivity_timeout": "8h"
     // },
 
+    // Signup modes (migration 0007): rejects signups without a valid invite token while
+    // public.app_settings.signup_mode = 'invite_only'. In open mode it allows every signup.
+    "hook": {
+      "before_user_created": {
+        "enabled": true,
+        "uri": "pg-functions://postgres/public/hook_before_user_created"
+      }
+    },
+
     // This hook runs before a new user is created and allows developers to reject the request based on the incoming user object.
     // "hook": {
     //   "before_user_created": {

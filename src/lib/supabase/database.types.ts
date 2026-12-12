@@ -9,6 +9,21 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      app_settings: {
+        Row: {
+          id: boolean;
+          signup_mode: string;
+        };
+        Insert: {
+          id?: boolean;
+          signup_mode?: string;
+        };
+        Update: {
+          id?: boolean;
+          signup_mode?: string;
+        };
+        Relationships: [];
+      };
       pets: {
         Row: {
           id: string;
@@ -540,6 +555,14 @@ export type Database = {
       create_pet_invite: {
         Args: { p_pet_id: string };
         Returns: string;
+      };
+      get_signup_mode: {
+        Args: Record<PropertyKey, never>;
+        Returns: string;
+      };
+      hook_before_user_created: {
+        Args: { event: Json };
+        Returns: Json;
       };
       is_pet_member: {
         Args: { target_pet: string };
