@@ -104,5 +104,30 @@ dependencies we use. Fix what is found.
   skip the signature check (README limitation). T4 should verify the PDF sandbox in Chrome and
   Firefox and the owner UI end to end.
 
+### T4 follow-up fixes (delegated writer, 2026-12-12)
+Route: delegated direct (5 independent fixes across migrations, auth, documents, docs).
+- 88b8eab `fix(storage): forbid overwriting uploaded documents`: 0010 drops the
+  `members update documents` storage policy (0001), so no update/upsert can replace a file after
+  its signature check. New `supabase/tests/09_storage.test.sql` (4 asserts: policy gone, member can
+  read, member update returns no rows, object unchanged). Applied with `npx supabase migration up`.
+- 07b92b3 `fix(auth): build confirmation links from the site URL`: template link is
+  `{{ .SiteURL }}/auth/confirm?token_hash=...&type=email&next={{ .RedirectTo }}` (Supabase docs
+  pattern); `emailRedirectTo` is now `<origin><safe next path>`; `/auth/confirm` keeps only the
+  path/query/hash of an absolute `next` via `safeNextPath`, so a SITE_URL fallback lands on `/`.
+  RED observed (3 failing confirm tests) before GREEN. Local template needs a stack restart to load.
+- 4a96120 `fix(documents): only clean up files that this upload created`: new
+  `src/lib/documents/cleanup.ts` (`canRemoveRejectedUpload`, `isUniqueViolation`, 5 tests, RED
+  observed); cleanup requires a single file directly in the pet folder with no `documents` row
+  referencing it (lookup failure = no delete), and is skipped on 23505.
+- 923de4d `fix(documents): restore PDF preview and add open-in-new-tab link`: sandbox removed
+  with rationale comment; visible "Abrir en una pestaña nueva"/"Open in a new tab" link
+  (`target=_blank rel="noopener noreferrer"`). Not verified in a real browser.
+- 7eefa41 `docs(readme): extend production security checklist` (ES + EN): invite_only SQL for
+  pre-0009 databases, NEXT_PUBLIC_SITE_URL required, SiteURL template + `https://domain/**`
+  redirect URLs, caregivers can delete records/files, shared per-server-IP rate limit + CAPTCHA,
+  migration list gains 0010.
+- Checks after each commit: pnpm test (final 321/321), pnpm lint ok, pnpm build ok;
+  pnpm db:test 195/195 PASS.
+
 ## Next step
-T4 independent verification (include PDF sandbox in a real browser and the signup_mode default decision).
+Re-verify the T4 follow-up fixes: PDF preview in Chrome/Firefox, confirmation email end to end after restarting the local stack (template change), then RDD review of the fix commits.
