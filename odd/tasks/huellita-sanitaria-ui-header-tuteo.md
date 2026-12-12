@@ -30,6 +30,8 @@ The user also asked for informal Spanish everywhere.
 - [x] T3 Species icon avatar instead of the name initial in the pet menu (route: delegated) — commit 50a3929
 - [x] T4 Show who is signed in (email) in the account menu (route: delegated) — commit fa8e65b
 
+- [ ] T5 About page: origin, what it is, why it is open source, closing dedication to Duque (route: delegated)
+
 ## Added decisions (user request 2026-12-12)
 - Pet avatars use a species icon (lucide-react, ISC license): dog=Dog, cat=Cat, bird=Bird,
   rabbit=Rabbit, rodent=Rat, reptile=Turtle, ferret and other=PawPrint. Decorative icon plus
@@ -91,3 +93,8 @@ Manual check in the real app (signed in): switch pet from the menu, open/close b
 - Parent check: `pnpm test` 244 passed; screenshot of the open menu at 360px reviewed.
   Review assessment db0660e..HEAD (untracked `AGENTS.md` excluded): medium, 662 lines,
   `review_due` false (`under_budget`).
+
+## About page decision (T5)
+- Public route `/about` (no login), linked from the login page and from the pet menu.
+- Copy drafted by the parent in es (tú) and en; the user may edit it. It avoids private details
+  (no names of the caregivers, no medical data).
