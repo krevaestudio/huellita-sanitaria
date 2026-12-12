@@ -4,6 +4,7 @@ import { cache } from "react";
 import { CURRENT_PET_COOKIE, CURRENT_PET_COOKIE_MAX_AGE, selectCurrentPet } from "@/lib/pets/current";
 import { createClient } from "@/lib/supabase/server";
 import type { Tables } from "@/lib/supabase/database.types";
+import { errorSummary } from "@/lib/security/log";
 
 export type CurrentPet = Pick<Tables<"pets">, "id" | "name" | "species" | "breed" | "weight_kg" | "notes">;
 
@@ -35,7 +36,7 @@ const loadPets = cache(async () => {
   const cookieStore = await cookies();
   const { data, error } = await supabase.from("pets").select(PET_COLUMNS).order("created_at");
   if (error) {
-    console.error("Failed to load pets", error);
+    console.error("Failed to load pets", errorSummary(error));
     return { supabase, pets: [] as CurrentPet[], current: null, error: true };
   }
   const current = selectCurrentPet(data, cookieStore.get(CURRENT_PET_COOKIE)?.value);
