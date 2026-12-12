@@ -1,0 +1,86 @@
+# Huellita Sanitaria — Stage 2: multiple pets and caregivers
+
+## Objective
+Anyone who self-hosts the app can sign up, create their pets, switch between them and
+invite other caregivers, without running SQL by hand.
+
+## Problem / why
+The schema is already multi-pet (`pet_id` everywhere, RLS through `is_pet_member`), but
+pets and memberships can only be created in the SQL Editor, there is no signup, and
+`getCurrentPet` loads the first pet the user can see.
+
+## Decisions
+- Signup: email/password with `supabase.auth.signUp`; email confirmation follows the
+  Supabase project setting (self-hosters decide). Login page links to signup.
+- Pet creation goes through a `security definer` RPC `create_pet(...)` that inserts the
+  pet and the creator's `pet_members` row atomically (no direct insert policy on pets).
+- Current pet: stored in a cookie (`current_pet_id`), validated against membership on
+  every request; falls back to the first pet; users with no pets go to `/pets/new`.
+- Invites: shareable link with a random token (no email service needed). Table
+  `pet_invites` (pet_id, token, created_by, expires_at, accepted_by, accepted_at);
+  RPCs `create_pet_invite(pet_id)` and `accept_pet_invite(token)`. All members are equal.
+- Pet form fields: type (species list from stage 1), breed, name, sex, birth date,
+  weight, notes.
+
+## Scope
+- Migration `0006_multi_pet.sql` (RPCs, invites table, RLS).
+- Signup page and action.
+- Create and edit pet pages; onboarding redirect when the user has no pets.
+- Pet switcher in the app layout; `getCurrentPet` honors the cookie.
+- Invite: create link (pet settings) and accept page (`/invite/[token]`).
+
+## Out of scope
+- Removing members, roles, email invites, account deletion (backlog).
+
+## Constraints
+- Next.js 16.4.6 + Supabase; no paid services. UI copy es/en through i18n; technical
+  artifacts in English. Keep current colors/typography and formal Spanish.
+- No local Supabase (no Docker): SQL cannot be executed here; it gets a structural review
+  and must be applied to a test Supabase project before publishing.
+
+## Delivery
+Forecast ~1,200 authored changed lines across tasks. The user merges feature branches
+directly into main (no PRs); branch `feat/stage-2-multi-pet` is based on
+`feat/stage-1-generic`.
+
+## Tasks
+- [x] T1 Migration 0006: create_pet, pet_invites, create/accept invite RPCs, RLS (route: delegated, writer trigger) — commit 57ff37e
+- [ ] T2 Signup page + action, link from login (route: delegated) — commit 6392e90; PARTIAL: `/signup` not yet public in the session proxy
+- [x] T3 Create/edit pet pages + onboarding redirect when no pets (route: delegated) — commit 88dadc3
+- [ ] T4 Current pet cookie + switcher in layout (route: delegated)
+- [ ] T5 Invite link creation + accept page (route: delegated)
+
+## Acceptance criteria
+- A new user can sign up, create a pet, and land on its dashboard.
+- A user with two pets can switch; every section shows only the selected pet's data.
+- A cookie with a pet id the user is not a member of is ignored.
+- An invite link adds the accepting user as a member once; expired or used tokens fail.
+- `pnpm test`, `pnpm lint`, `pnpm build` pass.
+
+## Progress / evidence
+- Branch: feat/stage-2-multi-pet (from feat/stage-1-generic at c033f4c).
+- T1 (57ff37e): RED/GREEN exception (no runnable database here; no Docker). Structural self-review:
+  all three functions are `security definer` with `search_path = ''`, check `auth.uid()`, use
+  schema-qualified names, revoke execute from public/anon and grant to authenticated;
+  `pet_invites` has RLS with a member-only select policy and no write policies; invite tokens are
+  64 hex chars from two `gen_random_uuid()` (no pgcrypto dependency); `accept_pet_invite` locks
+  the invite row (`for update`) and raises `invite_not_found` / `invite_used` / `invite_expired`.
+  Decision: a caller who is already a member gets the pet id back without consuming the invite.
+  Types updated by hand. `pnpm test` 24 files / 208 passed; `pnpm lint` clean; `pnpm build` passed.
+  Migration not applied to any database yet.
+- T2 (6392e90): `parseSignup` tests RED (module missing) then GREEN (5 tests). Signup page and
+  action (`supabase.auth.signUp`; no session returned -> "check your email", session -> `/`);
+  login <-> signup links; password field with show/hide extracted to `src/app/login/password-field.tsx`.
+  `pnpm test` 25 files / 213 passed; `pnpm lint` clean; `pnpm build` passed.
+  Pending: `PUBLIC_PATHS` lives in `src/lib/supabase/proxy.ts` (outside the authorized edit
+  surface, which named `src/proxy.ts`); `/signup` must be added there (and authenticated users on
+  `/signup` redirected to `/`). Email confirmation links land on the Site URL without a code
+  exchange route: the account is confirmed and the user signs in manually (copy says so).
+- T3 (88dadc3): `parsePetForm` tests RED (module missing) then GREEN (7 tests). `/pets/new`
+  (RPC `create_pet`, onboarding copy when the user has no pets) and `/pets/[id]/edit` (RLS update);
+  `getCurrentPet` redirects to `/pets/new` when the user has no pets; "Edit" link on the dashboard.
+  Sex is a select (male/female/not specified); a legacy free-text value stays selectable and valid.
+  `pnpm test` 26 files / 220 passed; `pnpm lint` clean; `pnpm build` passed.
+
+## Next step
+Authorize and add `/signup` to `PUBLIC_PATHS` in `src/lib/supabase/proxy.ts` (closes T2); then T4.
