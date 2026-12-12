@@ -34,6 +34,8 @@ and a README that lets anyone understand, install and contribute.
 - [x] T6 `@types/node` aligned with Node 24 and vitest peer range (route: delegated) — commit d7e9762
 - [x] T7 Invite-only signup mode: DB setting + Supabase "before user created" auth hook that requires a valid invite token unless signup is open (route: delegated) — commits 6909384 (feature), d13eb71 (READMEs)
 - [ ] T8 Donations section (pending user decision on platform)
+- [ ] T9 One shared content width (~72rem) for header, app pages and About; login/signup stay narrow cards (user, 2026-12-12) (route: delegated)
+- [ ] T10 Spanish README as default: README.md = Spanish, README.en.md = English (user, 2026-12-12) (route: delegated)
 
 ## Decisions for T4-T7 (2026-12-12)
 - Repo stays private; the initial "Duque AI" snapshot stays in history on purpose (user).
