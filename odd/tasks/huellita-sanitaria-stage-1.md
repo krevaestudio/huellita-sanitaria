@@ -26,7 +26,7 @@ defaults assume a specific dog and Spanish only.
 - Keep existing formal Spanish ("usted") tone and current colors/typography.
 
 ## Tasks
-- [ ] T1 Branding + locale selection (route: delegated, writer trigger: 2+ non-trivial files)
+- [x] T1 Branding + locale selection (route: delegated, writer trigger: 2+ non-trivial files) — commit 75d0b4c
 - [ ] T2 Species model + species-aware prompt and dashboard (route: delegated, writer trigger)
 
 ## Acceptance criteria
@@ -39,5 +39,10 @@ defaults assume a specific dog and Spanish only.
 - Repo: github.com/krevaestudio/huellita-sanitaria (private), initial snapshot 8a70b6d.
 - Branch: feat/stage-1-generic.
 
+- T1 (75d0b4c): `resolveLocale` test RED (module missing) then GREEN (4 tests);
+  `pnpm test` 23 files / 201 tests passed; `pnpm lint` clean; `pnpm build` passed on retry
+  (first run stopped on a Next.js security-advisory notice, unrelated to this change; Next upgrade not done).
+  `grep -ri duque src supabase package.json` returns nothing.
+
 ## Next step
-T1.
+T2.
