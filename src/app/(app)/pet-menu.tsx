@@ -33,7 +33,7 @@ export function PetMenu() {
 
 async function PetMenuContent() {
   // Never redirects: this layout also wraps /pets/new, where onboarding users have no pet yet.
-  const { pets, current } = await getPetChoices();
+  const { pets, current, email } = await getPetChoices();
 
   // While onboarding (or if the lookup failed; the page reports it) only the account part is shown.
   if (!current) {
@@ -49,6 +49,7 @@ async function PetMenuContent() {
           </>
         }
       >
+        <AccountItem email={email} />
         <SignOutItem />
       </MenuDisclosure>
     );
@@ -103,8 +104,27 @@ async function PetMenuContent() {
         {m.edit}
       </Link>
       <Separator />
+      <AccountItem email={email} />
       <SignOutItem />
     </MenuDisclosure>
+  );
+}
+
+/** Who is signed in, so shared devices and multiple accounts are easy to tell apart. */
+function AccountItem({ email }: { email: string | null }) {
+  if (!email) return null;
+  return (
+    <div className="flex items-center gap-3 px-2.5 py-1.5">
+      <IconSlot>
+        <PersonIcon />
+      </IconSlot>
+      <p className="min-w-0 flex-1 leading-tight">
+        <span className="block text-xs text-muted">{m.signedInAs}</span>
+        <span className="block truncate text-foreground" title={email}>
+          {email}
+        </span>
+      </p>
+    </div>
   );
 }
 

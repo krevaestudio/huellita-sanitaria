@@ -20,6 +20,8 @@ export type PetChoices = {
   pets: CurrentPet[];
   current: CurrentPet | null;
   error: boolean;
+  /** Email of the signed-in account, from the session claims; `null` when unknown. */
+  email: string | null;
 };
 
 const PET_COLUMNS = "id, name, species, breed, weight_kg, notes";
@@ -41,24 +43,34 @@ const loadPets = cache(async () => {
 });
 
 /**
+ * Verified session claims (`null` without a session). Memoized per request so the layout menu
+ * and the page share one check.
+ */
+const loadClaims = cache(async () => {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  return data?.claims ?? null;
+});
+
+/**
  * Requires a session and loads the current pet: the one in the `current_pet_id` cookie when
  * the user is still a member of it, otherwise their first pet. Users without any pet are
  * redirected to create one. Must be called from a component inside <Suspense>.
  */
 export async function getCurrentPet(): Promise<PetContext> {
   const { supabase, current, error } = await loadPets();
-  const { data: claims } = await supabase.auth.getClaims();
-  if (!claims?.claims) redirect("/login");
+  if (!(await loadClaims())) redirect("/login");
 
   if (error) return { supabase, pet: null, error: true };
   if (!current) redirect("/pets/new");
   return { supabase, pet: current, error: false };
 }
 
-/** The user's pets and the current one, without redirecting (for the layout pet menu). */
+/** The user's pets, the current one and the account email, without redirecting (for the layout pet menu). */
 export async function getPetChoices(): Promise<PetChoices> {
-  const { pets, current, error } = await loadPets();
-  return { pets, current, error };
+  const [{ pets, current, error }, claims] = await Promise.all([loadPets(), loadClaims()]);
+  const email = typeof claims?.email === "string" && claims.email !== "" ? claims.email : null;
+  return { pets, current, error, email };
 }
 
 /** Remembers the selected pet. Only from a Server Function; callers must check membership first. */

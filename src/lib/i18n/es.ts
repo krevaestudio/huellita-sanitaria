@@ -105,6 +105,7 @@ export const es = {
       add: "Agregar mascota",
       edit: "Editar mascota y cuidadores",
       account: "Cuenta",
+      signedInAs: "Sesión iniciada como",
     },
     errors: {
       nameRequired: "Ingresa el nombre de la mascota.",

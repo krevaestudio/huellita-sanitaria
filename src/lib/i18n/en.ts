@@ -101,6 +101,7 @@ export const en = {
       add: "Add pet",
       edit: "Edit pet and caregivers",
       account: "Account",
+      signedInAs: "Signed in as",
     },
     errors: {
       nameRequired: "Enter the pet's name.",
