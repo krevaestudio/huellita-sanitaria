@@ -27,8 +27,8 @@ The user also asked for informal Spanish everywhere.
 - [x] T1 Tuteo sweep in Spanish copy (route: delegated, writer: many strings across files) — commit db6feb3
 - [x] T2 Header redesign with pet menu (route: delegated, writer: 2+ non-trivial files) — commit 9972b7b
 
-- [ ] T3 Species icon avatar instead of the name initial in the pet menu (route: delegated)
-- [ ] T4 Show who is signed in (email) in the account menu (route: delegated)
+- [x] T3 Species icon avatar instead of the name initial in the pet menu (route: delegated) — commit 50a3929
+- [x] T4 Show who is signed in (email) in the account menu (route: delegated) — commit fa8e65b
 
 ## Added decisions (user request 2026-12-12)
 - Pet avatars use a species icon (lucide-react, ISC license): dog=Dog, cat=Cat, bird=Bird,
@@ -68,6 +68,23 @@ The user also asked for informal Spanish everywhere.
   and the component markup (app pages need a login, not available to the writer) at 360px and
   1280px: one row at 360px (long pet names and the app name truncate), the open panel fits the
   screen above the mobile tab bar; at 1280px nav is its own row under the header bar.
+
+- T3 evidence: `lucide-react` 1.90.0 added; Dog, Cat, Bird, Rabbit, Rat, Turtle and PawPrint all
+  exist in it. Pure mapping `speciesIconName` in `src/lib/pets/avatar.ts` (unknown/missing → paw),
+  `src/app/(app)/pet-avatar.tsx` renders it (round accent avatar, icon `aria-hidden`; the pet name stays
+  the accessible text). `getPetChoices` already returned `species` (`PET_COLUMNS`), no select change.
+  `petInitial` and its test removed (no other users). Test-first: `src/lib/pets/avatar.test.ts` RED
+  (module missing) then GREEN (9 tests). `pnpm test`: 30 files / 248 passed; `pnpm lint`: exit 0;
+  `pnpm build`: succeeded.
+- T4 evidence: `src/lib/pet.ts` adds a per-request memoized `loadClaims` (one `getClaims()` shared by
+  `getCurrentPet` and `getPetChoices`); `getPetChoices` returns `email` from the claims (`null` when
+  missing), still never redirects. The menu shows "Sesión iniciada como" / "Signed in as" + email
+  (truncated, full value in `title`) above "Cerrar sesión", in both the pet and account-only states;
+  hidden when no email. New key `pets.menu.signedInAs` in en/es. No meaningful runnable RED (server
+  component wiring, no component test setup); checked with build and visual harness.
+  `pnpm test`: 30 files / 248 passed; `pnpm lint`: exit 0; `pnpm build`: succeeded.
+  Visual check: headless Firefox, static harness with the compiled production CSS and the menu markup,
+  360px: species icons legible in the round avatars, long email truncates inside the panel.
 
 ## Next step
 Manual check in the real app (signed in): switch pet from the menu, open/close behavior after navigation.
