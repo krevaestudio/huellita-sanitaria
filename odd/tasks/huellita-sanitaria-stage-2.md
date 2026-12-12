@@ -45,7 +45,7 @@ directly into main (no PRs); branch `feat/stage-2-multi-pet` is based on
 
 ## Tasks
 - [x] T1 Migration 0006: create_pet, pet_invites, create/accept invite RPCs, RLS (route: delegated, writer trigger) — commit 57ff37e
-- [ ] T2 Signup page + action, link from login (route: delegated) — commit 6392e90; PARTIAL: `/signup` not yet public in the session proxy
+- [x] T2 Signup page + action, link from login (route: delegated; proxy fix inline) — commits 6392e90, see proxy fix below
 - [x] T3 Create/edit pet pages + onboarding redirect when no pets (route: delegated) — commit 88dadc3
 - [ ] T4 Current pet cookie + switcher in layout (route: delegated)
 - [ ] T5 Invite link creation + accept page (route: delegated)
@@ -82,5 +82,9 @@ directly into main (no PRs); branch `feat/stage-2-multi-pet` is based on
   Sex is a select (male/female/not specified); a legacy free-text value stays selectable and valid.
   `pnpm test` 26 files / 220 passed; `pnpm lint` clean; `pnpm build` passed.
 
+- T2 closure (parent, inline): `/signup` added to `PUBLIC_PATHS` in `src/lib/supabase/proxy.ts`;
+  authenticated users on `/signup` go to `/`. `pnpm test` 220 passed; `pnpm lint` clean; `pnpm build` passed.
+- Backlog: auth callback route for email confirmation links (code exchange).
+
 ## Next step
-Authorize and add `/signup` to `PUBLIC_PATHS` in `src/lib/supabase/proxy.ts` (closes T2); then T4.
+T4.

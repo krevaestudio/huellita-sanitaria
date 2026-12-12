@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "./database.types";
 import { getSupabaseEnv } from "./env";
 
-const PUBLIC_PATHS = ["/login"];
+const PUBLIC_PATHS = ["/login", "/signup"];
 
 export async function updateSession(request: NextRequest) {
   const { url, publishableKey } = getSupabaseEnv();
@@ -35,7 +35,7 @@ export async function updateSession(request: NextRequest) {
   if (!isAuthenticated && !isPublic) {
     return redirectPreservingCookies(request, response, "/login");
   }
-  if (isAuthenticated && pathname === "/login") {
+  if (isAuthenticated && (pathname === "/login" || pathname === "/signup")) {
     return redirectPreservingCookies(request, response, "/");
   }
 
