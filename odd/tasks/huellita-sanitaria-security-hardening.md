@@ -14,7 +14,7 @@ dependencies we use. Fix what is found.
 ## Tasks
 - [x] T1 Code and configuration audit (read-only, delegated explorer): auth, RLS, storage, server actions, proxy, headers, uploads, XSS, CSRF, SSRF, open redirects, secrets, logging, dependency hygiene, Supabase config
 - [x] T2 Known vulnerabilities research (read-only, delegated researcher): CVEs/advisories, especially actively exploited, for Next.js, React/RSC, Supabase libs/CLI/auth, other deps
-- [ ] T3a Dependencies, headers, auth config, info leaks (delegated writer)
+- [x] T3a Dependencies, headers, auth config, info leaks (delegated writer)
 - [ ] T3b Owner role, access revocation, cross-pet integrity, invite/signup hardening, upload checks (delegated writer)
 - [ ] T4 Independent verification of the fixes
 
@@ -38,6 +38,32 @@ dependencies we use. Fix what is found.
 
 ## Progress / evidence
 - Branch: fix/security-hardening (from main at 3c90dd9).
+
+### T3a (delegated writer, 2026-12-12)
+- 8e89645 fix(deps): next/eslint-config-next 16.5.1, react/react-dom 19.3.1, transitive
+  @typescript-eslint bumped so minimatch is 11.0.12 and cross-spawn 7.1.2; `.nvmrc` 24.24.0 and
+  `engines.node >=24.24.0`. No 16.5 breaking change applies (only `experimental.lockDistDir` removal,
+  unused). Evidence: pnpm audit "No known vulnerabilities found"; test 271/271; lint ok; build ok.
+- 0188b14 feat(security): `src/lib/security/headers.ts` (pure, 11 tests, RED first) + `next.config.ts`
+  (`poweredByHeader: false`, headers on `/:path*`). CSP uses `'self' 'unsafe-inline'` (no nonce: nonces
+  force dynamic rendering and break PPR static shells), `'unsafe-eval'` only in development,
+  `upgrade-insecure-requests` only in production with an https Supabase URL; HSTS production only;
+  camera blocked (upload form has no `capture`). Evidence: curl -I /login and /about on dev (3100) and
+  a `next start` build (3101) show the headers, no X-Powered-By, HSTS only in prod; page HTML loads only
+  same-origin scripts; build keeps /login and /about static and / as PPR.
+- a6dac0c fix(auth): config.jsonc min length 10, lower_upper_letters_digits, secure_password_change,
+  email confirmations, TOTP enroll/verify on (rotation stays on). signup.ts min 10 + ASCII
+  upper/lower/digit (matches GoTrue), existing-account errors return the "check your email" state,
+  check-email screen links to sign-in keeping `next`, login shows "confirm your email" for
+  `email_not_confirmed`. READMEs: local Mailpit note + production Auth checklist. Supabase restarted
+  with `supabase stop` + `start` (backup kept); auth.users/pets counts 0/0 before and after; GoTrue env
+  shows the new values; API check: weak password rejected, new signup without session + Mailpit mail,
+  unconfirmed login -> email_not_confirmed (test user deleted). test 286/286, lint, build, db:test
+  105/105 PASS.
+- 2ecb876 fix(logging): `errorSummary()` in `src/lib/security/log.ts` (4 tests) logs only
+  code/name/status/digest; all console.error calls in src/app use it; storage path and filename args
+  replaced by document/pet ids. test 290/290, lint, build ok. Pending: `src/lib/pet.ts:38` still logs
+  the raw error (outside the authorized edit surface).
 
 ## Next step
 T1 and T2 in parallel.
