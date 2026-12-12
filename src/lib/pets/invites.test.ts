@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inviteErrorKey, inviteUrl, isInviteToken, requestOrigin } from "./invites";
+import { inviteErrorKey, inviteOrigin, inviteUrl, isInviteToken, requestOrigin, resolveSiteUrl } from "./invites";
 
 const token = "a".repeat(32) + "0123456789abcdef0123456789abcdef";
 
@@ -44,6 +44,45 @@ describe("requestOrigin", () => {
   });
   it("returns null without a host", () => {
     expect(requestOrigin(headers({}))).toBeNull();
+  });
+  it("ignores forwarded protocols other than http and https", () => {
+    expect(requestOrigin(headers({ host: "pets.example", "x-forwarded-proto": "javascript" }))).toBe("https://pets.example");
+    expect(requestOrigin(headers({ host: "localhost:3000", "x-forwarded-proto": "ftp" }))).toBe("http://localhost:3000");
+    expect(requestOrigin(headers({ host: "pets.example", "x-forwarded-proto": "HTTP" }))).toBe("http://pets.example");
+  });
+});
+
+describe("resolveSiteUrl", () => {
+  it("returns null when unset or blank", () => {
+    expect(resolveSiteUrl(undefined)).toBeNull();
+    expect(resolveSiteUrl("")).toBeNull();
+    expect(resolveSiteUrl("  ")).toBeNull();
+  });
+  it("returns the origin of a valid http(s) URL, without a trailing slash", () => {
+    expect(resolveSiteUrl("https://pets.example")).toBe("https://pets.example");
+    expect(resolveSiteUrl(" https://pets.example/ ")).toBe("https://pets.example");
+    expect(resolveSiteUrl("http://localhost:3100")).toBe("http://localhost:3100");
+    expect(resolveSiteUrl("HTTPS://Pets.Example")).toBe("https://pets.example");
+  });
+  it("rejects other protocols, non-URLs and URLs that are not a bare origin", () => {
+    expect(resolveSiteUrl("javascript:alert(1)")).toBeNull();
+    expect(resolveSiteUrl("ftp://pets.example")).toBeNull();
+    expect(resolveSiteUrl("pets.example")).toBeNull();
+    expect(resolveSiteUrl("https://pets.example/app")).toBeNull();
+    expect(resolveSiteUrl("https://pets.example/?x=1")).toBeNull();
+    expect(resolveSiteUrl("https://user:pass@pets.example")).toBeNull();
+  });
+});
+
+describe("inviteOrigin", () => {
+  const headers = new Headers({ host: "evil.example", "x-forwarded-host": "evil.example" });
+  it("prefers the configured site URL over request headers", () => {
+    expect(inviteOrigin("https://pets.example/", headers)).toBe("https://pets.example");
+  });
+  it("falls back to the request origin when the site URL is unset or invalid", () => {
+    expect(inviteOrigin(undefined, headers)).toBe("https://evil.example");
+    expect(inviteOrigin("not a url", headers)).toBe("https://evil.example");
+    expect(inviteOrigin(undefined, new Headers())).toBeNull();
   });
 });
 

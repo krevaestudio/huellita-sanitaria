@@ -26,13 +26,40 @@ function first(value: string | null): string | null {
   return head || null;
 }
 
-/** Public origin of the current request (behind a proxy, from the forwarded headers). */
+/**
+ * Public origin of the current request (behind a proxy, from the forwarded headers).
+ * Only a fallback: headers can be spoofed, so prefer a configured site URL (see `inviteOrigin`).
+ */
 export function requestOrigin(headers: Headers): string | null {
   const host = first(headers.get("x-forwarded-host")) ?? first(headers.get("host"));
   if (!host) return null;
   const isLocal = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host);
-  const proto = first(headers.get("x-forwarded-proto")) ?? (isLocal ? "http" : "https");
+  const forwarded = first(headers.get("x-forwarded-proto"))?.toLowerCase();
+  const proto = forwarded === "http" || forwarded === "https" ? forwarded : isLocal ? "http" : "https";
   return `${proto}://${host}`;
+}
+
+/**
+ * Normalizes the configured public site URL (e.g. `NEXT_PUBLIC_SITE_URL`) to a bare origin.
+ * Returns null unless it is an http(s) URL without credentials, path, query or fragment.
+ */
+export function resolveSiteUrl(value: string | undefined): string | null {
+  const trimmed = value?.trim();
+  if (!trimmed) return null;
+
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    if (url.username || url.password || url.pathname !== "/" || url.search || url.hash) return null;
+    return url.origin;
+  } catch {
+    return null;
+  }
+}
+
+/** Origin for invite links: the configured site URL when valid, otherwise the request origin. */
+export function inviteOrigin(siteUrl: string | undefined, headers: Headers): string | null {
+  return resolveSiteUrl(siteUrl) ?? requestOrigin(headers);
 }
 
 export function inviteUrl(origin: string, token: string): string {

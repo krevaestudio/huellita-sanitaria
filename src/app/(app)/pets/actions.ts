@@ -7,7 +7,7 @@ import { isUuid } from "@/lib/documents/metadata";
 import { t } from "@/lib/i18n";
 import { setCurrentPetCookie } from "@/lib/pet";
 import { parsePetForm } from "@/lib/pets/form";
-import { inviteUrl, requestOrigin } from "@/lib/pets/invites";
+import { inviteOrigin, inviteUrl } from "@/lib/pets/invites";
 import { createClient } from "@/lib/supabase/server";
 
 export type PetActionResult = { ok: true; redirectTo: string } | { ok: false; error: string };
@@ -89,9 +89,9 @@ export async function createInvite(petId: string): Promise<InviteResult> {
   const failed = { ok: false, error: t.pets.members.inviteFailed } as const;
   if (!isUuid(petId)) return failed;
 
-  const origin = requestOrigin(await headers());
+  const origin = inviteOrigin(process.env.NEXT_PUBLIC_SITE_URL, await headers());
   if (!origin) {
-    console.error("Cannot build invite URL: request has no host header");
+    console.error("Cannot build invite URL: NEXT_PUBLIC_SITE_URL is unset and the request has no host header");
     return failed;
   }
 
