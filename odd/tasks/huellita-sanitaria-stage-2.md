@@ -130,8 +130,9 @@ directly into main (no PRs); branch `feat/stage-2-multi-pet` is based on
 - Backlog: auth callback route for email confirmation links (code exchange).
 
 ## Next step
-Apply 0006 to a test Supabase project and walk the acceptance criteria end to end (signup,
-create pet, switch, invite accept/used/expired); then merge into main.
+Point the app at the local stack (`pnpm db:start`; API http://127.0.0.1:54321, Studio
+http://127.0.0.1:54323) and walk the acceptance criteria end to end (signup, create pet, switch,
+invite accept/used/expired); then merge into main.
 
 ## Second independent verification (0fd6822..57dc8d6, after native review was declined)
 - No blockers. Fixed inline by the parent: `safeNextPath` now normalizes with the URL parser so
@@ -143,7 +144,28 @@ create pet, switch, invite accept/used/expired); then merge into main.
 ## Added tasks: local Supabase (user-authorized 2026-12-12)
 Docker is available now, so the stage closes against a local Supabase stack instead of a cloud
 test project (cloud project postponed by the user until the app is more mature).
-- [ ] T6 Supabase CLI setup: `supabase` devDependency, `supabase/config.toml`, local start,
-      migrations 0001–0006 apply cleanly with `supabase db reset` (route: delegated)
-- [ ] T7 pgTAP database tests in `supabase/tests/` for RLS isolation, create_pet, invites, limits;
-      `supabase test db` passes (route: delegated)
+- [x] T6 Supabase CLI setup: `supabase` devDependency, `supabase/config.toml`, local start,
+      migrations 0001–0006 apply cleanly with `supabase db reset` (route: delegated) — commit 3392ca8
+- [x] T7 pgTAP database tests in `supabase/tests/` for RLS isolation, create_pet, invites, limits;
+      `supabase test db` passes (route: delegated) — commit 4acfee8
+
+### T6/T7 evidence
+- T6 (3392ca8): `supabase` 3.6.0 devDependency; scripts `db:start`, `db:stop`, `db:reset`,
+  `db:test`. CLI 3.x `supabase init` writes `supabase/config.jsonc` (not `config.toml`; same role),
+  project_id `huellita-sanitaria`; realtime, edge runtime, analytics and seeding disabled (no seed
+  file); auth, rest, storage, studio, db kept. `supabase/.gitignore` keeps `.temp`, `.branches`
+  and `.env*` files out; the generated `supabase/README.md` was not kept. No migration changes were
+  needed: `pnpm db:start` and `pnpm db:reset` apply 0001, 0002, 0004, 0005, 0006 cleanly.
+  Types: `supabase gen types typescript --local` compared with the hand-written file by a
+  type-level equality check. Only real drift fixed: `pets.Insert.species` is required (0005
+  dropped the default). Kept hand-written on purpose: `create_pet` optional args accept null
+  (generator types them `?: string`; `src/app/(app)/pets/actions.ts` passes null, so swapping in
+  the generated file breaks `tsc`), `try_uuid` returns `string | null`; generated
+  `graphql_public`, `Relationships`, `Constants` omitted.
+- T7 (4acfee8): `supabase/tests/01_rls_isolation.test.sql` (36), `02_create_pet.test.sql` (22),
+  `03_invites.test.sql` (18); users simulated with `set local role` + `request.jwt.claims`.
+  RED: tests went green on the first run, so the local DB was weakened temporarily (invites select
+  policy opened to all authenticated users, `pets_check_sex` trigger dropped): `pnpm db:test`
+  failed ("B cannot select pet A invites", "unknown sex is rejected on insert", "changing sex to
+  an unknown value is rejected"); `pnpm db:reset` restored it; GREEN: 3 files / 76 tests pass.
+  `pnpm test` 29 files / 239 passed; `pnpm lint` clean; `pnpm build` passed.
