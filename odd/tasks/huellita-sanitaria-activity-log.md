@@ -11,9 +11,9 @@ Branch: `feat/activity-log` (from main 7448bf8). Delivery: ask-on-risk. Runners:
 - S6 (assumption) Logged: pet profile, documents, medications, dose regimens, study orders, lab results, diagnoses, AI analyses. Rows removed by a cascade (e.g. results of a deleted document, everything of a deleted pet) are not logged one by one; the parent's entry covers them. Membership changes are not logged in this slice.
 
 ## Tasks
-- [x] T1 S1 scope documents/[id], medications/[id], studies/results/[id]/edit by pet_id — inline — uncommitted (commit blocked, see L5)
-- [x] T2 S2-S6 migration 0011_activity_log.sql (table, owner-only RLS, triggers) + pgTAP 10_activity_log + database.types.ts — inline — Risk: items 1, 2 — RED then GREEN (L6), uncommitted
-- [x] T3 S2-S4 /pets/[id]/activity for owners, link in pet edit page (owner only), i18n es/en, src/lib/activity/describe.ts + tests, README es/en — inline — RED then GREEN (L7), uncommitted
+- [x] T1 S1 scope documents/[id], medications/[id], studies/results/[id]/edit by pet_id — inline — 92f3eba
+- [x] T2 S2-S6 migration 0011_activity_log.sql (table, owner-only RLS, triggers) + pgTAP 10_activity_log + database.types.ts — inline — Risk: items 1, 2 — RED then GREEN (L6) — 2bbe682
+- [x] T3 S2-S4 /pets/[id]/activity for owners, link in pet edit page (owner only), i18n es/en, src/lib/activity/describe.ts + tests, README es/en — inline — RED then GREEN (L7) — 2bbe682
 - [x] T4 Independent verification (Risk items 1, 2) — delegated verifier — S1-S6 PASS, no blockers; finding 1 fixed (L10)
 
 ## Log
@@ -27,3 +27,4 @@ Branch: `feat/activity-log` (from main 7448bf8). Delivery: ask-on-risk. Runners:
 - L8 Gotcha: `supabase migration down --last 1` (CLI 3.6) resets the local DB and reapplies; local DB had 0 users afterwards (it was already reported empty in the previous session). Use only `migration up` on data you care about.
 - L9 Assumption: actor_name falls back to the account email, which the members list deliberately hides; the log is owner-only and the owner invited each caregiver.
 - L10 T4 verifier: S1-S6 PASS, no blockers (221 pgTAP, 328 unit, lint; probes in rolled-back transactions: 50-result document delete → one entry; pet delete OK; log_activity not executable by clients; grants/policy as intended). Finding 1: deleting an auth account set uploaded_by/created_by to null and logged actorless "updated" entries → fixed: authorship columns join the cascade-skip list when the old user no longer exists; regression test added (RED have 2 want 0, then GREEN, 222 pgTAP). Function reloaded locally with create or replace (no reset). Finding 2 (lab_result label null if sampled_on ever nullable) not actionable today.
+- L11 (2026-12-12, user) "sí, haz los commits. Todavia no arranquemos con los refugios, quiero dejar funcionando al 100% la idea que teniamos hasta antes de decirte lo de los refugios" — committed 92f3eba, 2bbe682. Feature closed; not merged or pushed.
