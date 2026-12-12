@@ -34,6 +34,7 @@ and a README that lets anyone understand, install and contribute.
 - [x] T6 `@types/node` aligned with Node 24 and vitest peer range (route: delegated) — commit d7e9762
 - [x] T7 Invite-only signup mode: DB setting + Supabase "before user created" auth hook that requires a valid invite token unless signup is open (route: delegated) — commits 6909384 (feature), d13eb71 (READMEs)
 - [ ] T8 Donations section (pending user decision on platform)
+- [ ] T11 Harden invite-only signup after independent verification: one account per invite token, missing settings row fails closed, settings row cannot be deleted; new migration 0008 applied with `supabase migration up` (no `db:reset`: the user has local test data) (route: delegated)
 - [x] T9 One shared content width (~72rem) for header, app pages and About; login/signup stay narrow cards (user, 2026-12-12) (route: delegated) — commit 96720d1
 - [x] T10 Spanish README as default: README.md = Spanish, README.en.md = English (user, 2026-12-12) (route: delegated) — commit `docs(readme): make the Spanish README the default`
 
