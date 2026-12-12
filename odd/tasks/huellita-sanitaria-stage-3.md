@@ -29,10 +29,10 @@ and a README that lets anyone understand, install and contribute.
 - [x] T1 LICENSE (official AGPL-3.0 text), NOTICE.md with section 7 terms, package.json license (route: delegated) — commit 0153caa
 - [x] T2 About: license/copies section, original repo link, NEXT_PUBLIC_SOURCE_URL (route: delegated) — commit 871bcd7
 - [x] T3 README.md + README.es.md (route: delegated) — commit `docs(readme): rewrite README for self-hosters in English and Spanish`
-- [ ] T4 Configurable time zone (`NEXT_PUBLIC_APP_TIME_ZONE`, default America/Argentina/Buenos_Aires, validated) (route: delegated)
-- [ ] T5 Invite links built from `NEXT_PUBLIC_SITE_URL` when set; request headers only as fallback (route: delegated)
-- [ ] T6 `@types/node` aligned with Node 24 and vitest peer range (route: delegated)
-- [ ] T7 Invite-only signup mode: DB setting + Supabase "before user created" auth hook that requires a valid invite token unless signup is open (route: delegated)
+- [x] T4 Configurable time zone (`NEXT_PUBLIC_APP_TIME_ZONE`, default America/Argentina/Buenos_Aires, validated) (route: delegated) — commit 6eee94b
+- [x] T5 Invite links built from `NEXT_PUBLIC_SITE_URL` when set; request headers only as fallback (route: delegated) — commit 6df211b
+- [x] T6 `@types/node` aligned with Node 24 and vitest peer range (route: delegated) — commit d7e9762
+- [x] T7 Invite-only signup mode: DB setting + Supabase "before user created" auth hook that requires a valid invite token unless signup is open (route: delegated) — commits 6909384 (feature), d13eb71 (READMEs)
 - [ ] T8 Donations section (pending user decision on platform)
 
 ## Decisions for T4-T7 (2026-12-12)
@@ -76,5 +76,44 @@ and a README that lets anyone understand, install and contribute.
   `pnpm build` passed.
 - Native review: not run by the writer (parent owns RDD).
 
+### T4–T7 evidence (branch feat/stage-3-config)
+- T4 (6eee94b): `src/lib/config/time-zone.ts` (`DEFAULT_TIME_ZONE`, `resolveTimeZone`, validated
+  with `Intl.DateTimeFormat`); `dates.ts` reads `process.env.NEXT_PUBLIC_APP_TIME_ZONE` (direct
+  access so Next inlines it). RED: module missing; GREEN: 3 tests. Existing date tests unchanged
+  and green. `pnpm test` 32 files / 258 passed; lint clean; build passed.
+- T5 (6df211b): `resolveSiteUrl` (bare http(s) origin only; trailing slash trimmed; path, query,
+  hash, credentials or other protocols → null) and `inviteOrigin(siteUrl, headers)`;
+  `requestOrigin` now only accepts `http`/`https` from `X-Forwarded-Proto`. `createInvite` uses
+  `NEXT_PUBLIC_SITE_URL`. RED: 6 failing tests; GREEN: 14 in the file. `pnpm test` 32 / 264
+  passed; lint clean; build passed.
+- T6 (d7e9762): `@types/node` ^20 → ^24.19.5 (installed Node v24.12.0). `pnpm peers check`: "No
+  peer dependency issues found" (before: unmet `@types/node`, vitest wants ^22 || >=24). No
+  `engines` added: vitest 5 accepts Node ^22.12 || ^24 || >=26 and Next 16.4.6 needs >=20.9, so
+  Node 24 is not required in practice. test/lint/build green.
+- T7 (6909384): migration `0007_signup_mode.sql` (`app_settings` single row, RLS on, revoked
+  from anon/authenticated; `get_signup_mode()` security definer for anon/authenticated;
+  `hook_before_user_created(jsonb)` security invoker, execute only for `supabase_auth_admin`,
+  which gets usage on `public`, select on `app_settings` and on `pet_invites(token, accepted_at,
+  expires_at)`, plus select policies for that role). Rejection:
+  `{"error":{"http_code":403,"message":"signup_requires_invite"}}`. Config key
+  `auth.hook.before_user_created` (enabled + `pg-functions://postgres/public/hook_before_user_created`),
+  taken from the CLI 3.x template comment in `config.jsonc` and the Supabase hook docs; stack
+  restarted, auth container shows `GOTRUE_HOOK_BEFORE_USER_CREATED_ENABLED=true`.
+  App: `src/lib/auth/invite-token.ts` (`inviteTokenFromNext`, `isSignupRequiresInvite`,
+  `parseSignupMode`; RED then 7 tests); signup action sends `options.data.invite_token`; page
+  streams `get_signup_mode()` behind Suspense into `SignupGate` (invite-only notice without an
+  invite `next`); es/en copy. pgTAP `04_signup_mode.test.sql` (18 tests; RED: table missing).
+  The test role cannot `set role supabase_auth_admin`, so its grants are asserted with
+  `has_*_privilege` and the real call is covered end to end.
+  E2E against local Auth (`POST /auth/v1/signup`): invite_only without token → 403
+  `signup_requires_invite`; unknown token → 403; valid token → 200 with session; open → 200.
+  Mode reset to `open`, test users/pet deleted. Dev server `/signup`: open shows form;
+  invite_only shows "Registro solo con invitación"; invite_only with `next=/invite/<token>` shows
+  form. `pnpm db:reset` ok; `pnpm db:test` 4 files / 94 PASS; `pnpm test` 33 / 271 passed; lint
+  clean; build passed; `pnpm peers check` clean.
+- READMEs (d13eb71): env table (`NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_APP_TIME_ZONE`), "Signup
+  modes" / "Modos de registro" section, migration list with `0007`, limitations updated.
+- Native review: not run by the writer (parent owns RDD).
+
 ## Next step
-Parent review of T1–T3; T4 stays for later. Links to GitHub work once the repo is public.
+Parent review of T4–T7. T8 waits for the donations platform decision.
