@@ -27,6 +27,16 @@ The user also asked for informal Spanish everywhere.
 - [x] T1 Tuteo sweep in Spanish copy (route: delegated, writer: many strings across files) — commit db6feb3
 - [x] T2 Header redesign with pet menu (route: delegated, writer: 2+ non-trivial files) — commit 9972b7b
 
+- [ ] T3 Species icon avatar instead of the name initial in the pet menu (route: delegated)
+- [ ] T4 Show who is signed in (email) in the account menu (route: delegated)
+
+## Added decisions (user request 2026-12-12)
+- Pet avatars use a species icon (lucide-react, ISC license): dog=Dog, cat=Cat, bird=Bird,
+  rabbit=Rabbit, rodent=Rat, reptile=Turtle, ferret and other=PawPrint. Decorative icon plus
+  accessible text (pet name / species label).
+- The menu shows the signed-in account (email) above "Cerrar sesión", also in the onboarding
+  (account-only) state.
+
 ## Acceptance criteria
 - No "usted"/formal imperative left in Spanish UI copy (grep check recorded).
 - Header fits one row on a 360px-wide phone; switching pet is one tap from the open menu.
