@@ -26,9 +26,9 @@ and a README that lets anyone understand, install and contribute.
   are documented in the README instead.
 
 ## Tasks
-- [ ] T1 LICENSE (official AGPL-3.0 text), NOTICE.md with section 7 terms, package.json license (route: delegated)
-- [ ] T2 About: license/copies section, original repo link, NEXT_PUBLIC_SOURCE_URL (route: delegated)
-- [ ] T3 README.md + README.es.md (route: delegated)
+- [x] T1 LICENSE (official AGPL-3.0 text), NOTICE.md with section 7 terms, package.json license (route: delegated) — commit 0153caa
+- [x] T2 About: license/copies section, original repo link, NEXT_PUBLIC_SOURCE_URL (route: delegated) — commit 871bcd7
+- [x] T3 README.md + README.es.md (route: delegated) — commit `docs(readme): rewrite README for self-hosters in English and Spanish`
 - [ ] T4 Later: configurable time zone, SITE_URL for invite links, @types/node, donations section
 
 ## Acceptance criteria
@@ -40,5 +40,29 @@ and a README that lets anyone understand, install and contribute.
 ## Progress / evidence
 - Branch: feat/stage-3-open-source (from feat/ui-header-tuteo at 4fdae0b).
 
+### T1–T3 evidence
+- T1 (0153caa): `LICENSE` downloaded unmodified from https://www.gnu.org/licenses/agpl-3.0.txt
+  (661 lines, starts "GNU AFFERO GENERAL PUBLIC LICENSE / Version 3, 19 November 2007", ends with
+  the "How to Apply" appendix; sha256 0d96a4ff…abcb0). `NOTICE.md`: copyright, AGPL short header,
+  section 7 terms 7(b) attribution + dedication + `public/duque.webp`, 7(c), 7(e).
+  `package.json` `"license": "AGPL-3.0-or-later"`. Test-first not applicable (legal text).
+  `pnpm test` 30 files / 248 passed; `pnpm lint` clean; `pnpm build` passed.
+- T2 (871bcd7): `src/lib/project.ts` (`ORIGINAL_REPO_URL`, `LICENSE_URL`, `resolveSourceUrl`).
+  RED: `src/lib/project.test.ts` failed (module missing); GREEN: 7 tests (unset, empty/blank,
+  https, http + trim, javascript:/ftp:/data: and non-URL fallbacks). About: new "Licencia y copias"
+  / "License and copies" section and a links nav (original project, source of this installation,
+  AGPL-3.0 license) with `target="_blank" rel="noopener noreferrer"`, `ExternalLink` aria-hidden and
+  a screen-reader "opens in a new tab" note. `pnpm test` 31 files / 255 passed; `pnpm lint` clean;
+  `pnpm build` passed (`/about` static). `curl http://localhost:3100/about` signed out: 200, two
+  links to the original repo URL, one to `/blob/main/LICENSE`, "Licencia y copias" present.
+- T3: README.md (English) and README.es.md (Spanish, tú), cross-linked; old Spanish single-pet
+  README replaced. Every `pnpm` command named exists in `package.json` scripts; every env var
+  named (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
+  `NEXT_PUBLIC_APP_LOCALE`, `NEXT_PUBLIC_SOURCE_URL`) is read in `src/`. Local keys come from
+  `npx supabase status -o env` (`API_URL`, `PUBLISHABLE_KEY`; CLI 3.6 prints JSON by default).
+  Status labels checked against i18n. `pnpm test` 31 / 255 passed; `pnpm lint` clean;
+  `pnpm build` passed.
+- Native review: not run by the writer (parent owns RDD).
+
 ## Next step
-T1.
+Parent review of T1–T3; T4 stays for later. Links to GitHub work once the repo is public.

@@ -1,74 +1,281 @@
-# Duque AI
+<p align="center">
+  <img src="public/ico.png" alt="Huellita Sanitaria logo: a poodle" width="96" height="96">
+</p>
 
-Aplicación web compartida para quienes cuidan a Duque: estudios, recetas, medicación y estudios pendientes en un solo lugar.
+<h1 align="center">Huellita Sanitaria</h1>
 
-Está construida con Next.js (App Router, TypeScript y Tailwind CSS) sobre un proyecto de Supabase en la nube, y está pensada para publicarse en Vercel.
+<p align="center">
+  A shared health record for your pets: documents, medication, lab results and pending tests in one place.
+</p>
 
-## Funcionalidades
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--or--later-blue" alt="License: AGPL-3.0-or-later"></a>
+</p>
 
-- **Inicio**: resumen del estado de Duque, la medicación activa, los últimos resultados y los estudios pendientes.
-- **Documentos**: subida de PDF e imágenes a un bucket privado, ficha con vista previa, edición y borrado.
-- **Medicación**: nombre, para qué sirve, cantidad (1, 3/4, 1/2, 1/4 u otra) y frecuencia (cada 24, 12 u 8 horas, etc.), con historial de cambios de dosis y estados (activa, pausada, suspendida, finalizada).
-- **Estudios**: últimos resultados por panel (hemograma, bioquímica, orina, endocrino), filtro de valores fuera de rango, evolución de cada análisis, carga manual de resultados y pedidos pendientes.
-- **Extracción con IA** (en la ficha de cada documento): copia unas instrucciones para pegar en ChatGPT o Claude junto con el PDF, lee la respuesta, muestra una vista previa editable con los valores fuera de rango marcados y guarda los resultados solo después de confirmar. No usa APIs pagas: la aplicación nunca envía nada a un servicio de IA.
-- Interfaz en español y adaptada para el celular.
+<p align="center"><strong>English</strong> · <a href="README.es.md">Español</a></p>
 
-## Requisitos
+---
 
-- Node.js 20 o superior y pnpm.
-- Un proyecto de Supabase con las migraciones de `supabase/migrations/` aplicadas en orden desde el SQL Editor (`0001`, `0002` y `0004`; la `0003` no existe).
-- El registro público desactivado en Supabase Auth. Las cuentas se crean desde el panel de Supabase y se agregan a `pet_members` con `supabase/seed.sql`.
+## Contents
 
-## Variables de entorno
+- [About](#about)
+- [Features](#features)
+- [Stack](#stack)
+- [Quick start (local)](#quick-start-local)
+- [Environment variables](#environment-variables)
+- [Deploy (Supabase + Vercel)](#deploy-supabase--vercel)
+- [Scripts and tests](#scripts-and-tests)
+- [Project structure](#project-structure)
+- [Security and privacy](#security-and-privacy)
+- [License and forks](#license-and-forks)
+- [Contributing](#contributing)
+- [Credits](#credits)
 
-Cree `.env.local` en la raíz del repositorio (está excluido de git):
+## About
 
-```bash
-NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable key>
-```
+Huellita Sanitaria was born to care for Duque, a toy poodle whose health was fragile in his last
+years. Two of us looked after him, and lab results, prescriptions and dose changes kept getting
+lost in messages, photos and paper. We built a shared notebook to keep his whole history in one
+place and know, at every vet visit, what had happened and what came next.
 
-| Variable | Dónde se obtiene |
+Duque is gone, but what we learned caring for him can help others going through the same. That is
+why the code is open: anyone can run their own copy with their own database. No subscriptions, no
+payments, no data collection.
+
+<p align="center">
+  <img src="public/duque.webp" alt="Duque, a white toy poodle, sleeping curled up on a blanket" width="240">
+</p>
+
+> *For Duque, who taught us the true meaning of pure love and to care with patience.*
+
+## Features
+
+| Area | What you can do |
 | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Panel de Supabase → Project Settings → API → Project URL |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Panel de Supabase → Project Settings → API Keys → Publishable key |
+| **Documents** | Upload PDFs and images (lab reports, prescriptions, imaging) to private storage, with preview, details, edit and delete. |
+| **Medications** | Track dose and frequency, with the full regimen history and a status (active, paused, stopped, completed). |
+| **Lab results** | See the latest results by panel, with out-of-range values flagged, and the history of each analyte over time. |
+| **Pending studies** | Keep the tests the vet ordered and mark them completed or cancelled. |
+| **AI extraction, no paid APIs** | From a document, copy a prompt, paste it with the PDF into the AI chat you already use, paste the answer back, review an editable preview and confirm. The app never sends anything to an AI service. |
+| **Multiple pets** | Dogs, cats, birds, rabbits, rodents, ferrets, reptiles and other species. |
+| **Caregivers** | Invite other people to care for the same pet with an invite link. |
+| **Accounts** | Sign up and sign in with email and password. |
+| **Languages** | Spanish and English, chosen per installation. |
 
-Ambas pueden exponerse en el navegador: el acceso a los datos lo controlan las políticas de seguridad por fila (RLS). La clave secreta de Supabase no se usa y nunca debe cargarse en el repositorio ni en Vercel.
+The UI is designed for phones first.
 
-## Desarrollo
+## Stack
+
+| Layer | Technology |
+| --- | --- |
+| Framework | [Next.js](https://nextjs.org) 16.4 (App Router, Cache Components), React 19.3, TypeScript 5 |
+| Styling | Tailwind CSS 4, [lucide-react](https://lucide.dev) icons |
+| Backend | [Supabase](https://supabase.com): Postgres with Row Level Security, Auth, Storage |
+| Tests | Vitest 5 (unit), pgTAP through `supabase test db` (database and RLS) |
+| Tooling | pnpm 11, ESLint 9, Supabase CLI 3.6 |
+
+## Quick start (local)
+
+**Prerequisites:** Node.js 24 (the version the project is developed with), pnpm 11, and Docker
+running (for the local Supabase stack).
+
+1. **Install dependencies**
+
+   ```bash
+   pnpm install
+   ```
+
+2. **Start Supabase locally.** This applies every migration in `supabase/migrations/`.
+
+   ```bash
+   pnpm db:start
+   ```
+
+3. **Get the local URL and publishable key**
+
+   ```bash
+   npx supabase status -o env
+   ```
+
+   Use `API_URL` and `PUBLISHABLE_KEY` from the output. Never put `SECRET_KEY` or
+   `SERVICE_ROLE_KEY` in the app.
+
+4. **Create `.env.local`** in the repository root (git ignores it) with:
+
+   ```bash
+   NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_your_local_key
+   ```
+
+5. **Run the app**
+
+   ```bash
+   pnpm dev
+   ```
+
+6. **Open <http://localhost:3000>**, choose *Create account*, sign up and add your first pet.
+   Email confirmation is off locally, so you are signed in right away. Supabase Studio runs at
+   <http://127.0.0.1:54323>.
+
+Stop the stack with `pnpm db:stop`. `pnpm db:reset` recreates the local database and re-applies
+the migrations (local data is deleted).
+
+## Environment variables
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Yes | Supabase API URL. Local: `API_URL` from `supabase status`. Cloud: the project URL in your Supabase project settings. |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes | Supabase publishable key (`sb_publishable_…`), from the project's API keys. |
+| `NEXT_PUBLIC_APP_LOCALE` | No | UI language: `es` or `en`. Default: `es`. |
+| `NEXT_PUBLIC_SOURCE_URL` | No | Public URL of the source code of *your* installation, linked from the About page. Must start with `http://` or `https://`. Default: the original repository. Set it if you run a modified version. |
+
+`NEXT_PUBLIC_*` values are inlined at build time: rebuild or redeploy after changing them. Both
+Supabase values are safe in the browser because Row Level Security controls access. The app never
+uses a secret or service-role key; do not add one.
+
+## Deploy (Supabase + Vercel)
+
+### 1. Create the Supabase project
+
+Create a project at [supabase.com](https://supabase.com) and note its URL and publishable key.
+
+### 2. Apply the migrations
+
+Pick one:
+
+| Option | How |
+| --- | --- |
+| **CLI (recommended)** | `npx supabase link --project-ref <your-project-ref>`, then `npx supabase db push` |
+| **SQL editor** | Run each file in `supabase/migrations/` in filename order (`0001`, `0002`, `0004`, `0005`, `0006`; there is no `0003`). |
+
+The migrations create the tables, the RLS policies and the private `documents` storage bucket.
+
+### 3. Configure Auth
+
+In Authentication → URL Configuration:
+
+- **Site URL:** your production URL, for example `https://your-app.vercel.app`. Confirmation
+  emails link back here.
+- **Redirect URLs:** add the same URL (and your preview URLs, if you use them).
+
+**Decide about open sign-up.** While sign-up is enabled, *anyone who reaches your URL can create
+an account*. They only see the pets they create or are invited to, but they use your database and
+storage. For a private installation, create your accounts and then turn off new user sign-ups in
+the Supabase Auth settings. Invited caregivers also need an account, so let them sign up before
+you turn it off.
+
+Cloud projects require email confirmation by default: new users click the link in the email
+before signing in.
+
+### 4. Deploy on Vercel
+
+1. Import the repository in [Vercel](https://vercel.com/new). The Next.js defaults work as is.
+2. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, plus the optional
+   `NEXT_PUBLIC_APP_LOCALE` and `NEXT_PUBLIC_SOURCE_URL`.
+3. Deploy.
+
+### 5. First login
+
+Open your URL, sign up, confirm your email, sign in and add your first pet. To share it, open the
+pet's edit page and create an invite link.
+
+## Scripts and tests
+
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | Development server on <http://localhost:3000>. |
+| `pnpm build` | Production build. |
+| `pnpm start` | Serve the production build. |
+| `pnpm lint` | ESLint. |
+| `pnpm test` | Unit tests with Vitest (`src/**/*.test.ts`). |
+| `pnpm db:start` | Start the local Supabase stack (Docker). |
+| `pnpm db:stop` | Stop the local Supabase stack. |
+| `pnpm db:reset` | Recreate the local database and re-apply the migrations. |
+| `pnpm db:test` | pgTAP database tests (`supabase/tests/`): RLS isolation, pet creation, invites. Needs `pnpm db:start`. |
+
+Before opening a pull request:
 
 ```bash
-pnpm install
-pnpm dev     # http://localhost:3000
-pnpm test    # pruebas con Vitest
-pnpm lint
-pnpm build
+pnpm test && pnpm db:test && pnpm lint && pnpm build
 ```
 
-## Publicación en Vercel
+## Project structure
 
-1. Importe el repositorio en Vercel (o use `npx vercel link`).
-2. Cargue las dos variables de entorno en el entorno *Production*.
-3. Publique (`npx vercel --prod` o con cada push a `main`).
-4. En Supabase, vaya a Authentication → URL Configuration y cargue la dirección de Vercel como *Site URL*.
+```text
+src/
+  app/
+    (app)/          signed-in area: dashboard, documents, medications, studies, pets
+    about/          public About page (license and source links)
+    login/ signup/ invite/
+  lib/
+    supabase/       browser and server clients, env validation, database types
+    i18n/           all UI strings (es, en)
+    extraction/     AI prompt, tolerant parser, result validation
+    medications/ studies/ documents/ pets/ auth/
+  proxy.ts          refreshes the Supabase session and protects private routes
+supabase/
+  migrations/       schema, RLS and storage policies (apply in order)
+  tests/            pgTAP database tests
+  config.jsonc      local Supabase stack
+public/             logo (ico.png) and Duque's photo (duque.webp)
+```
 
-## Estructura
+## Security and privacy
 
-- `src/proxy.ts`: renueva la sesión de Supabase en cada pedido y redirige a `/login` a quien no inició sesión.
-- `src/app/login/`: inicio de sesión con correo y contraseña (sin registro).
-- `src/app/(app)/`: sección protegida con Inicio, Documentos, Medicación y Estudios.
-- `src/lib/supabase/`: clientes de navegador y servidor, validación de variables y tipos de la base de datos.
-- `src/lib/i18n/`: todos los textos de la interfaz.
-- `src/lib/extraction/`: instrucciones para la IA, lectura tolerante de su respuesta y validación de los resultados.
-- `supabase/`: esquema, políticas de RLS y de almacenamiento, y datos iniciales.
-- `odd/tasks/`: seguimiento de las tareas de cada fase.
+- **Row Level Security by pet membership.** Every table is scoped to the pets you belong to;
+  other users cannot read or change your data.
+- **Private storage.** Documents live in a private bucket with the same membership rules.
+- **No telemetry.** The app collects no analytics and sends data nowhere except your own Supabase
+  project.
+- **Manual AI extraction.** You copy and paste, so you decide what to share and with which AI, and
+  you review everything before it is saved.
 
-## Privacidad
+**Known limitations**
 
-- Los archivos médicos originales de `docs/` y los datos importados de `supabase/private/` están excluidos de git y de Vercel, y nunca deben subirse.
-- Solo las cuentas registradas en `pet_members` pueden leer o modificar datos y archivos.
-- Las recetas electrónicas indican como "Paciente" a la persona dueña, no a la mascota: esos datos personales no se copian a la aplicación.
+| Limitation | Detail |
+| --- | --- |
+| Fixed time zone | Dates use `America/Argentina/Buenos_Aires`. It will be configurable in a future version. |
+| Invite link host | Invite links are built from the request host. Behind a proxy that rewrites the host, links can point to the wrong address. |
+| Open sign-up | See [Configure Auth](#3-configure-auth). |
 
-## Próximas fases
+## License and forks
 
-- **Fase 3**: análisis de Claude y ChatGPT lado a lado y gráficos de evolución, sin APIs pagas (copiar y pegar, conector MCP de Claude).
+Huellita Sanitaria is licensed under the **GNU Affero General Public License v3.0 or later**
+([`LICENSE`](LICENSE)). In plain words: you can use, copy, modify and host it, but if you
+distribute it or let others use it over a network, you must offer your source code under the
+same license.
+
+[`NOTICE.md`](NOTICE.md) adds terms allowed by AGPL section 7:
+
+| Term | Meaning |
+| --- | --- |
+| 7(b) Attribution | Keep the notice "Based on Huellita Sanitaria — https://github.com/krevaestudio/huellita-sanitaria" and the dedication to Duque in the About page and in the README. |
+| 7(c) Changes marked | Mark modified versions as changed; do not present them as the original. |
+| 7(e) Name and logo | Do not use the name "Huellita Sanitaria" or the poodle logo as the name or brand of a modified version, except to state its origin. |
+
+### If you fork or host your own version
+
+- [ ] Keep the attribution and the link to the original project in the About page and the README.
+- [ ] Publish your source code and set `NEXT_PUBLIC_SOURCE_URL` to it.
+- [ ] Use a different name and logo.
+- [ ] Mark your version as modified (for example, in the README and the About page).
+- [ ] Keep the `LICENSE` and `NOTICE.md` files.
+
+*This is a plain-language summary, not legal advice. `LICENSE` and `NOTICE.md` prevail.*
+
+## Contributing
+
+Issues and pull requests are welcome.
+
+1. For larger changes, open an issue first to discuss them.
+2. Keep UI strings in `src/lib/i18n/`, in both `es` and `en`.
+3. Run `pnpm test`, `pnpm db:test`, `pnpm lint` and `pnpm build`.
+4. Use [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, `docs:` …).
+
+Contributions are accepted under AGPL-3.0-or-later.
+
+## Credits
+
+- Made by [krevaestudio](https://github.com/krevaestudio), in memory of Duque.
+- Built with [Next.js](https://nextjs.org), [Supabase](https://supabase.com),
+  [Tailwind CSS](https://tailwindcss.com) and [Lucide](https://lucide.dev).
