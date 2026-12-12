@@ -72,7 +72,10 @@ delete from public.app_settings;
 select is(public.get_signup_mode(), 'invite_only', 'get_signup_mode falls back to invite_only');
 select is(public.hook_before_user_created(pg_temp.signup_event('{}')),
   pg_temp.rejected(), 'hook rejects signup without a token when the row is missing');
-select is(public.hook_before_user_created(pg_temp.signup_event(jsonb_build_object('invite_token', repeat('f', 64)))),
+-- 'f' was consumed above (0009 records tokens at signup): use a fresh invite.
+insert into public.pet_invites (pet_id, token, created_by) values
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', repeat('9', 64), '11111111-1111-1111-1111-111111111111');
+select is(public.hook_before_user_created(pg_temp.signup_event(jsonb_build_object('invite_token', repeat('9', 64)))),
   '{}'::jsonb, 'hook still accepts a valid token when the row is missing');
 
 select * from finish();

@@ -46,6 +46,7 @@ export const es = {
     label: "Secciones",
   },
   auth: {
+    confirmFailed: "Este enlace de confirmación no es válido o venció. Inicia sesión, o regístrate de nuevo para recibir otro.",
     loginTitle: "Iniciar sesión",
     loginSubtitle: "Ingresa con tu cuenta para ver la historia clínica de tus mascotas.",
     email: "Correo electrónico",

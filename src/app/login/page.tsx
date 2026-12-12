@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { t } from "@/lib/i18n";
+import { ConfirmNotice } from "./confirm-notice";
 import { AuthLink } from "./next-param";
 import { LoginForm } from "./login-form";
 
@@ -12,6 +13,7 @@ export default function LoginPage() {
         <h1 className="text-center text-2xl font-semibold">{t.appName}</h1>
         <p className="mt-1 mb-6 text-center text-sm text-muted">{t.auth.loginSubtitle}</p>
         <h2 className="sr-only">{t.auth.loginTitle}</h2>
+        <ConfirmNotice />
         <LoginForm />
         <p className="mt-6 text-center text-sm text-muted">
           {t.auth.noAccount}{" "}

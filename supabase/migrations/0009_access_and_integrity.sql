@@ -7,6 +7,9 @@
 --    link one pet's records to the other pet's documents. Composite foreign keys (and a trigger
 --    for regimens, which have no pet_id) tie every document reference to the record's own pet.
 --    Document paths, pets and types are fixed after insert and must match the storage layout.
+-- 3. Signup: the before_user_created hook records each invite token it accepts, so one token
+--    signs up one account even if the account later edits its metadata; revoked invites are
+--    rejected; new installs default to invite_only, with a bootstrap for the very first account.
 
 -- ===========================================================================
 -- 1. Owner role
@@ -371,53 +374,6 @@ $$;
 revoke all on function public.transfer_pet_ownership(uuid, uuid) from public, anon;
 grant execute on function public.transfer_pet_ownership(uuid, uuid) to authenticated;
 
--- ---------------------------------------------------------------------------
--- Signup hook: a revoked invite no longer allows signup (replaces 0008_signup_hardening.sql's
--- version; section 3 below replaces it again).
--- ---------------------------------------------------------------------------
-grant select (revoked_at) on table public.pet_invites to supabase_auth_admin;
-
-create or replace function public.hook_before_user_created(event jsonb)
-returns jsonb
-language plpgsql
-stable
-set search_path = ''
-as $$
-declare
-  mode text;
-  invite_token text := event -> 'user' -> 'user_metadata' ->> 'invite_token';
-begin
-  select signup_mode into mode from public.app_settings where id;
-  if coalesce(mode, 'invite_only') = 'open' then
-    return '{}'::jsonb;
-  end if;
-
-  if invite_token is not null
-    and exists (
-      select 1
-      from public.pet_invites
-      where pet_invites.token = invite_token
-        and accepted_at is null
-        and revoked_at is null
-        and expires_at > now()
-    )
-    and not exists (
-      select 1
-      from auth.users
-      where users.raw_user_meta_data ->> 'invite_token' = invite_token
-    )
-  then
-    return '{}'::jsonb;
-  end if;
-
-  return jsonb_build_object(
-    'error', jsonb_build_object('http_code', 403, 'message', 'signup_requires_invite')
-  );
-end;
-$$;
-revoke execute on function public.hook_before_user_created(jsonb) from public, anon, authenticated;
-grant execute on function public.hook_before_user_created(jsonb) to supabase_auth_admin;
-
 -- ===========================================================================
 -- 2. Same-pet references and document integrity
 -- ===========================================================================
@@ -528,3 +484,100 @@ revoke all on function public.documents_file_immutable() from public, anon, auth
 create trigger documents_file_immutable
   before update of storage_path, pet_id, mime_type on public.documents
   for each row execute function public.documents_file_immutable();
+
+-- ===========================================================================
+-- 3. Invite tokens consumed at signup; invite-only by default with a first-account bootstrap
+-- ===========================================================================
+-- New installs: invite_only. 0007_signup_mode.sql already inserted the settings row with the old
+-- default, so an existing row (and its mode) is left as it is; see the README to switch modes.
+alter table public.app_settings alter column signup_mode set default 'invite_only';
+
+-- One row per invite token that allowed a signup. The primary key also settles two concurrent
+-- signups with the same token: the second insert waits for the first transaction and then
+-- conflicts. No foreign key to auth.users: the hook runs before the user row exists.
+create table public.pet_invite_signups (
+  token text primary key references public.pet_invites (token) on delete cascade,
+  user_id uuid,
+  created_at timestamptz not null default now()
+);
+alter table public.pet_invite_signups enable row level security;
+revoke all on table public.pet_invite_signups from anon, authenticated;
+grant select, insert on table public.pet_invite_signups to supabase_auth_admin;
+create policy "auth admin reads invite signups" on public.pet_invite_signups
+  for select to supabase_auth_admin using (true);
+create policy "auth admin records invite signups" on public.pet_invite_signups
+  for insert to supabase_auth_admin with check (true);
+
+grant select (id, revoked_at) on table public.pet_invites to supabase_auth_admin;
+
+-- Effective mode for the signup page: invite_only shows as open until the first account exists.
+create or replace function public.get_signup_mode()
+returns text
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select case
+    when coalesce((select signup_mode from public.app_settings where id), 'invite_only') = 'open' then 'open'
+    when not exists (select 1 from auth.users) then 'open'
+    else 'invite_only'
+  end;
+$$;
+revoke all on function public.get_signup_mode() from public;
+grant execute on function public.get_signup_mode() to anon, authenticated;
+
+-- Volatile: it writes pet_invite_signups. Still security invoker: Supabase Auth calls it as
+-- supabase_auth_admin, which owns auth.users and has the grants above.
+create or replace function public.hook_before_user_created(event jsonb)
+returns jsonb
+language plpgsql
+volatile
+set search_path = ''
+as $$
+declare
+  mode text;
+  invite_token text := event -> 'user' -> 'user_metadata' ->> 'invite_token';
+  pending_user uuid := public.try_uuid(event -> 'user' ->> 'id');
+  recorded integer;
+  rejected constant jsonb := jsonb_build_object(
+    'error', jsonb_build_object('http_code', 403, 'message', 'signup_requires_invite')
+  );
+begin
+  select signup_mode into mode from public.app_settings where id;
+  if coalesce(mode, 'invite_only') = 'open' then
+    return '{}'::jsonb;
+  end if;
+
+  -- Bootstrap: the first account of an install signs up without an invite. The lock makes two
+  -- simultaneous first signups run one after the other, so only one of them sees no users.
+  perform pg_advisory_xact_lock(hashtext('public.hook_before_user_created:bootstrap'));
+  if not exists (select 1 from auth.users) then
+    return '{}'::jsonb;
+  end if;
+
+  if invite_token is null or not exists (
+    select 1
+    from public.pet_invites
+    where pet_invites.token = invite_token
+      and accepted_at is null
+      and revoked_at is null
+      and expires_at > now()
+  ) then
+    return rejected;
+  end if;
+
+  insert into public.pet_invite_signups (token, user_id)
+  values (invite_token, pending_user)
+  on conflict (token) do nothing;
+  get diagnostics recorded = row_count;
+  if recorded = 0 then
+    return rejected;
+  end if;
+
+  return '{}'::jsonb;
+end;
+$$;
+revoke execute on function public.hook_before_user_created(jsonb) from public, anon, authenticated;
+grant execute on function public.hook_before_user_created(jsonb) to supabase_auth_admin;
+grant execute on function public.try_uuid(text) to supabase_auth_admin;

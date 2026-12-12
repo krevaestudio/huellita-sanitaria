@@ -42,6 +42,7 @@ export const en = {
     label: "Sections",
   },
   auth: {
+    confirmFailed: "This confirmation link is invalid or has expired. Sign in, or sign up again to get a new one.",
     loginTitle: "Sign in",
     loginSubtitle: "Sign in with your account to see your pets' health records.",
     email: "Email",

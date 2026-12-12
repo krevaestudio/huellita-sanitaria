@@ -1,0 +1,6 @@
+<h2>Confirm your email / Confirma tu correo</h2>
+
+<p>Follow this link to confirm your email address and finish signing up to Huellita Sanitaria.</p>
+<p>Abre este enlace para confirmar tu correo y terminar tu registro en Huellita Sanitaria.</p>
+<!-- RedirectTo is the app's /auth/confirm?next=... URL set by the signup action (emailRedirectTo). -->
+<p><a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email">Confirm email / Confirmar correo</a></p>
