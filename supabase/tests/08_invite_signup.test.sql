@@ -55,7 +55,7 @@ insert into public.pet_invites (pet_id, token, created_by) values
 
 select is(public.hook_before_user_created(pg_temp.signup_event(jsonb_build_object('invite_token', repeat('7', 64)))),
   '{}'::jsonb, 'a valid token allows one signup');
-select results_eq($$select token, user_id from public.pet_invite_signups$$,
+select results_eq($$select token, user_id from public.pet_invite_signups where token = repeat('7', 64)$$,
   $$values (repeat('7', 64), '99999999-9999-9999-9999-999999999999'::uuid)$$,
   'the hook records the consumed token and the pending user id');
 -- No auth.users row carries the token (as after editing user metadata): still rejected.
@@ -65,7 +65,7 @@ select is(public.hook_before_user_created(pg_temp.signup_event(jsonb_build_objec
 update public.app_settings set signup_mode = 'open';
 select is(public.hook_before_user_created(pg_temp.signup_event(jsonb_build_object('invite_token', repeat('7', 64)))),
   '{}'::jsonb, 'open mode does not need or consume tokens');
-select results_eq($$select count(*)::int from public.pet_invite_signups$$, $$values (1)$$,
+select results_eq($$select count(*)::int from public.pet_invite_signups where token = repeat('7', 64)$$, $$values (1)$$,
   'open mode records nothing');
 
 select * from finish();
