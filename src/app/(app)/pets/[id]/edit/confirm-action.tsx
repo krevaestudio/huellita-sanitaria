@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { t } from "@/lib/i18n";
+import { isNavigationError } from "@/lib/next/navigation-error";
 import { errorSummary } from "@/lib/security/log";
 import { dangerButtonClass, dangerTextButtonClass, secondaryButtonClass } from "../../../styles";
 import type { MemberActionResult } from "../../actions";
@@ -45,7 +46,8 @@ export function ConfirmAction({ label, question, confirmLabel = m.confirm, pendi
         if (!result.ok) setError(result.error);
         setConfirming(false);
       } catch (unexpected) {
-        // A redirect from the action is not an error; Next handles it before this point.
+        // A redirecting action (leave, delete) also rejects here; Next already navigates for it.
+        if (isNavigationError(unexpected)) return;
         console.error("Unexpected member action error", errorSummary(unexpected));
         setError(m.errors.failed);
       }
