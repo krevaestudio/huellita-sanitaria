@@ -62,9 +62,10 @@ export function UploadForm({ petId }: { petId: string }) {
 
       // The server checks the file signature and creates the row (or deletes the object).
       // Metadata only: the file itself must not go through the server function (body limit).
-      const fields = new FormData(form);
-      fields.delete("file");
-      const result = await createDocument(petId, storagePath, check.mimeType, fields);
+      // `data` was read before submitting: the fieldset is disabled now, and disabled
+      // controls are left out of a FormData built from the form.
+      data.delete("file");
+      const result = await createDocument(petId, storagePath, check.mimeType, data);
       if (!result.ok) {
         setError(result.error);
         setPending(false);
