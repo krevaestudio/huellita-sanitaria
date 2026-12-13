@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { t } from "@/lib/i18n";
 import { isUuid } from "@/lib/documents/metadata";
+import { MAX_FILE_BYTES } from "@/lib/documents/validation";
 import { parseConfirmedExtraction } from "@/lib/extraction/confirm";
 import { confirmErrorMessage, pdfErrorMessage, savedMessage } from "@/lib/extraction/messages";
 import { readReportFromPdf, type PdfRead } from "@/lib/extraction/pdf/read-report";
@@ -77,6 +78,8 @@ export async function readDocumentPdf(documentId: string): Promise<ReadPdfResult
     console.error("Failed to download document for PDF reading", documentId, errorSummary(downloadError));
     return { ok: false, error: pdfErrorMessage("unreadable") };
   }
+  // Checked again on the bytes; this avoids buffering a file that is already known to be too large.
+  if (file.size > MAX_FILE_BYTES) return { ok: false, error: pdfErrorMessage("tooLarge") };
   const report = await readReportFromPdf(new Uint8Array(await file.arrayBuffer()), pet.species);
   return report.ok ? report : { ok: false, error: pdfErrorMessage(report.error) };
 }

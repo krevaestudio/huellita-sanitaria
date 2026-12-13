@@ -1,7 +1,8 @@
 import type { TextPiece } from "./layout";
 
-// Lab reports are a few pages long; later pages of a longer document are not read.
+// Lab reports are a few pages long; later pages and text beyond this many pieces are not read.
 const MAX_PAGES = 20;
+const MAX_PIECES = 20_000;
 
 /** PDF files start with this signature (some writers put a few bytes before it). */
 export function looksLikePdf(bytes: Uint8Array): boolean {
@@ -33,6 +34,8 @@ export async function readPdfText(bytes: Uint8Array): Promise<TextPiece[]> {
         if (!("str" in item) || !item.str.trim()) continue;
         pieces.push({ page: number, x: item.transform[4], y: item.transform[5], width: item.width, height: item.height, text: item.str });
       }
+      page.cleanup();
+      if (pieces.length >= MAX_PIECES) return pieces.slice(0, MAX_PIECES);
     }
     return pieces;
   } finally {

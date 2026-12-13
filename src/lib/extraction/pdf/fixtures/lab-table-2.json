@@ -45,7 +45,7 @@
 {"page": 1, "y": 113, "cells": [{"x": 11, "end": 75, "text": "HEMOGRAMA"}]},
 {"page": 1, "y": 20, "cells": [{"x": 258, "end": 288, "text": "Hoja Nº."}, {"x": 295, "end": 310, "text": "1 de"}, {"x": 317, "end": 321, "text": "2"}, {"x": 464, "end": 500, "text": "Protocolo:"}]},
 {"page": 1, "y": 16, "cells": [{"x": 545, "end": 572, "text": "0000"}]},
-{"page": 2, "y": 830, "cells": [{"x": 11, "end": 553, "text": "NOTA: Los resultados consignados fueron obtenidos con el Contador Hematológico URIT – 2900 Vet Plus y el analizador de bioquímica Mindray BS-120"}]},
+{"page": 2, "y": 830, "cells": [{"x": 11, "end": 553, "text": "NOTA: Los resultados consignados fueron obtenidos con el contador hematológico y el analizador de bioquímica del laboratorio"}]},
 {"page": 2, "y": 20, "cells": [{"x": 258, "end": 288, "text": "Hoja Nº."}, {"x": 295, "end": 310, "text": "2 de"}, {"x": 317, "end": 321, "text": "2"}, {"x": 464, "end": 500, "text": "Protocolo:"}]},
 {"page": 2, "y": 16, "cells": [{"x": 545, "end": 572, "text": "0000"}]}
 ]

@@ -165,6 +165,25 @@ describe("readLabReport: 'Name: value' lines", () => {
   });
 });
 
+describe("readLabReport: thousands separators in references", () => {
+  it("normalizes reference numbers with the same rule as the value", () => {
+    const cells = (y: number, texts: [number, string][]) => ({ page: 1, y, cells: texts.map(([x, text]) => ({ x, end: x + 40, text })) });
+    const lines: Line[] = [
+      cells(720, [[40, "Fecha: 02-06-2026"]]),
+      cells(700, [[100, "Resultado"], [200, "Referencia"]]),
+      cells(680, [[10, "Plaquetas"], [100, "250.000"], [200, "150.000 - 500.000"]]),
+      cells(660, [[10, "Eritrocitos"], [100, "5.880.000"], [200, "5.500.000 - 8.500.000"]]),
+      cells(640, [[10, "Creatinina"], [100, "1,2"], [200, "0,5 - 1,5"]]),
+    ];
+    const report = read(lines);
+    expect(report.rows.map((r) => [r.value, r.reference])).toEqual([
+      ["250000", "150000 - 500000"],
+      ["5880000", "5500000 - 8500000"],
+      ["1,2", "0,5 - 1,5"],
+    ]);
+  });
+});
+
 describe("readLabReport: no usable text", () => {
   it("reports a PDF without text (a scan)", () => {
     expect(readLabReport([], {})).toEqual({ ok: false, error: "noText" });

@@ -131,6 +131,19 @@ function decimalMark(texts: string[]): "." | "," | null {
   return null;
 }
 
+/**
+ * Remove thousands separators from the numbers inside a printed reference ("150.000 - 500.000"),
+ * using the same rule as values, so the app reads the limits the report means.
+ */
+function normalizeGroups(text: string, mark: "." | "," | null): string {
+  return text.replace(/(?<![\d.,])\d{1,3}(?:[.,]\d{3})+(?:[.,]\d+)?(?![\d.,]*\d)/g, (token) => {
+    const number = normalizeNumber(token);
+    if (!number.ambiguous) return number.value;
+    const separator = token.includes(",") ? "," : ".";
+    return mark && separator !== mark ? token.replace(separator, "") : token;
+  });
+}
+
 function pickReference(references: string[], species: string | null | undefined): { text: string; warning: ExtractionWarning["code"] | null } {
   const lines = references.map((line) => line.trim()).filter(Boolean);
   if (lines.length === 0) return { text: "", warning: null };
@@ -250,7 +263,7 @@ export function readLabReport(lines: Line[], options: LabReportOptions): LabRepo
     } else {
       value = number.value;
     }
-    const reference = pickReference(draft.references, options.species);
+    const reference = pickReference(draft.references.map((line) => normalizeGroups(line, mark)), options.species);
     if (reference.warning) warnings.push({ code: reference.warning, row, analyte });
     if (!draft.panel) unknownPanel = true;
     const fields = { analyte, value, unit: draft.unit, reference: reference.text, method: draft.method };
