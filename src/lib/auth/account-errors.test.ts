@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mfaErrorKey, passwordChangeErrorKey, passwordResetErrorKey } from "./account-errors";
+import { mfaErrorKey, passwordChangeErrorKey, passwordResetErrorKey, resetRequestOutcome } from "./account-errors";
 
 describe("passwordChangeErrorKey", () => {
   it.each([
@@ -41,5 +41,18 @@ describe("mfaErrorKey", () => {
     [undefined, "failed"],
   ])("maps %s to %s", (code, key) => {
     expect(mfaErrorKey(code)).toBe(key);
+  });
+});
+
+describe("resetRequestOutcome", () => {
+  it("answers like a sent link when the per-email limit hits, so it reveals no account", () => {
+    expect(resetRequestOutcome("over_email_send_rate_limit")).toBe("sent");
+  });
+
+  it.each([
+    ["over_request_rate_limit", "rateLimited"],
+    [undefined, "failed"],
+  ])("maps %s to %s", (code, outcome) => {
+    expect(resetRequestOutcome(code)).toBe(outcome);
   });
 });

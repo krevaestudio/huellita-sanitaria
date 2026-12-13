@@ -73,3 +73,21 @@ export function mfaErrorKey(code: string | undefined): MfaErrorKey {
       return "failed";
   }
 }
+
+export type ResetRequestOutcome = "sent" | "rateLimited" | "failed";
+
+/**
+ * Result shown for a password reset request that Supabase refused. Its per-email limit
+ * (`max_frequency`) only applies to existing accounts, so it answers like a sent link: otherwise
+ * a second quick request would reveal whether the email has an account.
+ */
+export function resetRequestOutcome(code: string | undefined): ResetRequestOutcome {
+  switch (code) {
+    case "over_email_send_rate_limit":
+      return "sent";
+    case "over_request_rate_limit":
+      return "rateLimited";
+    default:
+      return "failed";
+  }
+}

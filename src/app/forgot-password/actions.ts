@@ -1,5 +1,6 @@
 "use server";
 
+import { resetRequestOutcome } from "@/lib/auth/account-errors";
 import { isValidEmail } from "@/lib/auth/signup";
 import { t } from "@/lib/i18n";
 import { errorSummary } from "@/lib/security/log";
@@ -21,11 +22,10 @@ export async function requestPasswordReset(_prev: ForgotPasswordState, formData:
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email);
   if (error) {
-    if (error.code === "over_email_send_rate_limit" || error.code === "over_request_rate_limit") {
-      return { error: errors.rateLimited, sentTo: null };
-    }
-    console.error("Password reset request failed", errorSummary(error));
-    return { error: errors.failed, sentTo: null };
+    const outcome = resetRequestOutcome(error.code);
+    if (outcome === "sent") return { error: null, sentTo: email };
+    if (outcome === "failed") console.error("Password reset request failed", errorSummary(error));
+    return { error: errors[outcome], sentTo: null };
   }
   return { error: null, sentTo: email };
 }
