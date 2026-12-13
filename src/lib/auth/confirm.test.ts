@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { confirmRedirectUrl, parseConfirmParams } from "./confirm";
+import { confirmFailurePath, confirmRedirectUrl, parseConfirmParams } from "./confirm";
 
 describe("confirmRedirectUrl", () => {
   it("is the absolute URL of the safe next path on this site", () => {
@@ -39,5 +39,16 @@ describe("parseConfirmParams", () => {
     expect(parseConfirmParams(params("type=email"))).toBeNull();
     expect(parseConfirmParams(params("token_hash=abc&type=sms"))).toBeNull();
     expect(parseConfirmParams(params("token_hash=abc"))).toBeNull();
+  });
+});
+
+describe("confirmFailurePath", () => {
+  it("sends a failed recovery link back to the reset request, with a notice", () => {
+    expect(confirmFailurePath("recovery")).toBe("/forgot-password?link=expired");
+  });
+
+  it("sends other failed links to the login notice", () => {
+    expect(confirmFailurePath("email")).toBe("/login?confirm=failed");
+    expect(confirmFailurePath(null)).toBe("/login?confirm=failed");
   });
 });

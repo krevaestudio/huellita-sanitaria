@@ -44,3 +44,8 @@ export function parseConfirmParams(params: URLSearchParams): ConfirmParams | nul
   if (!tokenHash || !isEmailOtpType(type)) return null;
   return { tokenHash, type, next: confirmNextPath(params.get("next")) };
 }
+
+/** Where `/auth/confirm` sends a link it could not verify (expired or already used). */
+export function confirmFailurePath(type: string | null): string {
+  return type === "recovery" ? "/forgot-password?link=expired" : "/login?confirm=failed";
+}

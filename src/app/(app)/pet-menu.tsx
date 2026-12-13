@@ -126,21 +126,22 @@ function AboutItem() {
   );
 }
 
-/** Who is signed in, so shared devices and multiple accounts are easy to tell apart. */
+/** Who is signed in (so shared devices and multiple accounts are easy to tell apart); opens the account page. */
 function AccountItem({ email }: { email: string | null }) {
   if (!email) return null;
   return (
-    <div className="flex items-center gap-3 px-2.5 py-1.5">
+    <Link href="/account" className={`${itemClass} py-1.5`}>
       <IconSlot>
         <PersonIcon />
       </IconSlot>
-      <p className="min-w-0 flex-1 leading-tight">
+      <span className="min-w-0 flex-1 leading-tight">
         <span className="block text-xs text-muted">{m.signedInAs}</span>
         <span className="block truncate text-foreground" title={email}>
           {email}
         </span>
-      </p>
-    </div>
+        <span className="block text-xs text-accent">{t.account.link}</span>
+      </span>
+    </Link>
   );
 }
 

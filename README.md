@@ -28,6 +28,7 @@
 - [Publicación (Supabase + Vercel)](#publicación-supabase--vercel)
 - [Scripts y pruebas](#scripts-y-pruebas)
 - [Estructura del proyecto](#estructura-del-proyecto)
+- [Tu cuenta](#tu-cuenta)
 - [Seguridad y privacidad](#seguridad-y-privacidad)
 - [Licencia y copias](#licencia-y-copias)
 - [Cómo contribuir](#cómo-contribuir)
@@ -62,7 +63,7 @@ su propia base de datos. Sin suscripciones, sin pagos, sin recopilación de dato
 | **Extracción con IA, sin APIs pagas** | Desde un documento, copias unas instrucciones, las pegas junto con el PDF en el chat de IA que ya usas, pegas la respuesta, revisas una vista previa editable y confirmas. La aplicación nunca envía nada a un servicio de IA. |
 | **Varias mascotas** | Perros, gatos, aves, conejos, roedores, hurones, reptiles y otras especies. |
 | **Cuidadores** | Invitar a otras personas a cuidar la misma mascota con un enlace de invitación. Quien crea la mascota es su dueño (ver [Roles](#roles)). |
-| **Cuentas** | Registro e inicio de sesión con correo y contraseña. |
+| **Cuentas** | Registro e inicio de sesión con correo y contraseña, recuperación y cambio de contraseña, y verificación en dos pasos opcional con una app de autenticación (ver [Tu cuenta](#tu-cuenta)). |
 | **Idiomas** | Español e inglés, según la instalación. |
 
 La interfaz está pensada primero para el celular.
@@ -252,7 +253,7 @@ Elige una opción:
 | Opción | Cómo |
 | --- | --- |
 | **CLI (recomendada)** | `npx supabase link --project-ref <tu-project-ref>` y luego `npx supabase db push` |
-| **Editor SQL** | Ejecuta cada archivo de `supabase/migrations/` en orden (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`, `0011`; la `0003` no existe). |
+| **Editor SQL** | Ejecuta cada archivo de `supabase/migrations/` en orden (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`, `0011`, `0012`; la `0003` no existe). |
 
 Las migraciones crean las tablas, las políticas de RLS, el bucket privado `documents` y la
 configuración del modo de registro con la función de su hook.
@@ -286,6 +287,10 @@ Policies/Attack Protection y URL Configuration):
       formulario de registro de la app).
 - [ ] **Cambio seguro de contraseña** (*Secure password change*) activado: pide reautenticarse
       para cambiarla.
+- [ ] **Contraseña actual al cambiarla** (*Require current password when updating*) activado:
+      la página *Mi cuenta* siempre la pide.
+- [ ] **Verificación en dos pasos con app de autenticación** (Authentication → Multi-Factor →
+      *TOTP*) activada para inscribir y verificar.
 - [ ] **Confirmación de correo** (*Confirm email*) activada.
 - [ ] **Protección contra contraseñas filtradas** (*Leaked password protection*, HaveIBeenPwned)
       activada, si tu plan la incluye.
@@ -302,6 +307,10 @@ Policies/Attack Protection y URL Configuration):
       `update public.app_settings set signup_mode = 'invite_only';`
 - [ ] **Plantilla *Confirm signup*** con el enlace basado en `{{ .SiteURL }}` (ver
       [Modos de registro](#modos-de-registro)).
+- [ ] **Plantilla *Reset password*** con el enlace
+      `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password`
+      (o copia `supabase/templates/recovery.html`), y plantilla *Reauthentication* con el código
+      `{{ .Token }}` (o copia `supabase/templates/reauthentication.html`).
 - [ ] Rotación de *refresh tokens* activada (viene así por defecto).
 - [ ] Configura un SMTP propio: el correo integrado de Supabase tiene un límite muy bajo de envíos
       por hora.
@@ -361,6 +370,30 @@ supabase/
 public/             logo (ico.png) y foto de Duque (duque.webp)
 ```
 
+## Tu cuenta
+
+Desde el menú de arriba a la derecha, **Mi cuenta** permite:
+
+- **Cambiar la contraseña.** Pide la contraseña actual. Si iniciaste sesión hace más de un día,
+  también pide un código que llega por correo.
+- **Activar la verificación en dos pasos.** Escaneas un código QR con una app de autenticación
+  (Google Authenticator, Aegis, 1Password…) y confirmas con el primer código. Desde entonces, al
+  iniciar sesión se pide la contraseña y el código de la app. Se puede desactivar desde la misma
+  página.
+
+**Olvidé mi contraseña.** En la pantalla de inicio de sesión, *¿Olvidaste tu contraseña?* envía
+un enlace por correo para elegir una nueva. Si la cuenta tiene verificación en dos pasos, también
+se pide el código.
+
+**Perdí la app de autenticación.** No hay códigos de respaldo: quien administra la instalación
+puede quitar el factor desde Supabase (Authentication → Users → la persona → borrar el factor),
+o en el editor SQL:
+
+```sql
+delete from auth.mfa_factors
+where user_id = (select id from auth.users where email = 'persona@ejemplo.com');
+```
+
 ## Seguridad y privacidad
 
 - **Seguridad por fila según la mascota.** Cada tabla está limitada a las mascotas de las que
@@ -371,6 +404,10 @@ public/             logo (ico.png) y foto de Duque (duque.webp)
   archivo. La vista previa de PDF se muestra en un `iframe` con `sandbox`.
 - **Datos coherentes entre mascotas.** La base impide que un registro de una mascota apunte a un
   documento de otra, y la ruta, la mascota y el tipo de un documento no cambian después de subirlo.
+- **Verificación en dos pasos en la base.** Si una cuenta activó la verificación en dos pasos,
+  la base solo le muestra o deja cambiar los datos de sus mascotas después de escribir el código
+  (sesión `aal2`, migración `0012`): una contraseña robada no alcanza, ni siquiera llamando directo
+  a la API de Supabase.
 - **Sin telemetría.** La aplicación no recopila estadísticas ni envía datos a ningún lado salvo a
   tu propio proyecto de Supabase.
 - **Extracción con IA manual.** Tú copias y pegas, así que decides qué compartir y con qué IA, y

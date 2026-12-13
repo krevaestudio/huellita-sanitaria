@@ -1,7 +1,11 @@
-// Matches the defaults in supabase/config.jsonc (`minimum_password_length` = 10 and
-// `password_requirements` = "lower_upper_letters_digits"), so users see the rule before Supabase
-// rejects the password. Self-hosted projects should keep both in sync.
-export const MIN_PASSWORD_LENGTH = 10;
+import { checkNewPassword } from "./password";
+
+export { MIN_PASSWORD_LENGTH } from "./password";
+
+/** Loose shape check only; Supabase validates the address itself. */
+export function isValidEmail(email: string): boolean {
+  return /^[^\s@]+@[^\s@]+$/.test(email);
+}
 
 export type SignupInput = { email: string; password: string };
 export type SignupError =
@@ -10,9 +14,6 @@ export type SignupError =
   | "passwordTooShort"
   | "passwordTooWeak"
   | "passwordMismatch";
-
-// Supabase Auth checks these ASCII character classes only.
-const REQUIRED_CHARACTER_CLASSES = [/[a-z]/, /[A-Z]/, /[0-9]/];
 
 export function parseSignup(data: FormData): { ok: true; value: SignupInput } | { ok: false; error: SignupError } {
   const field = (key: string) => {
@@ -25,11 +26,9 @@ export function parseSignup(data: FormData): { ok: true; value: SignupInput } | 
   const confirm = field("confirm_password");
 
   if (!email || !password || !confirm) return { ok: false, error: "missingFields" };
-  if (!/^[^\s@]+@[^\s@]+$/.test(email)) return { ok: false, error: "invalidEmail" };
-  if (password.length < MIN_PASSWORD_LENGTH) return { ok: false, error: "passwordTooShort" };
-  if (!REQUIRED_CHARACTER_CLASSES.every((re) => re.test(password))) return { ok: false, error: "passwordTooWeak" };
-  if (password !== confirm) return { ok: false, error: "passwordMismatch" };
-  return { ok: true, value: { email, password } };
+  if (!isValidEmail(email)) return { ok: false, error: "invalidEmail" };
+  const error = checkNewPassword(password, confirm);
+  return error ? { ok: false, error } : { ok: true, value: { email, password } };
 }
 
 /**

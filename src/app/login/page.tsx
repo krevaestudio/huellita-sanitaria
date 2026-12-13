@@ -15,6 +15,11 @@ export default function LoginPage() {
         <h2 className="sr-only">{t.auth.loginTitle}</h2>
         <ConfirmNotice />
         <LoginForm />
+        <p className="mt-2 text-center text-sm">
+          <Link href="/forgot-password" className="inline-flex min-h-11 items-center text-muted hover:text-foreground hover:underline">
+            {t.auth.forgotLink}
+          </Link>
+        </p>
         <p className="mt-6 text-center text-sm text-muted">
           {t.auth.noAccount}{" "}
           <AuthLink href="/signup" className="inline-flex min-h-11 items-center font-medium text-accent hover:underline">

@@ -1,13 +1,15 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { MFA_CHALLENGE_PATH } from "@/lib/auth/mfa";
 import { safeNextPath } from "@/lib/auth/next-path";
 import type { Database } from "./database.types";
 import { getSupabaseEnv } from "./env";
 
 // `/invite/<token>` is public so a signed-out invitee can reach the sign-in/sign-up links that
 // carry the token back; accepting still requires a session. `/about` is open to everyone.
-// `/auth/confirm` verifies email links before any session exists.
-const PUBLIC_PATHS = ["/login", "/signup", "/invite", "/about", "/auth/confirm"];
+// `/auth/confirm` verifies email links before any session exists; `/forgot-password` asks for one.
+// `/login/mfa` (under `/login`) is for a signed-in session that still owes the second factor.
+const PUBLIC_PATHS = ["/login", "/signup", "/invite", "/about", "/auth/confirm", "/forgot-password"];
 
 export async function updateSession(request: NextRequest) {
   const { url, publishableKey } = getSupabaseEnv();
@@ -36,7 +38,7 @@ export async function updateSession(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
-  if (!isAuthenticated && !isPublic) {
+  if (!isAuthenticated && (!isPublic || pathname === MFA_CHALLENGE_PATH)) {
     return redirectPreservingCookies(request, response, "/login");
   }
   if (isAuthenticated && (pathname === "/login" || pathname === "/signup")) {

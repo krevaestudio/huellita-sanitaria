@@ -28,6 +28,7 @@
 - [Deploy (Supabase + Vercel)](#deploy-supabase--vercel)
 - [Scripts and tests](#scripts-and-tests)
 - [Project structure](#project-structure)
+- [Your account](#your-account)
 - [Security and privacy](#security-and-privacy)
 - [License and forks](#license-and-forks)
 - [Contributing](#contributing)
@@ -61,7 +62,7 @@ payments, no data collection.
 | **AI extraction, no paid APIs** | From a document, copy a prompt, paste it with the PDF into the AI chat you already use, paste the answer back, review an editable preview and confirm. The app never sends anything to an AI service. |
 | **Multiple pets** | Dogs, cats, birds, rabbits, rodents, ferrets, reptiles and other species. |
 | **Caregivers** | Invite other people to care for the same pet with an invite link. Whoever creates the pet is its owner (see [Roles](#roles)). |
-| **Accounts** | Sign up and sign in with email and password. |
+| **Accounts** | Sign up and sign in with email and password, password reset and change, and optional two-step verification with an authenticator app (see [Your account](#your-account)). |
 | **Languages** | Spanish and English, chosen per installation. |
 
 The UI is designed for phones first.
@@ -249,7 +250,7 @@ Pick one:
 | Option | How |
 | --- | --- |
 | **CLI (recommended)** | `npx supabase link --project-ref <your-project-ref>`, then `npx supabase db push` |
-| **SQL editor** | Run each file in `supabase/migrations/` in filename order (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`, `0011`; there is no `0003`). |
+| **SQL editor** | Run each file in `supabase/migrations/` in filename order (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`, `0011`, `0012`; there is no `0003`). |
 
 The migrations create the tables, the RLS policies, the private `documents` storage bucket and
 the signup mode setting with its auth hook function.
@@ -280,6 +281,9 @@ Protection and URL Configuration):
 - [ ] **Passwords:** at least 10 characters with lowercase, uppercase letters and digits (matches
       the app's signup form).
 - [ ] **Secure password change** on: changing the password requires recent authentication.
+- [ ] **Require current password when updating** on: the *My account* page always asks for it.
+- [ ] **Authenticator app two-step verification** (Authentication → Multi-Factor → *TOTP*)
+      enabled for enrollment and verification.
 - [ ] **Confirm email** on.
 - [ ] **Leaked password protection** (HaveIBeenPwned) on, if your plan includes it.
 - [ ] **CAPTCHA** (hCaptcha or Turnstile) strongly recommended: the app calls Auth from the
@@ -294,6 +298,10 @@ Protection and URL Configuration):
       `update public.app_settings set signup_mode = 'invite_only';`
 - [ ] ***Confirm signup* template** uses the `{{ .SiteURL }}`-based link (see
       [Signup modes](#signup-modes)).
+- [ ] ***Reset password* template** uses the link
+      `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password`
+      (or copy `supabase/templates/recovery.html`), and the *Reauthentication* template shows the
+      code `{{ .Token }}` (or copy `supabase/templates/reauthentication.html`).
 - [ ] Refresh token rotation on (the default).
 - [ ] Set up your own SMTP: Supabase's built-in email has a very low hourly sending limit.
 
@@ -351,6 +359,28 @@ supabase/
 public/             logo (ico.png) and Duque's photo (duque.webp)
 ```
 
+## Your account
+
+From the menu at the top right, **My account** lets you:
+
+- **Change your password.** It asks for the current one. If you signed in more than a day ago, it
+  also asks for a code sent by email.
+- **Turn on two-step verification.** Scan a QR code with an authenticator app (Google
+  Authenticator, Aegis, 1Password…) and confirm with the first code. From then on, signing in asks
+  for the password and the app's code. You can turn it off from the same page.
+
+**Forgot your password.** On the sign-in screen, *Forgot your password?* emails a link to choose a
+new one. If the account has two-step verification, the code is asked too.
+
+**Lost the authenticator app.** There are no backup codes: whoever runs the installation can remove
+the factor in Supabase (Authentication → Users → the person → delete the factor), or in the SQL
+editor:
+
+```sql
+delete from auth.mfa_factors
+where user_id = (select id from auth.users where email = 'person@example.com');
+```
+
 ## Security and privacy
 
 - **Row Level Security by pet membership.** Every table is scoped to the pets you belong to;
@@ -361,6 +391,9 @@ public/             logo (ico.png) and Duque's photo (duque.webp)
   previews render in a sandboxed `iframe`.
 - **Consistent data across pets.** The database stops a record of one pet from pointing at
   another pet's document, and a document's path, pet and type never change after upload.
+- **Two-step verification in the database.** When an account turned on two-step verification,
+  the database shows or changes its pets' data only after the code is entered (`aal2` session,
+  migration `0012`): a stolen password is not enough, even calling the Supabase API directly.
 - **No telemetry.** The app collects no analytics and sends data nowhere except your own Supabase
   project.
 - **Manual AI extraction.** You copy and paste, so you decide what to share and with which AI, and

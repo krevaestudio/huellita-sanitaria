@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { CURRENT_PET_COOKIE, CURRENT_PET_COOKIE_MAX_AGE, selectCurrentPet } from "@/lib/pets/current";
+import { requireMfaSatisfied } from "@/lib/auth/mfa-server";
 import { createClient } from "@/lib/supabase/server";
 import type { Tables } from "@/lib/supabase/database.types";
 import { errorSummary } from "@/lib/security/log";
@@ -63,7 +64,11 @@ export async function getCurrentPet(): Promise<PetContext> {
   if (!(await loadClaims())) redirect("/login");
 
   if (error) return { supabase, pet: null, error: true };
-  if (!current) redirect("/pets/new");
+  if (!current) {
+    // No visible pet may also mean the second factor is still pending (RLS hides them at aal1).
+    await requireMfaSatisfied(supabase, "/");
+    redirect("/pets/new");
+  }
   return { supabase, pet: current, error: false };
 }
 
