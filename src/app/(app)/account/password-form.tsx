@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { startTransition, useActionState, useEffect, useRef, type FormEvent } from "react";
 import { MIN_PASSWORD_LENGTH } from "@/lib/auth/password";
 import { t } from "@/lib/i18n";
 import { fill } from "@/lib/medications/text";
@@ -19,8 +19,17 @@ export function PasswordForm() {
     if (state.status === "saved") formRef.current?.reset();
   }, [state]);
 
+  // Submitted by hand instead of `action={formAction}`: React resets the fields after a form
+  // action, which would make the user retype every password after an error or when the emailed
+  // code is asked for.
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    startTransition(() => formAction(data));
+  }
+
   return (
-    <form ref={formRef} action={formAction} className="flex flex-col gap-4">
+    <form ref={formRef} onSubmit={submit} className="flex flex-col gap-4">
       <PasswordField id="current-password" name="current_password" label={a.currentPassword} autoComplete="current-password" />
       <PasswordField
         id="new-password"
