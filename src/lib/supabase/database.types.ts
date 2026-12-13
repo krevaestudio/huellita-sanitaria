@@ -623,12 +623,20 @@ export type Database = {
         Args: { target_pet: string };
         Returns: boolean;
       };
+      mfa_satisfied: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
       leave_pet: {
         Args: { p_pet_id: string };
         Returns: undefined;
       };
       remove_pet_member: {
         Args: { p_pet_id: string; p_user_id: string };
+        Returns: undefined;
+      };
+      require_mfa: {
+        Args: Record<PropertyKey, never>;
         Returns: undefined;
       };
       revoke_pet_invite: {
