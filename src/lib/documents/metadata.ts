@@ -1,4 +1,5 @@
 import type { Enums } from "@/lib/supabase/database.types";
+import { todayIn } from "@/lib/medications/dates";
 
 export type DocumentKind = Enums<"document_kind">;
 
@@ -74,6 +75,11 @@ const dateFormatter = new Intl.DateTimeFormat("es-AR", {
 /** Format a `YYYY-MM-DD` column value without shifting it across time zones. */
 export function formatDocumentDate(value: string): string {
   return dateFormatter.format(new Date(`${value}T00:00:00Z`));
+}
+
+/** Format a timestamp (e.g. `created_at`) as its calendar date in the app's home time zone. */
+export function formatUploadedAt(timestamp: string): string {
+  return formatDocumentDate(todayIn(new Date(timestamp)));
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

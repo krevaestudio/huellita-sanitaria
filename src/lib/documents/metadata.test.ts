@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filenameFromStoragePath, isDocumentKind, isUuid, parseMetadata } from "./metadata";
+import { filenameFromStoragePath, formatUploadedAt, isDocumentKind, isUuid, parseMetadata } from "./metadata";
 
 const form = (fields: Record<string, string>) => {
   const data = new FormData();
@@ -52,5 +52,16 @@ describe("isUuid / filenameFromStoragePath", () => {
   });
   it("strips the pet folder and unique prefix", () => {
     expect(filenameFromStoragePath(`pet/${id}-receta.pdf`)).toBe("receta.pdf");
+  });
+});
+
+describe("formatUploadedAt (Buenos Aires, UTC-3)", () => {
+  it("uses the home calendar date, not the UTC one", () => {
+    // 00:16 UTC on the 13th is 21:16 on the 12th in Buenos Aires.
+    expect(formatUploadedAt("2026-12-13T00:16:07.608Z")).toBe("12/12/2026");
+  });
+
+  it("keeps the same date when UTC and home dates match", () => {
+    expect(formatUploadedAt("2026-12-12T15:00:00+00:00")).toBe("12/12/2026");
   });
 });

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { t } from "@/lib/i18n";
 import { kindLabel } from "@/lib/documents/kinds";
-import { filenameFromStoragePath, formatDocumentDate, isUuid } from "@/lib/documents/metadata";
+import { filenameFromStoragePath, formatDocumentDate, formatUploadedAt, isUuid } from "@/lib/documents/metadata";
 import { buildExtractionPrompt } from "@/lib/extraction/prompt";
 import { getCurrentPet } from "@/lib/pet";
 import { PetUnavailable } from "../../pet-status";
@@ -79,7 +79,7 @@ async function DocumentDetail({ params }: Pick<PageProps<"/documents/[id]">, "pa
     [t.documents.fields.kind, kindLabel(doc.kind)],
     [t.documents.fields.date, doc.document_date ? formatDocumentDate(doc.document_date) : t.documents.noDate],
     [t.documents.fields.issuer, doc.issuer ?? t.dashboard.unknown],
-    [t.documents.fields.uploadedAt, formatDocumentDate(doc.created_at.slice(0, 10))],
+    [t.documents.fields.uploadedAt, formatUploadedAt(doc.created_at)],
   ];
 
   return (
