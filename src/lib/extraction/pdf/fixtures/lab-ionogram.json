@@ -1,0 +1,18 @@
+[
+{"page": 1, "y": 763, "cells": [{"x": 446, "end": 565, "text": "Laboratorio Ejemplo"}]},
+{"page": 1, "y": 694, "cells": [{"x": 28, "end": 59, "text": "Fecha:"}, {"x": 105, "end": 183, "text": "15 octubre, 2026"}, {"x": 328, "end": 369, "text": "Muestra:"}, {"x": 407, "end": 459, "text": "0000"}]},
+{"page": 1, "y": 677, "cells": [{"x": 28, "end": 71, "text": "Paciente:"}, {"x": 105, "end": 138, "text": "Mascota"}, {"x": 328, "end": 381, "text": "Propietario:"}, {"x": 407, "end": 434, "text": "Ejemplo"}]},
+{"page": 1, "y": 662, "cells": [{"x": 28, "end": 92, "text": "Especie/Raza:"}, {"x": 106, "end": 183, "text": "Canino - Caniche"}, {"x": 328, "end": 355, "text": "Edad:"}]},
+{"page": 1, "y": 645, "cells": [{"x": 28, "end": 82, "text": "Veterinaria:"}, {"x": 104, "end": 189, "text": "Laboratorio Derivante"}, {"x": 328, "end": 396, "text": "Historia Clinica:"}, {"x": 408, "end": 431, "text": "0000"}]},
+{"page": 1, "y": 627, "cells": [{"x": 28, "end": 132, "text": "Cód. Derivador: 0000"}]},
+{"page": 1, "y": 595, "cells": [{"x": 30, "end": 137, "text": "Química sanguínea"}]},
+{"page": 1, "y": 577, "cells": [{"x": 28, "end": 84, "text": "Ionograma"}, {"x": 458, "end": 559, "text": "Valores de Referencia"}]},
+{"page": 1, "y": 552, "cells": [{"x": 28, "end": 51, "text": "Sodio"}, {"x": 180, "end": 229, "text": "142.7 meq/l"}, {"x": 505, "end": 552, "text": "140–155 meq/l"}]},
+{"page": 1, "y": 541, "cells": [{"x": 28, "end": 57, "text": "Potasio"}, {"x": 180, "end": 224, "text": "4.84 meq/l"}, {"x": 508, "end": 552, "text": "3,8–5,8 meq/l"}]},
+{"page": 1, "y": 530, "cells": [{"x": 28, "end": 49, "text": "Cloro"}, {"x": 180, "end": 229, "text": "117.2 meq/l"}, {"x": 505, "end": 552, "text": "105–129 meq/l"}]},
+{"page": 1, "y": 504, "cells": [{"x": 28, "end": 106, "text": "Observaciones:"}]},
+{"page": 1, "y": 479, "cells": [{"x": 30, "end": 113, "text": "Endocrinología"}]},
+{"page": 1, "y": 461, "cells": [{"x": 458, "end": 559, "text": "Valores de Referencia"}]},
+{"page": 1, "y": 436, "cells": [{"x": 28, "end": 59, "text": "T4 libre"}, {"x": 180, "end": 222, "text": "1.55 ng/dl"}, {"x": 508, "end": 550, "text": "0.8–1,8 ng/dl"}]},
+{"page": 1, "y": 10, "cells": [{"x": 482, "end": 529, "text": "Página 1 de 1"}]}
+]

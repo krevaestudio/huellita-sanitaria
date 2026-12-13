@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // pdf.js loads its worker module at run time; bundling it breaks that import on the server.
+  serverExternalPackages: ["pdfjs-dist"],
   async headers() {
     return [
       {

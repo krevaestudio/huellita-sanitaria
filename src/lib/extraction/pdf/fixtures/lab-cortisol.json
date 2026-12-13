@@ -1,0 +1,15 @@
+[
+{"page": 1, "y": 835, "cells": [{"x": 270, "end": 325, "text": "Pagina 1 de 1"}]},
+{"page": 1, "y": 711, "cells": [{"x": 0, "end": 35, "text": "Paciente"}, {"x": 207, "end": 270, "text": "Nº de protocolo"}, {"x": 370, "end": 397, "text": "Fecha:"}, {"x": 473, "end": 516, "text": "29-07-2026"}]},
+{"page": 1, "y": 689, "cells": [{"x": 0, "end": 91, "text": "A-0000.00 Mascota"}, {"x": 207, "end": 257, "text": "VRL00000"}, {"x": 370, "end": 419, "text": "Veterinaria:"}, {"x": 473, "end": 551, "text": "LAB. DIAGNOSTICO"}]},
+{"page": 1, "y": 677, "cells": [{"x": 473, "end": 527, "text": "VETERINARIO"}]},
+{"page": 1, "y": 666, "cells": [{"x": 0, "end": 80, "text": "Persona Ejemplo"}, {"x": 207, "end": 255, "text": "Edad: 0 Dias"}, {"x": 370, "end": 392, "text": "Raza:"}, {"x": 473, "end": 545, "text": "Sin datos(Canina)"}]},
+{"page": 1, "y": 655, "cells": [{"x": 207, "end": 259, "text": "Sexo: Macho"}]},
+{"page": 1, "y": 646, "cells": [{"x": 11, "end": 40, "text": "Prestacion:"}, {"x": 155, "end": 183, "text": "Resultado:"}, {"x": 299, "end": 357, "text": "Valores de Referencia:"}, {"x": 443, "end": 464, "text": "Método:"}]},
+{"page": 1, "y": 619, "cells": [{"x": 11, "end": 65, "text": "CORTISOL"}]},
+{"page": 1, "y": 602, "cells": [{"x": 11, "end": 62, "text": "Resultado:"}, {"x": 155, "end": 204, "text": "3,70 μg/dL"}, {"x": 299, "end": 370, "text": "Canino: 0.6-6 μg/dL"}, {"x": 443, "end": 529, "text": "Bioquimioluminiscencia"}]},
+{"page": 1, "y": 589, "cells": [{"x": 299, "end": 374, "text": "Felino: 0.5-3.5 μg/dL"}]},
+{"page": 1, "y": 572, "cells": [{"x": 431, "end": 487, "text": "Dr. Firmante (MN 0000)"}]},
+{"page": 1, "y": 561, "cells": [{"x": 12, "end": 284, "text": "Resultados confiables, respaldados por Controllab, Control de calidad externo"}, {"x": 364, "end": 431, "text": "Documento firmado electronicamente"}]},
+{"page": 1, "y": 546, "cells": [{"x": 126, "end": 170, "text": "Internacional"}]}
+]

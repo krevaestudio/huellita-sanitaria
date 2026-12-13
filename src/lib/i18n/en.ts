@@ -13,7 +13,7 @@ export const en = {
       },
       {
         heading: "What it is",
-        body: "It is your pets' health record, on your phone. You can store tests and documents, track medication and its changes, see lab results with out-of-range values flagged and follow how each one evolves. If you have a lab report PDF, you can turn it into data with the help of an AI by copying and pasting, without paying for APIs. And you can invite other people to care for the same pet together.",
+        body: "It is your pets' health record, on your phone. You can store tests and documents, track medication and its changes, see lab results with out-of-range values flagged and follow how each one evolves. If you have a lab report PDF, Huellita reads it and turns it into data without AI; for photos or unusual formats you can use an AI by copying and pasting, without paying for APIs. And you can invite other people to care for the same pet together.",
       },
       {
         heading: "Why it is free",
@@ -621,7 +621,9 @@ export const en = {
       unknownPanel: "Unknown panel; it was set to “Other”.",
       rowSkipped: "Skipped: it has no analyte or no value.",
       textClipped: "A text was too long and was shortened.",
-      dateMissing: "The answer has no valid sample date; enter it below.",
+      dateMissing: "No valid sample date was found; enter it below.",
+      referenceProse: "The report's reference is an explanatory text; it was not copied. Check it in the PDF.",
+      referenceSpecies: "The report gives references for several species; keep only the one that applies.",
     },
     saveErrors: {
       invalidPayload: "The results to save are not valid. Review them again.",
@@ -630,7 +632,7 @@ export const en = {
     },
     saved: "{count} results saved.",
     savedOne: "1 result saved.",
-    title: "Extract results with AI",
+    title: "Load results from the report",
     intro: "Copy the instructions and paste them into ChatGPT or Claude together with the report PDF. Then paste the answer here to review it before saving.",
     copy: "Copy instructions",
     copied: "Copied",
@@ -654,6 +656,23 @@ export const en = {
     save: "Save {count} results",
     saveOne: "Save 1 result",
     viewResults: "View results",
+    pdf: {
+      intro: "Huellita reads the PDF text right here, without sending it to any AI or external service. Review the preview before saving.",
+      read: "Read the PDF",
+      reading: "Reading…",
+      found: "{count} results were found.",
+      foundOne: "1 result was found.",
+      imageOnly: "For photos or scanned PDFs, use the AI option.",
+      errors: {
+        notPdf: "This document is not a PDF. For photos, use the AI option.",
+        tooLarge: "The PDF is too large to read.",
+        unreadable: "The PDF could not be read. Try again or use the AI option.",
+        noText: "The PDF has no text to read (it may be a scan or a photo). Use the AI option.",
+        noResults: "No results were found in the PDF. If it is a lab report in another format, use the AI option.",
+        tooManyRows: "Too many results to save at once; split the report into parts.",
+      },
+    },
+    advanced: "Advanced option: use an AI assistant",
   },
   activity: {
     title: "Change history",

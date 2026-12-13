@@ -4,7 +4,7 @@ import { MAX_RESULT_ROWS, MAX_RESULT_TEXT } from "@/lib/studies/results-form";
 import { isPanel, type DraftRow } from "./rows";
 
 export type ExtractionError = "noJson" | "invalidJson" | "noResults" | "tooManyRows";
-export type ExtractionWarningCode = "ambiguousNumber" | "unknownPanel" | "rowSkipped" | "textClipped" | "dateMissing";
+export type ExtractionWarningCode = "ambiguousNumber" | "unknownPanel" | "rowSkipped" | "textClipped" | "dateMissing" | "referenceProse" | "referenceSpecies";
 /** `row` is the 1-based position in the pasted answer, so it matches what the owner sees there. */
 export type ExtractionWarning = { code: ExtractionWarningCode; row?: number; analyte?: string };
 
@@ -70,7 +70,7 @@ function asReference(value: unknown): string {
  * A single separator before exactly three digits ("2.129", "1,032") is read as a decimal,
  * like `parseDecimal` does, and flagged so the owner checks it.
  */
-function normalizeNumber(value: string): { value: string; ambiguous: boolean } {
+export function normalizeNumber(value: string): { value: string; ambiguous: boolean } {
   if (/^-?\d{1,3}(?:\.\d{3})+,\d+$/.test(value)) return { value: value.replace(/\./g, "").replace(",", "."), ambiguous: false };
   if (/^-?\d{1,3}(?:,\d{3})+\.\d+$/.test(value)) return { value: value.replace(/,/g, ""), ambiguous: false };
   if (/^-?\d{1,3}(?:\.\d{3}){2,}$/.test(value)) return { value: value.replace(/\./g, ""), ambiguous: false };

@@ -17,7 +17,7 @@ export const es = {
       },
       {
         heading: "De qué se trata",
-        body: "Es la historia clínica de tus mascotas, en el celular. Puedes guardar estudios y documentos, llevar la medicación y sus cambios, ver los resultados de laboratorio con los valores fuera de rango marcados y seguir cómo evoluciona cada uno. Si tienes un PDF de análisis, puedes pasarlo a datos con ayuda de una IA copiando y pegando, sin pagar APIs. Y puedes invitar a otras personas para cuidar juntas a la misma mascota.",
+        body: "Es la historia clínica de tus mascotas, en el celular. Puedes guardar estudios y documentos, llevar la medicación y sus cambios, ver los resultados de laboratorio con los valores fuera de rango marcados y seguir cómo evoluciona cada uno. Si tienes un PDF de análisis, Huellita lo lee y lo pasa a datos sin usar IA; para fotos o formatos raros puedes usar una IA copiando y pegando, sin pagar APIs. Y puedes invitar a otras personas para cuidar juntas a la misma mascota.",
       },
       {
         heading: "Por qué es libre",
@@ -625,7 +625,9 @@ export const es = {
       unknownPanel: "Panel desconocido; se asignó “Otro”.",
       rowSkipped: "Omitido: no tiene analito o no tiene valor.",
       textClipped: "Un texto era demasiado largo y se acortó.",
-      dateMissing: "La respuesta no trae una fecha de muestra válida; ingrésala abajo.",
+      dateMissing: "No se encontró una fecha de muestra válida; ingrésala abajo.",
+      referenceProse: "La referencia del informe es un texto explicativo; no se copió. Revísala en el PDF.",
+      referenceSpecies: "El informe trae referencias para varias especies; deja solo la que corresponde.",
     },
     saveErrors: {
       invalidPayload: "Los resultados a guardar no son válidos. Revísalos nuevamente.",
@@ -634,7 +636,7 @@ export const es = {
     },
     saved: "Se guardaron {count} resultados.",
     savedOne: "Se guardó 1 resultado.",
-    title: "Extraer resultados con IA",
+    title: "Cargar resultados del informe",
     intro: "Copia las instrucciones y pégalas en ChatGPT o Claude junto con el PDF del informe. Luego pega aquí la respuesta para revisarla antes de guardar.",
     copy: "Copiar instrucciones",
     copied: "Copiado",
@@ -658,6 +660,23 @@ export const es = {
     save: "Guardar {count} resultados",
     saveOne: "Guardar 1 resultado",
     viewResults: "Ver resultados",
+    pdf: {
+      intro: "Huellita lee el texto del PDF aquí mismo, sin enviarlo a ninguna IA ni servicio externo. Revisa la vista previa antes de guardar.",
+      read: "Leer el PDF",
+      reading: "Leyendo…",
+      found: "Se encontraron {count} resultados.",
+      foundOne: "Se encontró 1 resultado.",
+      imageOnly: "Para fotos o PDF escaneados usa la opción con IA.",
+      errors: {
+        notPdf: "Este documento no es un PDF. Para fotos usa la opción con IA.",
+        tooLarge: "El PDF es demasiado grande para leerlo.",
+        unreadable: "No se pudo leer el PDF. Intenta nuevamente o usa la opción con IA.",
+        noText: "El PDF no tiene texto para leer (puede ser un escaneo o una foto). Usa la opción con IA.",
+        noResults: "No se encontraron resultados en el PDF. Si es un informe de laboratorio con otro formato, usa la opción con IA.",
+        tooManyRows: "Demasiados resultados para guardar de una vez; divide el informe en partes.",
+      },
+    },
+    advanced: "Opción avanzada: usar un asistente de IA",
   },
   activity: {
     title: "Historial de cambios",
