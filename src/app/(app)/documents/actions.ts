@@ -39,15 +39,15 @@ async function readObjectPrefix(
 /**
  * Creates the document row for a file the browser already uploaded (uploads go straight to
  * storage: server functions and Vercel functions have small body limits). The file's first bytes
- * must match the declared type; otherwise, or if the insert fails, the object is deleted, but only
- * when this upload created it: the path comes from the client and could name an existing document.
+ * must match the declared type, and the metadata must be valid; otherwise, or if the insert fails,
+ * the object is deleted, but only when this upload created it: the path comes from the client and
+ * could name an existing document.
  */
 export async function createDocument(petId: string, storagePath: string, mimeType: string, formData: FormData): Promise<CreateDocumentResult> {
   const errors = t.documents.errors;
-  const parsed = parseMetadata(formData);
-  if (!parsed.ok) return { ok: false, error: errors[parsed.error] };
-  // Same rules as the database checks (0009_access_and_integrity.sql).
-  if (!isUuid(petId) || !storagePath.startsWith(`${petId}/`) || !ALLOWED_MIME_TYPES.includes(mimeType)) {
+  // Same rules as the database checks (0009_access_and_integrity.sql). A path outside the pet
+  // folder is never cleaned up, so there is nothing to remove for it.
+  if (!isUuid(petId) || !storagePath.startsWith(`${petId}/`)) {
     return { ok: false, error: errors.saveFailed };
   }
 
@@ -66,6 +66,17 @@ export async function createDocument(petId: string, storagePath: string, mimeTyp
     const { error } = await supabase.storage.from(BUCKET).remove([storagePath]);
     if (error) console.error("Failed to remove rejected upload for pet", petId, errorSummary(error));
   };
+
+  // Rejected metadata or type would leave the uploaded file orphaned: remove it as well.
+  const parsed = parseMetadata(formData);
+  if (!parsed.ok) {
+    await remove();
+    return { ok: false, error: errors[parsed.error] };
+  }
+  if (!ALLOWED_MIME_TYPES.includes(mimeType)) {
+    await remove();
+    return { ok: false, error: errors.saveFailed };
+  }
 
   // Storage RLS only lets members read the pet folder, so this also checks membership.
   const prefix = await readObjectPrefix(supabase, storagePath);
