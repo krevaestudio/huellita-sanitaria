@@ -7,6 +7,7 @@ import { getCurrentPet } from "@/lib/pet";
 import { PetUnavailable } from "../../../pet-status";
 import { backLinkClass } from "../../../styles";
 import { RESULT_COLUMNS } from "../../data";
+import { previousResults } from "@/lib/studies/compare";
 import { ResultsTable } from "../../results-table";
 import { errorSummary } from "@/lib/security/log";
 
@@ -60,7 +61,7 @@ async function AnalyteHistory({ params }: Pick<PageProps<"/studies/analytes/[cod
         <p className="rounded-xl border border-border bg-surface p-4 text-muted">{s.historyEmpty}</p>
       ) : (
         <div className="rounded-xl border border-border bg-surface p-4">
-          <ResultsTable rows={rows} variant="history" />
+          <ResultsTable rows={rows} variant="history" previous={previousResults(rows, rows)} />
         </div>
       )}
     </div>

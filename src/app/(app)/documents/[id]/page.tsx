@@ -117,7 +117,7 @@ async function DocumentDetail({ params }: Pick<PageProps<"/documents/[id]">, "pa
         )}
       </section>
 
-      <DocumentResults supabase={supabase} documentId={doc.id} isLabResult={doc.kind === "lab_result"} />
+      <DocumentResults supabase={supabase} petId={pet.id} documentId={doc.id} isLabResult={doc.kind === "lab_result"} />
 
       {/* Open by default only for lab reports; other kinds can still use it on demand. */}
       <details className={detailsClass} open={doc.kind === "lab_result"}>

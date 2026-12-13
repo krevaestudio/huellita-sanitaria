@@ -14,6 +14,7 @@ import { createStudyOrder } from "./actions";
 import { loadDocumentOptions, loadOrders, loadResults, type DocumentOption, type LabResult, type StudyOrder } from "./data";
 import { OrderFields } from "./fields";
 import { ClosedOrderList, PendingOrderCard } from "./order-list";
+import { previousResults } from "@/lib/studies/compare";
 import { ResultsTable } from "./results-table";
 
 const s = t.studies;
@@ -101,6 +102,7 @@ function OrdersSection({ orders, documents }: { orders: StudyOrder[]; documents:
 }
 
 function ResultsSection({ results, onlyOutOfRange }: { results: LabResult[]; onlyOutOfRange: boolean }) {
+  const previous = previousResults(results, results);
   const groups = latestPerPanel(results)
     .map((group) => ({ ...group, rows: onlyOutOfRange ? group.rows.filter((row) => isOutOfRange(row.flag)) : group.rows }))
     .filter((group) => group.rows.length > 0);
@@ -122,7 +124,7 @@ function ResultsSection({ results, onlyOutOfRange }: { results: LabResult[]; onl
               <h3 className="font-semibold text-foreground">{panelLabel(group.panel)}</h3>
               <span className="text-sm text-muted">{fill(s.sampledOn, { date: formatDate(group.sampled_on) })}</span>
             </div>
-            <ResultsTable rows={group.rows} variant="latest" />
+            <ResultsTable rows={group.rows} variant="latest" previous={previous} />
           </section>
         ))
       )}

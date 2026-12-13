@@ -57,7 +57,7 @@ payments, no data collection.
 | --- | --- |
 | **Documents** | Upload PDFs and images (lab reports, prescriptions, imaging) to private storage, with preview, details, edit and delete. |
 | **Medications** | Track dose and frequency, with the full regimen history and a status (active, paused, stopped, completed). |
-| **Lab results** | See the latest results by panel, with out-of-range values flagged, and the history of each analyte over time. |
+| **Lab results** | See the latest results by panel, with out-of-range values flagged and how far they are from the reference, the change since the previous result, and the history of each analyte over time. |
 | **Pending studies** | Keep the tests the vet ordered and mark them completed or cancelled. |
 | **Lab PDF reading, no AI** | From a lab report PDF, Huellita reads the text on your own server (value, unit, reference, method and date), fills an editable preview and works out whether each value is low, normal or high. It understands the usual lab tables and "Name: value" lists. It does not read scanned PDFs or photos. |
 | **AI extraction, no paid APIs (advanced option)** | For photos, scans or formats the reader does not know: copy a prompt, paste it with the file into the AI chat you already use, paste the answer back, review the same preview and confirm. The app never sends anything to an AI service. |

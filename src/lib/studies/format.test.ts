@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatNumber, formatReference, formatValue } from "./format";
+import { formatNumber, formatReference, formatSigned, formatValue, withPercent } from "./format";
 
 const base = { value_numeric: null, value_text: null, unit: null, ref_low: null, ref_high: null, ref_text: null };
 
@@ -28,5 +28,15 @@ describe("formatReference", () => {
     expect(formatReference({ ...base, ref_low: 2 })).toBe("≥ 2");
     expect(formatReference({ ...base, ref_high: 0.5 })).toBe("≤ 0,5");
     expect(formatReference(base)).toBe("—");
+  });
+});
+
+describe("formatSigned and withPercent", () => {
+  it("prints the sign of a change and its percentage", () => {
+    expect(formatSigned(329)).toBe("+329");
+    expect(formatSigned(-0.3)).toBe("−0,3");
+    expect(formatSigned(0)).toBe("0");
+    expect(withPercent("+329", 18)).toBe("+329 (+18 %)");
+    expect(withPercent("1", null)).toBe("1");
   });
 });

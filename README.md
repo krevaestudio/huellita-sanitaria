@@ -58,7 +58,7 @@ su propia base de datos. Sin suscripciones, sin pagos, sin recopilación de dato
 | --- | --- |
 | **Documentos** | Subir PDF e imágenes (análisis, recetas, estudios por imágenes) a un almacenamiento privado, con vista previa, datos, edición y borrado. |
 | **Medicación** | Registrar dosis y frecuencia, con todo el historial de cambios y un estado (activo, en pausa, suspendido o finalizado). |
-| **Análisis** | Ver los últimos resultados por panel, con los valores fuera de rango marcados, y la evolución de cada análisis en el tiempo. |
+| **Análisis** | Ver los últimos resultados por panel, con los valores fuera de rango marcados y cuánto se alejan de la referencia, la diferencia con el análisis anterior, y la evolución de cada análisis en el tiempo. |
 | **Estudios pendientes** | Anotar los estudios que pidió el veterinario y marcarlos como realizados o cancelados. |
 | **Lectura de análisis en PDF, sin IA** | Desde un PDF de laboratorio, Huellita lee el texto en tu propio servidor (valor, unidad, referencia, método y fecha), llena una vista previa editable y calcula si cada valor está bajo, normal o alto. Reconoce las tablas habituales de los laboratorios y las listas "Nombre: valor". No lee PDF escaneados ni fotos. |
 | **Extracción con IA, sin APIs pagas (opción avanzada)** | Para fotos, escaneos o formatos que el lector no conoce: copias unas instrucciones, las pegas junto con el archivo en el chat de IA que ya usas, pegas la respuesta, revisas la misma vista previa y confirmas. La aplicación nunca envía nada a un servicio de IA. |

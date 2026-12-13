@@ -545,6 +545,12 @@ export const es = {
       document: "Documento",
       actions: "Acciones",
     },
+    compare: {
+      above: "{amount} por encima del máximo",
+      below: "{amount} por debajo del mínimo",
+      previous: "Antes ({date}): {value} · {change}",
+      same: "sin cambios",
+    },
     flags: {
       low: "Bajo",
       normal: "Normal",
