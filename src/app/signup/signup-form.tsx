@@ -1,32 +1,33 @@
 "use client";
 
-import { useActionState } from "react";
 import { MIN_PASSWORD_LENGTH } from "@/lib/auth/signup";
 import { t } from "@/lib/i18n";
 import { fill } from "@/lib/medications/text";
 import { inputClass, labelClass, primaryButtonClass } from "../(app)/styles";
 import { AuthLink, NextField } from "../login/next-param";
 import { PasswordField } from "../login/password-field";
-import { signUp, type SignupState } from "./actions";
+import type { SignupState } from "./actions";
 
-const initialState: SignupState = { error: null, checkEmailFor: null };
+export function CheckEmailNotice({ email }: { email: string }) {
+  return (
+    <div role="status" className="space-y-2 text-center">
+      <h2 className="text-lg font-semibold text-foreground">{t.auth.checkEmailTitle}</h2>
+      <p className="text-sm text-muted">{fill(t.auth.checkEmail, { email })}</p>
+      {/* Keeps `next` (e.g. an invite link) so the invitee lands back on it after signing in. */}
+      <AuthLink href="/login" className="inline-flex min-h-11 items-center font-medium text-accent hover:underline">
+        {t.auth.loginLink}
+      </AuthLink>
+    </div>
+  );
+}
 
-export function SignupForm() {
-  const [state, formAction, pending] = useActionState(signUp, initialState);
+type SignupFormProps = {
+  state: SignupState;
+  formAction: (formData: FormData) => void;
+  pending: boolean;
+};
 
-  if (state.checkEmailFor) {
-    return (
-      <div role="status" className="space-y-2 text-center">
-        <h2 className="text-lg font-semibold text-foreground">{t.auth.checkEmailTitle}</h2>
-        <p className="text-sm text-muted">{fill(t.auth.checkEmail, { email: state.checkEmailFor })}</p>
-        {/* Keeps `next` (e.g. an invite link) so the invitee lands back on it after signing in. */}
-        <AuthLink href="/login" className="inline-flex min-h-11 items-center font-medium text-accent hover:underline">
-          {t.auth.loginLink}
-        </AuthLink>
-      </div>
-    );
-  }
-
+export function SignupForm({ state, formAction, pending }: SignupFormProps) {
   return (
     <form
       action={formAction}
