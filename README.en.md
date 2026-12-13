@@ -59,7 +59,8 @@ payments, no data collection.
 | **Medications** | Track dose and frequency, with the full regimen history and a status (active, paused, stopped, completed). |
 | **Lab results** | See the latest results by panel, with out-of-range values flagged, and the history of each analyte over time. |
 | **Pending studies** | Keep the tests the vet ordered and mark them completed or cancelled. |
-| **AI extraction, no paid APIs** | From a document, copy a prompt, paste it with the PDF into the AI chat you already use, paste the answer back, review an editable preview and confirm. The app never sends anything to an AI service. |
+| **Lab PDF reading, no AI** | From a lab report PDF, Huellita reads the text on your own server (value, unit, reference, method and date), fills an editable preview and works out whether each value is low, normal or high. It understands the usual lab tables and "Name: value" lists. It does not read scanned PDFs or photos. |
+| **AI extraction, no paid APIs (advanced option)** | For photos, scans or formats the reader does not know: copy a prompt, paste it with the file into the AI chat you already use, paste the answer back, review the same preview and confirm. The app never sends anything to an AI service. |
 | **Multiple pets** | Dogs, cats, birds, rabbits, rodents, ferrets, reptiles and other species. |
 | **Caregivers** | Invite other people to care for the same pet with an invite link. Whoever creates the pet is its owner (see [Roles](#roles)). |
 | **Accounts** | Sign up and sign in with email and password, password reset and change, and optional two-step verification with an authenticator app (see [Your account](#your-account)). |
@@ -349,7 +350,7 @@ src/
   lib/
     supabase/       browser and server clients, env validation, database types
     i18n/           all UI strings (es, en)
-    extraction/     AI prompt, tolerant parser, result validation
+    extraction/     PDF reader (pdf/), AI prompt, tolerant parser, result validation
     medications/ studies/ documents/ pets/ auth/
   proxy.ts          refreshes the Supabase session and protects private routes
 supabase/
@@ -396,6 +397,7 @@ where user_id = (select id from auth.users where email = 'person@example.com');
   migration `0012`): a stolen password is not enough, even calling the Supabase API directly.
 - **No telemetry.** The app collects no analytics and sends data nowhere except your own Supabase
   project.
+- **Local PDF reading.** The PDF text is read on your server with pdf.js; it never leaves for another service.
 - **Manual AI extraction.** You copy and paste, so you decide what to share and with which AI, and
   you review everything before it is saved.
 

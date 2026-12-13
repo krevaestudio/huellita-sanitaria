@@ -126,6 +126,7 @@ async function DocumentDetail({ params }: Pick<PageProps<"/documents/[id]">, "pa
           <ExtractionPanel
             key={doc.id}
             documentId={doc.id}
+            isPdf={doc.mime_type === "application/pdf"}
             prompt={buildExtractionPrompt({
               title: doc.title,
               documentDate: doc.document_date,

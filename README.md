@@ -60,7 +60,8 @@ su propia base de datos. Sin suscripciones, sin pagos, sin recopilación de dato
 | **Medicación** | Registrar dosis y frecuencia, con todo el historial de cambios y un estado (activo, en pausa, suspendido o finalizado). |
 | **Análisis** | Ver los últimos resultados por panel, con los valores fuera de rango marcados, y la evolución de cada análisis en el tiempo. |
 | **Estudios pendientes** | Anotar los estudios que pidió el veterinario y marcarlos como realizados o cancelados. |
-| **Extracción con IA, sin APIs pagas** | Desde un documento, copias unas instrucciones, las pegas junto con el PDF en el chat de IA que ya usas, pegas la respuesta, revisas una vista previa editable y confirmas. La aplicación nunca envía nada a un servicio de IA. |
+| **Lectura de análisis en PDF, sin IA** | Desde un PDF de laboratorio, Huellita lee el texto en tu propio servidor (valor, unidad, referencia, método y fecha), llena una vista previa editable y calcula si cada valor está bajo, normal o alto. Reconoce las tablas habituales de los laboratorios y las listas "Nombre: valor". No lee PDF escaneados ni fotos. |
+| **Extracción con IA, sin APIs pagas (opción avanzada)** | Para fotos, escaneos o formatos que el lector no conoce: copias unas instrucciones, las pegas junto con el archivo en el chat de IA que ya usas, pegas la respuesta, revisas la misma vista previa y confirmas. La aplicación nunca envía nada a un servicio de IA. |
 | **Varias mascotas** | Perros, gatos, aves, conejos, roedores, hurones, reptiles y otras especies. |
 | **Cuidadores** | Invitar a otras personas a cuidar la misma mascota con un enlace de invitación. Quien crea la mascota es su dueño (ver [Roles](#roles)). |
 | **Cuentas** | Registro e inicio de sesión con correo y contraseña, recuperación y cambio de contraseña, y verificación en dos pasos opcional con una app de autenticación (ver [Tu cuenta](#tu-cuenta)). |
@@ -360,7 +361,7 @@ src/
   lib/
     supabase/       clientes de navegador y servidor, validación de variables, tipos de la base
     i18n/           todos los textos de la interfaz (es, en)
-    extraction/     instrucciones para la IA, lectura tolerante de la respuesta, validación
+    extraction/     lector de PDF (pdf/), instrucciones para la IA, lectura tolerante de la respuesta, validación
     medications/ studies/ documents/ pets/ auth/
   proxy.ts          renueva la sesión de Supabase y protege las rutas privadas
 supabase/
@@ -410,6 +411,7 @@ where user_id = (select id from auth.users where email = 'persona@ejemplo.com');
   a la API de Supabase.
 - **Sin telemetría.** La aplicación no recopila estadísticas ni envía datos a ningún lado salvo a
   tu propio proyecto de Supabase.
+- **Lectura de PDF local.** El texto del PDF se lee en tu servidor con pdf.js; nunca sale hacia otro servicio.
 - **Extracción con IA manual.** Tú copias y pegas, así que decides qué compartir y con qué IA, y
   revisas todo antes de guardarlo.
 
