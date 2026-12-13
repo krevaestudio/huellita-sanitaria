@@ -5,6 +5,19 @@ export function isPetRole(value: unknown): value is PetRole {
   return value === "owner" || value === "caregiver";
 }
 
+/**
+ * What the member list shows: the name with a role badge, or only the role when the member has
+ * no display name (a badge repeating it, or a generic name next to another role, would confuse).
+ */
+export function memberDisplay(
+  displayName: string | null | undefined,
+  role: PetRole,
+  roleLabels: Record<PetRole, string>,
+): { name: string; badge: string | null } {
+  const name = displayName?.trim();
+  return name ? { name, badge: roleLabels[role] } : { name: roleLabels[role], badge: null };
+}
+
 export type MemberErrorKey =
   | "notOwner"
   | "cannotRemoveSelf"

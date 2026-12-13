@@ -126,7 +126,6 @@ export const es = {
       title: "Cuidadores",
       description: "Todas las personas de esta lista pueden ver y editar la historia clínica de esta mascota.",
       you: "Tú",
-      unnamed: "Cuidador",
       loadError: "No se pudieron cargar los cuidadores.",
       createInvite: "Crear enlace de invitación",
       creating: "Creando…",

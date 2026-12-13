@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { isUuid } from "@/lib/documents/metadata";
+import { isPetRole, memberDisplay } from "@/lib/pets/members";
 import { t } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { backLinkClass } from "../../../styles";
@@ -103,14 +104,23 @@ async function Members({
           <ul className="divide-y divide-border">
             {members.map((member) => {
               const self = member.user_id === userId;
+              const shown = memberDisplay(member.display_name, isPetRole(member.role) ? member.role : "caregiver", {
+                owner: m.ownerBadge,
+                caregiver: m.caregiverBadge,
+              });
               return (
                 <li key={member.user_id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-foreground">
                   <span>
-                    {member.display_name || m.unnamed}
-                    {self && <span className="text-sm text-muted"> ({m.you})</span>}{" "}
-                    <span className="ml-1 rounded-full border border-border px-2 py-0.5 text-xs text-muted">
-                      {member.role === "owner" ? m.ownerBadge : m.caregiverBadge}
-                    </span>
+                    {shown.name}
+                    {self && <span className="text-sm text-muted"> ({m.you})</span>}
+                    {shown.badge && (
+                      <>
+                        {" "}
+                        <span className="ml-1 rounded-full border border-border px-2 py-0.5 text-xs text-muted">
+                          {shown.badge}
+                        </span>
+                      </>
+                    )}
                   </span>
                   {isOwner && !self && (
                     <span className="flex flex-wrap gap-2">

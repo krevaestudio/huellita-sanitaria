@@ -122,7 +122,6 @@ export const en = {
       title: "Caregivers",
       description: "Everyone listed here can see and edit this pet's records.",
       you: "You",
-      unnamed: "Caregiver",
       loadError: "Could not load the caregivers.",
       createInvite: "Create invite link",
       creating: "Creating…",

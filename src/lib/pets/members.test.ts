@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPetRole, memberErrorKey } from "./members";
+import { isPetRole, memberDisplay, memberErrorKey } from "./members";
 
 describe("memberErrorKey", () => {
   it.each([
@@ -26,5 +26,19 @@ describe("isPetRole", () => {
     expect(isPetRole("caregiver")).toBe(true);
     expect(isPetRole("admin")).toBe(false);
     expect(isPetRole(null)).toBe(false);
+  });
+});
+
+describe("memberDisplay", () => {
+  const labels = { owner: "Dueño", caregiver: "Cuidador" };
+
+  it("shows only the role when the member has no name", () => {
+    expect(memberDisplay(null, "owner", labels)).toEqual({ name: "Dueño", badge: null });
+    expect(memberDisplay("  ", "caregiver", labels)).toEqual({ name: "Cuidador", badge: null });
+  });
+
+  it("shows the name with the role badge when the member has a name", () => {
+    expect(memberDisplay("Ana", "owner", labels)).toEqual({ name: "Ana", badge: "Dueño" });
+    expect(memberDisplay("Luis", "caregiver", labels)).toEqual({ name: "Luis", badge: "Cuidador" });
   });
 });
