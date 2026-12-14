@@ -13,7 +13,7 @@ Branches: `feat/editions` (from main f454f73, main-side work), `shelters` (from 
 - S8 (assumption, proposed earlier, not objected) Shelter features: organizations with roles (admin, vet, volunteer); a pet belongs to a person or to an organization; multi-animal list with search, statuses (available, in foster care, adopted), intake date and microchip; adoption moves the animal to the adopter's account with its full history; platform admins approve each new shelter; per-organization storage limit.
 
 ## Tasks
-- [ ] T1 S1, S7 `feat/editions`: optional donate link (`NEXT_PUBLIC_DONATE_URL`) on About; About copy no longer says "sin pagos"; README es/en editions section + env var — inline
+- [x] T1 S1, S7 `feat/editions`: optional donate link (`NEXT_PUBLIC_DONATE_URL`) on About; About copy no longer says "sin pagos"; README es/en editions section + env var — inline — RED then GREEN — 1adeef5 (on main, pushed)
 - [ ] T2 S6 `shelters`: platform admins (table, `is_platform_admin()` helper, pgTAP) — inline — Risk: item 2
 - [ ] T3 S3-S6 `shelters`: donation ledger table (public read, admin write) + pgTAP; public /donate page with 70/30 split and ledger; admin panel to add/edit/delete entries; i18n es/en — inline — Risk: item 2
 - [ ] T4 S2, S8 `shelters`: organizations, members and roles, pets.org_id, access = pet member or org member; approval state; pgTAP — inline — Risk: items 1, 2
@@ -31,3 +31,8 @@ Route evidence: no writer trigger (units depend on each other: T3-T7 build on T2
 - L3 (2026-12-13, user) "manual"
 - L4 Repo map: no platform-admin concept exists; access is pet-scoped via is_pet_member/is_pet_owner (0012:46-70); app_settings (0007) is the only instance config; About copy (es.ts:24) says "sin pagos, sin recopilación de datos".
 - L5 Next: T1.
+- L6 T1 done (RED: 3 resolveDonateUrl tests failed; GREEN: 425 pass, lint, build with the donate link rendered). Native review assessed high (review_due); consent prompt answered with a different request, so T1 was not reviewed natively.
+- L7 (2026-12-13, user) "esta vez, quiero que gentle-ai no solamente analice este cambio, sino que analice todo el proyecto, todo el avance" -> native review only covers a diff; ran judgment-day on the whole repo at ef05d69 instead (user: "si, corre judgment-day sobre todo el proyecto"). Verdict APPROVED, no CRITICAL; 4 WARNINGs confirmed by both judges.
+- L8 (2026-12-13, user) "si, arregla los 4 y después guarda en engram" -> fixed on fix/judgment-day-findings: 8cb23e4 (0013 list_pet_members, owner sees member emails), a218b7f (deletePet order + paginated listing), d018d01 (README corrections). pnpm test 425, pgTAP 273 pass. Scoped re-judgment APPROVED (one single-judge WARNING kept as info: partial deletePet failure loses documents but is retryable). Side effect: supabase db reset wiped the local test accounts in usuarios.txt.
+- L9 (2026-12-14, user) "hace merge y push de todo lo que hicimos. Y guarda los avances en engram" -> fast-forwarded main to the fixes, rebased feat/editions on it (T1 is now 1adeef5), fast-forwarded main, checks green (428 vitest, 273 pgTAP, tsc, lint), pushed main f454f73..1adeef5.
+- L10 Next: T2 on a new branch `shelters` from main.
