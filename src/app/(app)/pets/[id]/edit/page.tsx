@@ -79,12 +79,9 @@ async function Members({
   userId: string;
   supabase: Awaited<ReturnType<typeof createClient>>;
 }) {
-  // RLS lets members read their pets' memberships. Emails live in auth.users and are not exposed.
-  const { data: members, error } = await supabase
-    .from("pet_members")
-    .select("user_id, display_name, role")
-    .eq("pet_id", petId)
-    .order("created_at");
+  // Owners see each member's display name or account email, so they can tell caregivers apart
+  // before transferring or removing; caregivers never get other members' emails (0013).
+  const { data: members, error } = await supabase.rpc("list_pet_members", { p_pet: petId });
   if (error) console.error("Failed to load pet members", petId, errorSummary(error));
 
   const isOwner = members?.some((member) => member.user_id === userId && member.role === "owner") ?? false;
@@ -104,7 +101,7 @@ async function Members({
           <ul className="divide-y divide-border">
             {members.map((member) => {
               const self = member.user_id === userId;
-              const shown = memberDisplay(member.display_name, isPetRole(member.role) ? member.role : "caregiver", {
+              const shown = memberDisplay(member.label, isPetRole(member.role) ? member.role : "caregiver", {
                 owner: m.ownerBadge,
                 caregiver: m.caregiverBadge,
               });

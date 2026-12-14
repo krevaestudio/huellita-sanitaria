@@ -631,6 +631,14 @@ export type Database = {
         Args: { p_pet_id: string };
         Returns: undefined;
       };
+      list_pet_members: {
+        Args: { p_pet: string };
+        Returns: {
+          user_id: string;
+          role: string;
+          label: string | null;
+        }[];
+      };
       remove_pet_member: {
         Args: { p_pet_id: string; p_user_id: string };
         Returns: undefined;
