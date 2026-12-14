@@ -19,6 +19,7 @@
 ## Contents
 
 - [About](#about)
+- [Editions](#editions)
 - [Features](#features)
 - [Stack](#stack)
 - [Quick start (local)](#quick-start-local)
@@ -43,13 +44,35 @@ place and know, at every vet visit, what had happened and what came next.
 
 Duque is gone, but what we learned caring for him can help others going through the same. That is
 why the code is open: anyone can run their own copy with their own database. No subscriptions, no
-payments, no data collection.
+required payments, no data collection.
 
 <p align="center">
   <img src="public/duque.webp" alt="Duque, a white toy poodle, sleeping curled up on a blanket" width="240">
 </p>
 
 > *For Duque, who taught us the true meaning of pure love and to care with patience.*
+
+## Editions
+
+The code comes in two editions, each on its own branch. Pick the one to copy based on who will use it.
+
+| Edition | Branch | For whom | What it includes |
+| --- | --- | --- | --- |
+| **Individuals** | `main` | People and families caring for their pets. | Everything in [Features](#features). |
+| **Shelters and rescuers** | `shelters` | One installation shared by shelters, rescuers and individuals. | Everything in `main`, plus organizations with their team, a list for many animals, adoptions and a donations page with a public ledger. *In progress.* |
+
+The shelters edition **adds** features and does not replace personal accounts. On the same
+installation a shelter can sign up with its whole team, and so can a person who cares for their
+poodle with their partner.
+
+To copy an edition, clone its branch:
+
+```bash
+git clone --branch main https://github.com/krevaestudio/huellita-sanitaria      # individuals
+git clone --branch shelters https://github.com/krevaestudio/huellita-sanitaria  # shelters and rescuers
+```
+
+Changes always flow from `main` into `shelters`, never the other way around.
 
 ## Features
 
@@ -136,6 +159,7 @@ the migrations (local data is deleted).
 | `NEXT_PUBLIC_SOURCE_URL` | No | Public URL of the source code of *your* installation, linked from the About page. Must start with `http://` or `https://`. Default: the original repository. Set it if you run a modified version. |
 | `NEXT_PUBLIC_SITE_URL` | Yes, in production | Public origin of your app, for example `https://your-app.vercel.app`, used to build invite links. Must be a bare `http(s)` origin (no path); a trailing slash is ignored. Unset or invalid: links use the request's `Host`/`X-Forwarded-*` headers. |
 | `NEXT_PUBLIC_APP_TIME_ZONE` | No | IANA time zone for "today" (current regimens, dates), for example `Europe/Madrid`. Unset or invalid: `America/Argentina/Buenos_Aires`. |
+| `NEXT_PUBLIC_DONATE_URL` | No | Donate link for *your* installation (Cafecito, Mercado Pago, Ko-fi…), shown on the About page. Must start with `http://` or `https://`. Unset or invalid: no donate link is shown. |
 
 `NEXT_PUBLIC_*` values are inlined at build time: rebuild or redeploy after changing them. Both
 Supabase values are safe in the browser because Row Level Security controls access. The app never

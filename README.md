@@ -19,6 +19,7 @@
 ## Contenido
 
 - [Acerca de](#acerca-de)
+- [Ediciones](#ediciones)
 - [Funcionalidades](#funcionalidades)
 - [Tecnologías](#tecnologías)
 - [Inicio rápido (local)](#inicio-rápido-local)
@@ -44,13 +45,35 @@ hacer.
 
 Duque ya no está, pero lo que aprendimos cuidándolo puede servirle a otras personas que están
 pasando por lo mismo. Por eso el código es abierto: cualquiera puede instalar su propia copia con
-su propia base de datos. Sin suscripciones, sin pagos, sin recopilación de datos.
+su propia base de datos. Sin suscripciones, sin pagos obligatorios, sin recopilación de datos.
 
 <p align="center">
   <img src="public/duque.webp" alt="Duque, un caniche toy blanco, durmiendo acurrucado sobre una manta" width="240">
 </p>
 
 > *Para Duque, que nos enseñó el verdadero significado del amor puro y a cuidar con paciencia.*
+
+## Ediciones
+
+El código tiene dos ediciones, cada una en su propia rama. Elige cuál copiar según quién la va a usar.
+
+| Edición | Rama | Para quién | Qué trae |
+| --- | --- | --- | --- |
+| **Personas** | `main` | Personas y familias que cuidan a sus mascotas. | Todo lo de [Funcionalidades](#funcionalidades). |
+| **Refugios y rescatistas** | `shelters` | Una instalación compartida por refugios, rescatistas y personas. | Todo lo de `main`, más organizaciones con su equipo, listado de muchos animales, adopciones y una página de donaciones con registro público. *En desarrollo.* |
+
+La edición para refugios **suma** funciones y no reemplaza a las cuentas personales. En la misma
+instalación se puede registrar un refugio con todo su equipo y también una persona que cuida a su
+caniche con su pareja.
+
+Para copiar una edición, clona su rama:
+
+```bash
+git clone --branch main https://github.com/krevaestudio/huellita-sanitaria      # personas
+git clone --branch shelters https://github.com/krevaestudio/huellita-sanitaria  # refugios y rescatistas
+```
+
+Los cambios de `main` se pasan siempre a `shelters`, nunca al revés.
 
 ## Funcionalidades
 
@@ -137,6 +160,7 @@ migraciones (se borran los datos locales).
 | `NEXT_PUBLIC_SOURCE_URL` | No | URL pública del código fuente de *tu* instalación, enlazada desde la página Acerca de. Debe empezar con `http://` o `https://`. Por defecto: el repositorio original. Configúrala si usas una versión modificada. |
 | `NEXT_PUBLIC_SITE_URL` | En producción, sí | Origen público de tu app, por ejemplo `https://tu-app.vercel.app`, con el que se arman los enlaces de invitación. Debe ser un origen `http(s)` sin ruta; la barra final se ignora. Sin valor o inválida: los enlaces usan los encabezados `Host`/`X-Forwarded-*` del pedido. |
 | `NEXT_PUBLIC_APP_TIME_ZONE` | No | Zona horaria IANA para "hoy" (tratamientos vigentes, fechas), por ejemplo `America/Mexico_City`. Sin valor o inválida: `America/Argentina/Buenos_Aires`. |
+| `NEXT_PUBLIC_DONATE_URL` | No | Enlace para donar a *tu* instalación (Cafecito, Mercado Pago, Ko-fi…), que se muestra en la página Acerca de. Debe empezar con `http://` o `https://`. Sin valor o inválida: no se muestra ningún enlace para donar. |
 
 Los valores `NEXT_PUBLIC_*` se incluyen al compilar: vuelve a compilar o publicar después de
 cambiarlos. Los dos valores de Supabase pueden estar en el navegador porque la seguridad por fila

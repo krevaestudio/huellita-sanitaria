@@ -17,7 +17,7 @@ export const en = {
       },
       {
         heading: "Why it is free",
-        body: "Duque is gone, but what we learned caring for him can help others going through the same. That is why the code is open: anyone can copy it, make their own version, install it on a server and use their own database to run a version of their own. No subscriptions, no payments, no data collection. Huellita Sanitaria is free.",
+        body: "Duque is gone, but what we learned caring for him can help others going through the same. That is why the code is open: anyone can copy it, make their own version, install it on a server and use their own database to run a version of their own. No subscriptions, no required payments, no data collection. Huellita Sanitaria is free.",
       },
       {
         heading: "License and copies",
@@ -29,6 +29,7 @@ export const en = {
       original: "Original project",
       source: "Source code of this installation",
       license: "AGPL-3.0 license",
+      donate: "Donate to the project",
       newTab: "(opens in a new tab)",
     },
     photoAlt: "Duque, a white toy poodle, sleeping curled up on a blanket",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LICENSE_URL, ORIGINAL_REPO_URL, resolveSourceUrl } from "./project";
+import { LICENSE_URL, ORIGINAL_REPO_URL, resolveDonateUrl, resolveSourceUrl } from "./project";
 
 describe("project links", () => {
   it("points the license link at the LICENSE file of the original repository", () => {
@@ -35,5 +35,24 @@ describe("resolveSourceUrl", () => {
   it("falls back for values that are not URLs", () => {
     expect(resolveSourceUrl("not a url")).toBe(ORIGINAL_REPO_URL);
     expect(resolveSourceUrl("github.com/me/fork")).toBe(ORIGINAL_REPO_URL);
+  });
+});
+
+describe("resolveDonateUrl", () => {
+  it("returns null when unset, empty or blank, so no donate link is shown", () => {
+    expect(resolveDonateUrl(undefined)).toBeNull();
+    expect(resolveDonateUrl("")).toBeNull();
+    expect(resolveDonateUrl("   ")).toBeNull();
+  });
+
+  it("uses a valid http(s) URL and trims surrounding whitespace", () => {
+    expect(resolveDonateUrl("https://cafecito.app/huellita")).toBe("https://cafecito.app/huellita");
+    expect(resolveDonateUrl("  http://example.com/donate  ")).toBe("http://example.com/donate");
+  });
+
+  it("returns null for non-http schemes and values that are not URLs", () => {
+    expect(resolveDonateUrl("javascript:alert(1)")).toBeNull();
+    expect(resolveDonateUrl("data:text/html,hi")).toBeNull();
+    expect(resolveDonateUrl("cafecito.app/huellita")).toBeNull();
   });
 });

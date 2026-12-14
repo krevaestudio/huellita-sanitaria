@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { t } from "@/lib/i18n";
-import { LICENSE_URL, ORIGINAL_REPO_URL, resolveSourceUrl } from "@/lib/project";
+import { LICENSE_URL, ORIGINAL_REPO_URL, resolveDonateUrl, resolveSourceUrl } from "@/lib/project";
 
 const a = t.about;
 
@@ -13,11 +13,13 @@ export const metadata: Metadata = {
 
 // Literal reference so Next.js inlines the value at build time.
 const sourceUrl = resolveSourceUrl(process.env.NEXT_PUBLIC_SOURCE_URL);
+const donateUrl = resolveDonateUrl(process.env.NEXT_PUBLIC_DONATE_URL);
 
 const projectLinks = [
   { href: ORIGINAL_REPO_URL, label: a.links.original },
   { href: sourceUrl, label: a.links.source },
   { href: LICENSE_URL, label: a.links.license },
+  ...(donateUrl ? [{ href: donateUrl, label: a.links.donate }] : []),
 ];
 
 /** Public page with the project's story. Open to everyone, signed in or not. */

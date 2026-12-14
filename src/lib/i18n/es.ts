@@ -21,7 +21,7 @@ export const es = {
       },
       {
         heading: "Por qué es libre",
-        body: "Duque ya no está, pero lo que aprendimos cuidándolo puede servirle a otras personas que están pasando por lo mismo. Por eso el código es abierto: cualquiera puede copiarlo, hacer su propia versión, instalarlo en un servidor y usar su propia base de datos para tener una versión propia. Sin suscripciones, sin pagos, sin recopilación de datos. Huellita Sanitaria es libre.",
+        body: "Duque ya no está, pero lo que aprendimos cuidándolo puede servirle a otras personas que están pasando por lo mismo. Por eso el código es abierto: cualquiera puede copiarlo, hacer su propia versión, instalarlo en un servidor y usar su propia base de datos para tener una versión propia. Sin suscripciones, sin pagos obligatorios, sin recopilación de datos. Huellita Sanitaria es libre.",
       },
       {
         heading: "Licencia y copias",
@@ -33,6 +33,7 @@ export const es = {
       original: "Proyecto original",
       source: "Código fuente de esta instalación",
       license: "Licencia AGPL-3.0",
+      donate: "Donar al proyecto",
       newTab: "(se abre en una pestaña nueva)",
     },
     photoAlt: "Duque, un caniche toy blanco, durmiendo acurrucado sobre una manta",
