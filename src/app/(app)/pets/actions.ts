@@ -7,6 +7,7 @@ import { isUuid } from "@/lib/documents/metadata";
 import { t } from "@/lib/i18n";
 import { setCurrentPetCookie } from "@/lib/pet";
 import { parsePetForm } from "@/lib/pets/form";
+import { FOLDER_PAGE_SIZE, listFolderPaths } from "@/lib/pets/delete";
 import { inviteOrigin, inviteUrl } from "@/lib/pets/invites";
 import { memberErrorKey } from "@/lib/pets/members";
 import { createClient } from "@/lib/supabase/server";
@@ -172,8 +173,10 @@ export async function leavePet(petId: string): Promise<MemberActionResult> {
 }
 
 /**
- * Owner deletes the pet. Storage objects go first: once the pet row is gone, storage RLS no
- * longer lets anyone reach its folder. The row delete cascades to records, members and invites.
+ * Owner deletes the pet. Storage RLS only reaches the pet folder while the pet row exists, so
+ * the order is: document rows, then files, then the pet. A failure at any step leaves no row
+ * pointing at a missing file, and retrying finishes the job because the folder is still reachable.
+ * The pet delete cascades to the remaining records, members and invites.
  */
 export async function deletePet(petId: string): Promise<MemberActionResult> {
   if (!isUuid(petId)) return { ok: false, error: memberErrors.failed };
@@ -183,21 +186,26 @@ export async function deletePet(petId: string): Promise<MemberActionResult> {
   if (ownerError) return memberFailure("Failed to check pet owner", petId, ownerError);
   if (!isOwner) return { ok: false, error: memberErrors.notOwner };
 
-  const [{ data: docs, error: docsError }, { data: listed, error: listError }] = await Promise.all([
-    supabase.from("documents").select("storage_path").eq("pet_id", petId),
-    // Also catches objects whose row insert failed (orphans) in the pet folder.
-    supabase.storage.from("documents").list(petId, { limit: 1000 }),
-  ]);
-  if (docsError || listError) {
-    console.error("Failed to list pet files before delete", petId, errorSummary(docsError ?? listError));
+  // Also catches objects whose row insert failed (orphans) in the pet folder.
+  const bucket = supabase.storage.from("documents");
+  const listed = await listFolderPaths(petId, (offset) =>
+    bucket.list(petId, { limit: FOLDER_PAGE_SIZE, offset, sortBy: { column: "name", order: "asc" } }),
+  );
+  if (listed.error) {
+    console.error("Failed to list pet files before delete", petId, errorSummary(listed.error));
     return { ok: false, error: memberErrors.failed };
   }
-  const paths = new Set([
-    ...(docs ?? []).map((doc) => doc.storage_path),
-    ...(listed ?? []).filter((item) => item.id).map((item) => `${petId}/${item.name}`),
-  ]);
-  if (paths.size > 0) {
-    const { error: removeError } = await supabase.storage.from("documents").remove([...paths]);
+
+  const { data: docs, error: docsError } = await supabase
+    .from("documents")
+    .delete()
+    .eq("pet_id", petId)
+    .select("storage_path");
+  if (docsError) return memberFailure("Failed to delete pet documents", petId, docsError);
+
+  const paths = [...new Set([...(docs ?? []).map((doc) => doc.storage_path), ...listed.paths])];
+  for (let i = 0; i < paths.length; i += FOLDER_PAGE_SIZE) {
+    const { error: removeError } = await bucket.remove(paths.slice(i, i + FOLDER_PAGE_SIZE));
     if (removeError) {
       console.error("Failed to remove pet files", petId, errorSummary(removeError));
       return { ok: false, error: memberErrors.failed };
