@@ -163,6 +163,10 @@ Todo se gestiona desde la página de edición de la mascota. Las reglas viven en
 que existían antes de `0009`, el primer cuidador registrado pasó a ser el dueño. Si se borra la
 cuenta del dueño, el cuidador más antiguo pasa a serlo.
 
+En la lista de personas, el dueño ve el email de la cuenta de cada cuidador, para distinguirlos
+antes de transferir la titularidad o quitar a alguien. Los cuidadores no ven los emails de las
+demás personas (función `list_pet_members`, migración `0013`).
+
 Ojo: un cuidador puede editar **y eliminar** cualquier registro o documento de la mascota (y su
 archivo). Invita solo a personas de confianza.
 
@@ -187,8 +191,8 @@ edición de la mascota, en **Ver historial de cambios** (los últimos 200 cambio
 | `open` | Cualquier persona que llegue a tu URL. |
 | `invite_only` | Solo quien abre un enlace de invitación válido (sin usar, sin revocar y sin vencer) y se registra desde él. **Excepción:** mientras la instalación no tenga ninguna cuenta, la primera persona puede registrarse sin invitación (para crear tu propia cuenta). |
 
-El modo se guarda en la base de datos (`public.app_settings`, migraciones `0007`, `0008` y `0009`). La fila
-que crea `0007` empieza en `open`; desde `0009` el valor por defecto de la columna es `invite_only`. Supabase Auth lo
+El modo se guarda en la base de datos (`public.app_settings`, migraciones `0007`, `0008` y `0009`). Las
+instalaciones nuevas empiezan en `invite_only`. Supabase Auth lo
 hace cumplir con el hook de Postgres `public.hook_before_user_created` ("before user created"),
 así que las llamadas directas a la API de Auth no pueden saltarlo. Cámbialo con SQL (editor SQL
 de Supabase, o `psql` en local):
@@ -254,7 +258,7 @@ Elige una opción:
 | Opción | Cómo |
 | --- | --- |
 | **CLI (recomendada)** | `npx supabase link --project-ref <tu-project-ref>` y luego `npx supabase db push` |
-| **Editor SQL** | Ejecuta cada archivo de `supabase/migrations/` en orden (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`, `0011`, `0012`; la `0003` no existe). |
+| **Editor SQL** | Ejecuta cada archivo de `supabase/migrations/` en orden (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`, `0011`, `0012`, `0013`; la `0003` no existe). |
 
 Las migraciones crean las tablas, las políticas de RLS, el bucket privado `documents` y la
 configuración del modo de registro con la función de su hook.
@@ -269,7 +273,7 @@ En Authentication → URL Configuration:
   las usas). Cambia también la plantilla *Confirm signup* (ver
   [Modos de registro](#modos-de-registro)).
 
-**Decide si el registro queda abierto.** En el modo `open` (el de las bases creadas antes de `0009`), *cualquier persona que
+**Decide si el registro queda abierto.** En el modo `open`, *cualquier persona que
 llegue a tu URL puede crear una cuenta*. Solo verá las mascotas que cree o a las que la inviten,
 pero usará tu base de datos y tu almacenamiento. Para una instalación privada, cambia a
 `invite_only` y activa el hook antes de crear tu cuenta: la primera cuenta puede registrarse sin
@@ -303,8 +307,8 @@ Policies/Attack Protection y URL Configuration):
 - [ ] **`NEXT_PUBLIC_SITE_URL`** configurada en Vercel con ese mismo origen (obligatoria en
       producción: sin ella, los enlaces de invitación y de confirmación dependen de los encabezados
       del pedido).
-- [ ] **Modo de registro:** si tu base se creó antes de la migración `0009`, sigue en `open`.
-      Ciérralo en el editor SQL:
+- [ ] **Modo de registro:** las instalaciones nuevas empiezan en `invite_only`. Si lo abriste para
+      crear cuentas, ciérralo en el editor SQL:
       `update public.app_settings set signup_mode = 'invite_only';`
 - [ ] **Plantilla *Confirm signup*** con el enlace basado en `{{ .SiteURL }}` (ver
       [Modos de registro](#modos-de-registro)).
@@ -402,7 +406,10 @@ where user_id = (select id from auth.users where email = 'persona@ejemplo.com');
 - **Almacenamiento privado.** Los documentos se guardan en un bucket privado con las mismas reglas.
 - **Archivos verificados.** Al subir un documento, el servidor lee los primeros bytes y comprueba
   que el contenido coincida con el tipo declarado (PDF, JPG, PNG, WEBP o HEIC); si no, borra el
-  archivo. La vista previa de PDF se muestra en un `iframe` con `sandbox`.
+  archivo. La vista previa de PDF se muestra en un `iframe` sin `sandbox`, porque Chrome no abre su visor
+  de PDF en un marco aislado. Igual queda separada de la app: carga un enlace firmado y de corta
+  duración desde el dominio de Supabase (otro origen, sin acceso a la página), la política de
+  contenido solo permite ese origen en marcos y los archivos subidos no se pueden reemplazar.
 - **Datos coherentes entre mascotas.** La base impide que un registro de una mascota apunte a un
   documento de otra, y la ruta, la mascota y el tipo de un documento no cambian después de subirlo.
 - **Verificación en dos pasos en la base.** Si una cuenta activó la verificación en dos pasos,
@@ -420,7 +427,6 @@ where user_id = (select id from auth.users where email = 'persona@ejemplo.com');
 | Limitación | Detalle |
 | --- | --- |
 | Verificación de archivos solo en la app | La comprobación del contenido de los archivos la hace la app al subirlos; una persona con acceso a la mascota que llame directo a la API de Supabase podría guardar un documento sin pasar por ella (el tipo igual debe estar en la lista permitida). |
-| Registro abierto por defecto | Cambia a `invite_only` (ver [Modos de registro](#modos-de-registro) y [Configura Auth](#3-configura-auth)). |
 | Una zona horaria por instalación | `NEXT_PUBLIC_APP_TIME_ZONE` se aplica a todas las personas y mascotas de la instalación. |
 
 ## Licencia y copias

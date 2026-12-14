@@ -162,6 +162,10 @@ the role, so they cannot be skipped through the API. For pets created before `00
 member became the owner. If the owner's account is deleted, the earliest remaining caregiver
 becomes the owner.
 
+In the member list, the owner sees each caregiver's account email, to tell them apart before
+transferring ownership or removing someone. Caregivers do not see other members' emails
+(`list_pet_members` function, migration `0013`).
+
 Note: a caregiver can edit **and delete** any of the pet's records or documents (and their
 files). Only invite people you trust.
 
@@ -186,8 +190,8 @@ page, under **View change history** (the latest 200 changes).
 | `open` | Anyone who reaches your URL. |
 | `invite_only` | Only people who open a valid invite link (not used, not revoked, not expired) and sign up from it. **Exception:** while the install has no accounts at all, the first person can sign up without an invite (to create your own account). |
 
-The mode lives in the database (`public.app_settings`, migrations `0007`, `0008` and `0009`). The row
-created by `0007` starts as `open`; since `0009` the column default is `invite_only`. Supabase Auth enforces
+The mode lives in the database (`public.app_settings`, migrations `0007`, `0008` and `0009`). New
+installations start as `invite_only`. Supabase Auth enforces
 it with the Postgres auth hook `public.hook_before_user_created` ("before user created"), so
 calls straight to the Auth API cannot skip it. Switch it with SQL (Supabase SQL editor, or
 `psql` locally):
@@ -251,7 +255,7 @@ Pick one:
 | Option | How |
 | --- | --- |
 | **CLI (recommended)** | `npx supabase link --project-ref <your-project-ref>`, then `npx supabase db push` |
-| **SQL editor** | Run each file in `supabase/migrations/` in filename order (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`, `0011`, `0012`; there is no `0003`). |
+| **SQL editor** | Run each file in `supabase/migrations/` in filename order (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`, `0011`, `0012`, `0013`; there is no `0003`). |
 
 The migrations create the tables, the RLS policies, the private `documents` storage bucket and
 the signup mode setting with its auth hook function.
@@ -265,7 +269,7 @@ In Authentication → URL Configuration:
 - **Redirect URLs:** add `https://your-domain/**` (and the same for preview URLs, if you use
   them). Also change the *Confirm signup* template (see [Signup modes](#signup-modes)).
 
-**Decide about open sign-up.** In `open` mode (databases created before `0009`), *anyone who reaches your URL can
+**Decide about open sign-up.** In `open` mode, *anyone who reaches your URL can
 create an account*. They only see the pets they create or are invited to, but they use your
 database and storage. For a private installation, switch to `invite_only` and enable
 the hook before creating your account (the first account can sign up without an invite) (see [Signup modes](#signup-modes)): invited caregivers can
@@ -294,8 +298,8 @@ Protection and URL Configuration):
 - [ ] **Site URL** and **Redirect URLs** set to your real domain (no `localhost`).
 - [ ] **`NEXT_PUBLIC_SITE_URL`** set on Vercel to that same origin (required in production:
       without it, invite and confirmation links depend on request headers).
-- [ ] **Signup mode:** a database created before migration `0009` is still `open`. Close it in
-      the SQL editor:
+- [ ] **Signup mode:** new installations start as `invite_only`. If you opened it to create
+      accounts, close it in the SQL editor:
       `update public.app_settings set signup_mode = 'invite_only';`
 - [ ] ***Confirm signup* template** uses the `{{ .SiteURL }}`-based link (see
       [Signup modes](#signup-modes)).
@@ -389,7 +393,10 @@ where user_id = (select id from auth.users where email = 'person@example.com');
 - **Private storage.** Documents live in a private bucket with the same membership rules.
 - **Verified files.** On upload, the server reads the first bytes and checks that the content
   matches the declared type (PDF, JPG, PNG, WEBP or HEIC); otherwise it deletes the file. PDF
-  previews render in a sandboxed `iframe`.
+  previews render in an `iframe` without `sandbox`, because Chrome does not start its PDF viewer
+  in a sandboxed frame. It stays separate from the app anyway: it loads a short-lived signed URL
+  from the Supabase origin (a different origin, with no access to the page), the content security
+  policy only allows that origin in frames, and uploaded files cannot be overwritten.
 - **Consistent data across pets.** The database stops a record of one pet from pointing at
   another pet's document, and a document's path, pet and type never change after upload.
 - **Two-step verification in the database.** When an account turned on two-step verification,
@@ -406,7 +413,6 @@ where user_id = (select id from auth.users where email = 'person@example.com');
 | Limitation | Detail |
 | --- | --- |
 | File checks only in the app | The app checks file contents on upload; a member of the pet who calls the Supabase API directly could store a document without that check (its type must still be on the allowlist). |
-| Open sign-up by default | Switch to `invite_only` (see [Signup modes](#signup-modes) and [Configure Auth](#3-configure-auth)). |
 | One time zone per installation | `NEXT_PUBLIC_APP_TIME_ZONE` applies to every user and pet of the installation. |
 
 ## License and forks
