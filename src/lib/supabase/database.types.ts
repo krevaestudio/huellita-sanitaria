@@ -51,6 +51,30 @@ export type Database = {
         };
         Relationships: [];
       };
+      organizations: {
+        Row: {
+          id: string;
+          name: string;
+          status: string;
+          created_by: string | null;
+          created_at: string;
+        };
+        // No client writes: create_organization and set_organization_status.
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      organization_members: {
+        Row: {
+          organization_id: string;
+          user_id: string;
+          role: string;
+          created_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       pets: {
         Row: {
           id: string;
@@ -62,6 +86,7 @@ export type Database = {
           weight_kg: number | null;
           notes: string | null;
           created_at: string;
+          organization_id: string | null;
         };
         Insert: {
           id?: string;
@@ -73,6 +98,7 @@ export type Database = {
           weight_kg?: number | null;
           notes?: string | null;
           created_at?: string;
+          organization_id?: string | null;
         };
         Update: {
           id?: string;
@@ -84,6 +110,7 @@ export type Database = {
           weight_kg?: number | null;
           notes?: string | null;
           created_at?: string;
+          organization_id?: string | null;
         };
         Relationships: [];
       };
@@ -653,6 +680,35 @@ export type Database = {
       is_platform_admin: {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
+      };
+      is_org_member: {
+        Args: { target_org: string };
+        Returns: boolean;
+      };
+      is_org_admin: {
+        Args: { target_org: string };
+        Returns: boolean;
+      };
+      create_organization: {
+        Args: { p_name: string };
+        Returns: string;
+      };
+      set_organization_status: {
+        Args: { p_org: string; p_status: string };
+        Returns: undefined;
+      };
+      create_org_pet: {
+        Args: {
+          p_org: string;
+          p_name: string;
+          p_species: string;
+          p_breed?: string | null;
+          p_sex?: string | null;
+          p_birth_date?: string | null;
+          p_weight_kg?: number | null;
+          p_notes?: string | null;
+        };
+        Returns: string;
       };
       mfa_satisfied: {
         Args: Record<PropertyKey, never>;
