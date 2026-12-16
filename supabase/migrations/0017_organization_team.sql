@@ -367,9 +367,11 @@ as $$
   from public.pets p
   join storage.objects o
     on o.bucket_id = 'documents'
-   -- A plain prefix match, served by storage's name_prefix_search index. Uploads of organization
-   -- animals must use the canonical folder (enforce_organization_storage_limit), so 'ABC…' or
-   -- '{abc…}' folders, which try_uuid would also resolve to the pet, never exist for them.
+   -- Prefix match on the canonical folder. Uploads of organization animals must use it
+   -- (enforce_organization_storage_limit), so 'ABC…' or '{abc…}' folders, which try_uuid would
+   -- also resolve to the pet, never exist for them. The pattern is computed per pet, so this scans
+   -- the bucket's objects on each organization upload: fine at shelter scale; if the bucket grows
+   -- large, keep a per-organization usage counter instead.
    and o.name like p.id::text || '/%'
    and o.name is distinct from p_except_name
   where p.organization_id = p_org;
