@@ -7,7 +7,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(34);
+select plan(41);
 
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'platform@example.test'),
@@ -119,6 +119,34 @@ delete from public.pets where id = current_setting('test.pet')::uuid;
 reset role;
 select is((select count(*)::int from public.pets where id = current_setting('test.pet')::uuid), 0,
   'the org admin deletes the animal');
+
+-- Status changes after approval: a rejected (or pending again) organization adds no animals.
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+select throws_ok($$select public.set_organization_status('00000000-0000-0000-0000-000000000000', 'approved')$$,
+  'organization_not_found', 'an unknown organization is reported');
+select public.set_organization_status(current_setting('test.org')::uuid, 'rejected');
+select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', true);
+select throws_ok($$select public.create_org_pet(current_setting('test.org')::uuid, 'Rex', 'dog')$$,
+  'organization_not_approved', 'no animals once the organization is rejected');
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+select public.set_organization_status(current_setting('test.org')::uuid, 'pending');
+select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', true);
+select throws_ok($$select public.create_org_pet(current_setting('test.org')::uuid, 'Rex', 'dog')$$,
+  'organization_not_approved', 'no animals while it is pending again');
+
+-- Clients cannot create an animal inside an organization by writing the table.
+select throws_ok($$insert into public.pets (name, species, organization_id)
+  values ('Colado', 'dog', current_setting('test.org')::uuid)$$, '42501', null,
+  'a member cannot insert an organization animal directly');
+
+-- is_org_admin: admins only, and only with the second factor satisfied.
+select ok(not public.is_org_admin(current_setting('test.org')::uuid), 'a vet is not an org admin');
+select set_config('request.jwt.claims', '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+select ok(public.is_org_admin(current_setting('test.org')::uuid), 'the creator is an org admin');
+select set_config('request.jwt.claims', '{"sub":"44444444-4444-4444-4444-444444444444","role":"authenticated"}', true);
+select ok(not public.is_org_admin(current_setting('test.org')::uuid), 'an outsider is not an org admin');
+reset role;
 
 -- An organization with animals cannot be deleted (its animals would lose every member).
 insert into public.pets (id, name, species, organization_id) values

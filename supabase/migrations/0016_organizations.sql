@@ -36,6 +36,8 @@ create index pets_organization_idx on public.pets (organization_id) where organi
 -- Clients cannot move an animal into or out of an organization: a member could otherwise take an
 -- animal out of its organization, or push a personal pet into someone else's. Only database
 -- functions (security definer, such as the future adoption transfer) may change it.
+-- Inserts need no guard: pets has no insert policy, so clients only create animals through
+-- create_pet and create_org_pet (pinned in 16_organizations.test.sql).
 create or replace function public.pets_organization_immutable()
 returns trigger
 language plpgsql
