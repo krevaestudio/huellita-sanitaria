@@ -26,6 +26,14 @@ function isRealDate(value: string): boolean {
   return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
 }
 
+/**
+ * Table columns for an insert or update. Only these four: created_by and created_at are set by
+ * the database and admins cannot update them (column grant in 0015_donations.sql).
+ */
+export function toDonationRow(value: Donation) {
+  return { donor_name: value.donorName, amount: value.amount, currency: value.currency, donated_on: value.donatedOn };
+}
+
 /** Donation form (`donor_name`, `amount`, `currency`, `donated_on`). A blank name means anonymous. */
 export function parseDonation(data: FormData): { ok: true; value: Donation } | { ok: false; error: DonationError } {
   const name = field(data, "donor_name");

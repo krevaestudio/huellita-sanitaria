@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDonationAmount, formatDonationDate, parseDonation } from "./donation";
+import { formatDonationAmount, formatDonationDate, parseDonation, toDonationRow } from "./donation";
 
 function form(values: Record<string, string>): FormData {
   const data = new FormData();
@@ -59,5 +59,16 @@ describe("formatDonationDate", () => {
   it("shows the calendar date as entered, whatever the server time zone", () => {
     expect(formatDonationDate("2026-12-01", "es")).toBe("1/12/2026");
     expect(formatDonationDate("2026-12-01", "en")).toBe("12/1/2026");
+  });
+});
+
+describe("toDonationRow", () => {
+  it("maps the parsed form to the table columns the admin may write", () => {
+    expect(toDonationRow({ donorName: null, amount: 10.5, currency: "USD", donatedOn: "2026-12-02" })).toEqual({
+      donor_name: null,
+      amount: 10.5,
+      currency: "USD",
+      donated_on: "2026-12-02",
+    });
   });
 });

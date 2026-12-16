@@ -42,13 +42,12 @@ export type Database = {
           donated_on: string;
           created_at?: string;
         };
+        // Column grant: only these four can be updated.
         Update: {
-          id?: string;
           donor_name?: string | null;
           amount?: number;
           currency?: string;
           donated_on?: string;
-          created_at?: string;
         };
         Relationships: [];
       };

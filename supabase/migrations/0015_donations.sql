@@ -13,7 +13,8 @@ create table public.donations (
 );
 create index donations_donated_on_idx on public.donations (donated_on desc, created_at desc);
 
--- created_by is always the admin who added the entry, whatever the client sends.
+-- created_by is always the admin who added the entry, whatever the client sends (and updates
+-- cannot change it, see the column grant below).
 create or replace function public.donations_set_created_by()
 returns trigger
 language plpgsql
@@ -32,7 +33,9 @@ alter table public.donations enable row level security;
 revoke all on table public.donations from anon, authenticated;
 -- Column grant: who entered each donation (created_by) stays private.
 grant select (id, donor_name, amount, currency, donated_on, created_at) on table public.donations to anon, authenticated;
-grant insert, update, delete on table public.donations to authenticated;
+grant insert, delete on table public.donations to authenticated;
+-- Updates touch the entry itself only; created_by and created_at stay as recorded.
+grant update (donor_name, amount, currency, donated_on) on table public.donations to authenticated;
 
 create policy donations_read on public.donations
   for select to anon, authenticated using (true);
