@@ -6,10 +6,10 @@ import type { Database } from "./database.types";
 import { getSupabaseEnv } from "./env";
 
 // `/invite/<token>` is public so a signed-out invitee can reach the sign-in/sign-up links that
-// carry the token back; accepting still requires a session. `/about` is open to everyone.
+// carry the token back; accepting still requires a session. `/about` and `/donate` are open to everyone.
 // `/auth/confirm` verifies email links before any session exists; `/forgot-password` asks for one.
 // `/login/mfa` (under `/login`) is for a signed-in session that still owes the second factor.
-const PUBLIC_PATHS = ["/login", "/signup", "/invite", "/about", "/auth/confirm", "/forgot-password"];
+const PUBLIC_PATHS = ["/login", "/signup", "/invite", "/about", "/donate", "/auth/confirm", "/forgot-password"];
 
 export async function updateSession(request: NextRequest) {
   const { url, publishableKey } = getSupabaseEnv();

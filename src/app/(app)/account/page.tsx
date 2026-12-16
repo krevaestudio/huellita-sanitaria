@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { requireMfaSatisfied } from "@/lib/auth/mfa-server";
@@ -32,6 +33,8 @@ async function Account() {
   // `totp` lists verified factors only.
   const factorId = factors?.totp[0]?.id ?? null;
   const email = typeof claims.claims.email === "string" ? claims.claims.email : "";
+  const { data: isAdmin, error: adminError } = await supabase.rpc("is_platform_admin");
+  if (adminError) console.error("Platform admin check failed", errorSummary(adminError));
 
   return (
     <>
@@ -48,6 +51,14 @@ async function Account() {
         <p className="text-sm text-muted">{a.mfaDescription}</p>
         {error ? <p role="alert" className="text-sm text-danger">{a.mfaErrors.failed}</p> : <MfaSection factorId={factorId} />}
       </div>
+      {isAdmin && (
+        <div className={sectionClass}>
+          <h2 className="text-lg font-semibold text-foreground">{a.adminTitle}</h2>
+          <Link href="/admin/donations" className="inline-flex min-h-11 items-center text-sm font-medium text-accent hover:underline">
+            {a.adminDonations}
+          </Link>
+        </div>
+      )}
     </>
   );
 }

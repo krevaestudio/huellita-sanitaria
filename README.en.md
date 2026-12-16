@@ -26,6 +26,7 @@
 - [Environment variables](#environment-variables)
 - [Roles](#roles)
 - [Signup modes](#signup-modes)
+- [Donations](#donations)
 - [Deploy (Supabase + Vercel)](#deploy-supabase--vercel)
 - [Scripts and tests](#scripts-and-tests)
 - [Project structure](#project-structure)
@@ -59,7 +60,7 @@ The code comes in two editions, each on its own branch. Pick the one to copy bas
 | Edition | Branch | For whom | What it includes |
 | --- | --- | --- | --- |
 | **Individuals** | `main` | People and families caring for their pets. | Everything in [Features](#features). |
-| **Shelters and rescuers** | `shelters` | One installation shared by shelters, rescuers and individuals. | Everything in `main`, plus organizations with their team, a list for many animals, adoptions and a donations page with a public ledger. *In progress.* |
+| **Shelters and rescuers** | `shelters` | One installation shared by shelters, rescuers and individuals. | Everything in `main`, plus organizations with their team, a list for many animals, adoptions and each shelter's own donate link. *In progress.* |
 
 The shelters edition **adds** features and does not replace personal accounts. On the same
 installation a shelter can sign up with its whole team, and so can a person who cares for their
@@ -159,7 +160,7 @@ the migrations (local data is deleted).
 | `NEXT_PUBLIC_SOURCE_URL` | No | Public URL of the source code of *your* installation, linked from the About page. Must start with `http://` or `https://`. Default: the original repository. Set it if you run a modified version. |
 | `NEXT_PUBLIC_SITE_URL` | Yes, in production | Public origin of your app, for example `https://your-app.vercel.app`, used to build invite links. Must be a bare `http(s)` origin (no path); a trailing slash is ignored. Unset or invalid: links use the request's `Host`/`X-Forwarded-*` headers. |
 | `NEXT_PUBLIC_APP_TIME_ZONE` | No | IANA time zone for "today" (current regimens, dates), for example `Europe/Madrid`. Unset or invalid: `America/Argentina/Buenos_Aires`. |
-| `NEXT_PUBLIC_DONATE_URL` | No | Donate link for *your* installation (Cafecito, Mercado Pago, Ko-fi…), shown on the About page. Must start with `http://` or `https://`. Unset or invalid: no donate link is shown. |
+| `NEXT_PUBLIC_DONATE_URL` | No | Donate link for *your* installation (Cafecito, Mercado Pago, Ko-fi…), which turns on the public donations page (see [Donations](#donations)). Must start with `http://` or `https://`. Unset or invalid: no donations page or link. |
 
 `NEXT_PUBLIC_*` values are inlined at build time: rebuild or redeploy after changing them. Both
 Supabase values are safe in the browser because Row Level Security controls access. The app never
@@ -265,6 +266,30 @@ the code on the server (`verifyOtp` with `token_hash`) and then continues where 
 - **Supabase cloud:** after applying the migrations, go to Authentication → Hooks, add a
   *Before User Created* hook, choose *Postgres* and select the function
   `public.hook_before_user_created`. Without the hook, sign-up stays open whatever the mode says.
+
+## Donations
+
+If you set `NEXT_PUBLIC_DONATE_URL`, the installation has a public `/donate` page (linked from
+About): it explains where the money goes, links to the donate page and shows who donated.
+Donations reach *your* account; the split the page shows (70% for a shelter, rescuer or animal
+that needs surgery, 30% to keep the project going) is something you do outside the app. Without
+that variable, the page does not exist.
+
+The donor list is entered by hand. Only **platform admins** write it (migrations `0014` and
+`0015`), from **My account → Manage donations** (`/admin/donations`); anyone can read it, even
+signed out. Leave the name empty unless the donor agreed to show it: it appears as "Anonymous". The
+public list does not show who entered each donation.
+
+There is no screen to name admins: use SQL (Supabase SQL editor, or `psql` locally). If the account
+turned on two-step verification, it only acts as an admin after signing in with the code.
+
+```sql
+insert into public.platform_admins (user_id)
+  select id from auth.users where email = 'you@example.org';
+-- to remove the role:
+delete from public.platform_admins
+  where user_id = (select id from auth.users where email = 'you@example.org');
+```
 
 ## Deploy (Supabase + Vercel)
 

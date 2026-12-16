@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, ExternalLink, Heart } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { LICENSE_URL, ORIGINAL_REPO_URL, resolveDonateUrl, resolveSourceUrl } from "@/lib/project";
 
@@ -19,7 +19,6 @@ const projectLinks = [
   { href: ORIGINAL_REPO_URL, label: a.links.original },
   { href: sourceUrl, label: a.links.source },
   { href: LICENSE_URL, label: a.links.license },
-  ...(donateUrl ? [{ href: donateUrl, label: a.links.donate }] : []),
 ];
 
 /** Public page with the project's story. Open to everyone, signed in or not. */
@@ -63,6 +62,16 @@ export default function AboutPage() {
               </li>
             ))}
           </ul>
+          {/* The donations page explains where the money goes; it exists only with a donate link. */}
+          {donateUrl && (
+            <Link
+              href="/donate"
+              className="-ml-2 mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <Heart aria-hidden focusable="false" size={14} />
+              {a.links.donate}
+            </Link>
+          )}
         </nav>
 
         <footer className="mt-10 border-t border-border pt-8 text-center">

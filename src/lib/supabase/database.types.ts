@@ -24,6 +24,34 @@ export type Database = {
         };
         Relationships: [];
       };
+      // created_by is left out: clients cannot read it (column grant) and a trigger sets it.
+      donations: {
+        Row: {
+          id: string;
+          donor_name: string | null;
+          amount: number;
+          currency: string;
+          donated_on: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          donor_name?: string | null;
+          amount: number;
+          currency: string;
+          donated_on: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          donor_name?: string | null;
+          amount?: number;
+          currency?: string;
+          donated_on?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       pets: {
         Row: {
           id: string;

@@ -26,6 +26,7 @@
 - [Variables de entorno](#variables-de-entorno)
 - [Roles](#roles)
 - [Modos de registro](#modos-de-registro)
+- [Donaciones](#donaciones)
 - [Publicación (Supabase + Vercel)](#publicación-supabase--vercel)
 - [Scripts y pruebas](#scripts-y-pruebas)
 - [Estructura del proyecto](#estructura-del-proyecto)
@@ -60,7 +61,7 @@ El código tiene dos ediciones, cada una en su propia rama. Elige cuál copiar s
 | Edición | Rama | Para quién | Qué trae |
 | --- | --- | --- | --- |
 | **Personas** | `main` | Personas y familias que cuidan a sus mascotas. | Todo lo de [Funcionalidades](#funcionalidades). |
-| **Refugios y rescatistas** | `shelters` | Una instalación compartida por refugios, rescatistas y personas. | Todo lo de `main`, más organizaciones con su equipo, listado de muchos animales, adopciones y una página de donaciones con registro público. *En desarrollo.* |
+| **Refugios y rescatistas** | `shelters` | Una instalación compartida por refugios, rescatistas y personas. | Todo lo de `main`, más organizaciones con su equipo, listado de muchos animales, adopciones y un enlace para donar propio de cada refugio. *En desarrollo.* |
 
 La edición para refugios **suma** funciones y no reemplaza a las cuentas personales. En la misma
 instalación se puede registrar un refugio con todo su equipo y también una persona que cuida a su
@@ -160,7 +161,7 @@ migraciones (se borran los datos locales).
 | `NEXT_PUBLIC_SOURCE_URL` | No | URL pública del código fuente de *tu* instalación, enlazada desde la página Acerca de. Debe empezar con `http://` o `https://`. Por defecto: el repositorio original. Configúrala si usas una versión modificada. |
 | `NEXT_PUBLIC_SITE_URL` | En producción, sí | Origen público de tu app, por ejemplo `https://tu-app.vercel.app`, con el que se arman los enlaces de invitación. Debe ser un origen `http(s)` sin ruta; la barra final se ignora. Sin valor o inválida: los enlaces usan los encabezados `Host`/`X-Forwarded-*` del pedido. |
 | `NEXT_PUBLIC_APP_TIME_ZONE` | No | Zona horaria IANA para "hoy" (tratamientos vigentes, fechas), por ejemplo `America/Mexico_City`. Sin valor o inválida: `America/Argentina/Buenos_Aires`. |
-| `NEXT_PUBLIC_DONATE_URL` | No | Enlace para donar a *tu* instalación (Cafecito, Mercado Pago, Ko-fi…), que se muestra en la página Acerca de. Debe empezar con `http://` o `https://`. Sin valor o inválida: no se muestra ningún enlace para donar. |
+| `NEXT_PUBLIC_DONATE_URL` | No | Enlace para donar a *tu* instalación (Cafecito, Mercado Pago, Ko-fi…), que activa la página pública de donaciones (ver [Donaciones](#donaciones)). Debe empezar con `http://` o `https://`. Sin valor o inválida: no hay página ni enlace para donar. |
 
 Los valores `NEXT_PUBLIC_*` se incluyen al compilar: vuelve a compilar o publicar después de
 cambiarlos. Los dos valores de Supabase pueden estar en el navegador porque la seguridad por fila
@@ -268,6 +269,32 @@ verifica el código (`verifyOtp` con `token_hash`) en el servidor y luego te lle
   agrega un hook *Before User Created*, elige *Postgres* y selecciona la función
   `public.hook_before_user_created`. Sin el hook, el registro queda abierto diga lo que diga el
   modo.
+
+## Donaciones
+
+Si configuras `NEXT_PUBLIC_DONATE_URL`, la instalación tiene una página pública `/donate` (enlazada
+desde Acerca de): explica a dónde va el dinero, lleva al enlace para donar y muestra quiénes
+donaron. Las donaciones llegan a *tu* cuenta; el reparto que muestra la página (70 % para un
+refugio, rescatista o animalito que necesite una cirugía, 30 % para mantener el proyecto) lo haces
+tú por fuera de la app. Sin esa variable, la página no existe.
+
+La lista de donantes se carga a mano. Solo la escriben los **administradores de la plataforma**
+(migraciones `0014` y `0015`), desde **Mi cuenta → Administrar donaciones** (`/admin/donations`);
+cualquiera puede leerla, incluso sin iniciar sesión. Deja el nombre vacío salvo que la persona
+haya aceptado mostrarlo: aparece como "Anónimo". La lista pública no muestra quién cargó cada
+entrada.
+
+No hay pantalla para nombrar administradores: se hace con SQL (editor SQL de Supabase, o `psql` en
+local). Si la cuenta tiene activada la verificación en dos pasos, solo actúa como administradora
+cuando inició sesión con el código.
+
+```sql
+insert into public.platform_admins (user_id)
+  select id from auth.users where email = 'tu@correo.org';
+-- para quitar el rol:
+delete from public.platform_admins
+  where user_id = (select id from auth.users where email = 'tu@correo.org');
+```
 
 ## Publicación (Supabase + Vercel)
 
