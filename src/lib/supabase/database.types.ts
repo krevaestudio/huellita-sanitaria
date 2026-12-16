@@ -623,6 +623,10 @@ export type Database = {
         Args: { target_pet: string };
         Returns: boolean;
       };
+      is_platform_admin: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
       mfa_satisfied: {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
