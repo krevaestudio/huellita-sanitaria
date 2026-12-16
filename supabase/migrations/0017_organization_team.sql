@@ -367,7 +367,8 @@ as $$
   from public.pets p
   join storage.objects o
     on o.bucket_id = 'documents'
-   and o.name like p.id::text || '/%'
+   -- Same resolution as the storage policies (try_uuid), so 'ABC…' or '{abc…}' folders count too.
+   and public.try_uuid((storage.foldername(o.name))[1]) = p.id
    and o.name is distinct from p_except_name
   where p.organization_id = p_org;
 $$;

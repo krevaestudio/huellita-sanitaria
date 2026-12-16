@@ -7,7 +7,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(91);
+select plan(93);
 
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'platform@example.test'),
@@ -308,6 +308,21 @@ select is(public.organization_storage_used(current_setting('test.org')::uuid), 1
 select set_config('request.jwt.claims', '{"sub":"44444444-4444-4444-4444-444444444444","role":"authenticated"}', true);
 select throws_ok($$select public.organization_storage_used(current_setting('test.org')::uuid)$$,
   'not_organization_member', 'an outsider cannot read the used bytes');
+
+-- Regression (verifier T5a): a non-canonical uuid folder (uppercase, braces) still counts against the
+-- limit; storage RLS resolves those names to the same pet with try_uuid.
+reset role;
+insert into public.organizations (id, name, status, storage_limit_bytes) values
+  ('bbbbbbbb-0000-0000-0000-000000000001', 'Case', 'approved', 1000);
+insert into public.pets (id, name, species, organization_id) values
+  ('cccccccc-0000-0000-0000-00000000000a', 'Case pet', 'dog', 'bbbbbbbb-0000-0000-0000-000000000001');
+insert into storage.objects (bucket_id, name, metadata) values
+  ('documents', 'CCCCCCCC-0000-0000-0000-00000000000A/b', '{"size":900}');
+select throws_ok($$insert into storage.objects (bucket_id, name, metadata) values
+  ('documents', '{cccccccc-0000-0000-0000-00000000000a}/d', '{"size":900}')$$,
+  'organization_storage_full', 'a non-canonical uuid folder cannot get around the limit');
+select is(public.organization_storage_bytes('bbbbbbbb-0000-0000-0000-000000000001'), 900::bigint,
+  'files under a non-canonical uuid folder are counted');
 
 select * from finish();
 rollback;
