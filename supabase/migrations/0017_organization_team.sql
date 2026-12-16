@@ -367,8 +367,10 @@ as $$
   from public.pets p
   join storage.objects o
     on o.bucket_id = 'documents'
-   -- Same resolution as the storage policies (try_uuid), so 'ABC…' or '{abc…}' folders count too.
-   and public.try_uuid((storage.foldername(o.name))[1]) = p.id
+   -- A plain prefix match, served by storage's name_prefix_search index. Uploads of organization
+   -- animals must use the canonical folder (enforce_organization_storage_limit), so 'ABC…' or
+   -- '{abc…}' folders, which try_uuid would also resolve to the pet, never exist for them.
+   and o.name like p.id::text || '/%'
    and o.name is distinct from p_except_name
   where p.organization_id = p_org;
 $$;
@@ -412,6 +414,11 @@ begin
   where p.id = public.try_uuid((storage.foldername(new.name))[1]);
   if org is null then
     return new;
+  end if;
+  -- The folder must be the pet id as written by the app (documents.storage_path requires it too);
+  -- otherwise the prefix sum in organization_storage_bytes would not see the file.
+  if (storage.foldername(new.name))[1] is distinct from public.try_uuid((storage.foldername(new.name))[1])::text then
+    raise exception 'invalid_storage_path' using errcode = '22023';
   end if;
   perform pg_advisory_xact_lock(hashtextextended(org::text, 0));
   select o.storage_limit_bytes into org_limit from public.organizations o where o.id = org;
