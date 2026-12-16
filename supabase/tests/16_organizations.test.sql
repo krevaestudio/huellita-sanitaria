@@ -7,7 +7,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(41);
+select plan(43);
 
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'platform@example.test'),
@@ -140,13 +140,26 @@ select throws_ok($$insert into public.pets (name, species, organization_id)
   values ('Colado', 'dog', current_setting('test.org')::uuid)$$, '42501', null,
   'a member cannot insert an organization animal directly');
 
--- is_org_admin: admins only, and only with the second factor satisfied.
+-- is_org_admin: admins only, and (below) only with the second factor satisfied.
 select ok(not public.is_org_admin(current_setting('test.org')::uuid), 'a vet is not an org admin');
 select set_config('request.jwt.claims', '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
 select ok(public.is_org_admin(current_setting('test.org')::uuid), 'the creator is an org admin');
 select set_config('request.jwt.claims', '{"sub":"44444444-4444-4444-4444-444444444444","role":"authenticated"}', true);
 select ok(not public.is_org_admin(current_setting('test.org')::uuid), 'an outsider is not an org admin');
 reset role;
+insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at) values
+  ('dddddddd-dddd-dddd-dddd-dddddddddddd', '22222222-2222-2222-2222-222222222222', 'phone', 'totp',
+   'verified', now(), now());
+set local role authenticated;
+select set_config('request.jwt.claims',
+  '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated","aal":"aal1"}', true);
+select ok(not public.is_org_admin(current_setting('test.org')::uuid), 'aal1: an admin with a second factor is not an org admin yet');
+select set_config('request.jwt.claims',
+  '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated","aal":"aal2"}', true);
+select ok(public.is_org_admin(current_setting('test.org')::uuid), 'aal2: an admin with a second factor is an org admin');
+reset role;
+-- Leave the organization approved, as the earlier tests had it.
+update public.organizations set status = 'approved' where id = current_setting('test.org')::uuid;
 
 -- An organization with animals cannot be deleted (its animals would lose every member).
 insert into public.pets (id, name, species, organization_id) values
