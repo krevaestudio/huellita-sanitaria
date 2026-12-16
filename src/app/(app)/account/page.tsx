@@ -51,12 +51,24 @@ async function Account() {
         <p className="text-sm text-muted">{a.mfaDescription}</p>
         {error ? <p role="alert" className="text-sm text-danger">{a.mfaErrors.failed}</p> : <MfaSection factorId={factorId} />}
       </div>
+      <div className={sectionClass}>
+        <h2 className="text-lg font-semibold text-foreground">{a.organizationsTitle}</h2>
+        <p className="text-sm text-muted">{a.organizationsDescription}</p>
+        <Link href="/organizations" className="inline-flex min-h-11 items-center text-sm font-medium text-accent hover:underline">
+          {a.organizationsLink}
+        </Link>
+      </div>
       {isAdmin && (
         <div className={sectionClass}>
           <h2 className="text-lg font-semibold text-foreground">{a.adminTitle}</h2>
-          <Link href="/admin/donations" className="inline-flex min-h-11 items-center text-sm font-medium text-accent hover:underline">
-            {a.adminDonations}
-          </Link>
+          <div className="flex flex-col">
+            <Link href="/admin/donations" className="inline-flex min-h-11 items-center text-sm font-medium text-accent hover:underline">
+              {a.adminDonations}
+            </Link>
+            <Link href="/admin/organizations" className="inline-flex min-h-11 items-center text-sm font-medium text-accent hover:underline">
+              {a.adminOrganizations}
+            </Link>
+          </div>
         </div>
       )}
     </>

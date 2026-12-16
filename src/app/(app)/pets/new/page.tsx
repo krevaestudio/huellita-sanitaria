@@ -30,6 +30,27 @@ async function NewPet() {
   if (error) console.error("Failed to check existing pets", errorSummary(error));
   const onboarding = !error && existing.length === 0;
 
+  // Animals can also belong to an approved organization the user is a member of (platform admins
+  // read every organization, so the list is limited to the caller's memberships).
+  const { data: memberships, error: membershipError } = await supabase
+    .from("organization_members")
+    .select("organization_id")
+    .eq("user_id", claims.claims.sub);
+  const { data: approved, error: approvedError } = memberships?.length
+    ? await supabase
+        .from("organizations")
+        .select("id, name")
+        .eq("status", "approved")
+        .in(
+          "id",
+          memberships.map((m) => m.organization_id),
+        )
+        .order("name")
+    : { data: [], error: null };
+  if (membershipError || approvedError) {
+    console.error("Failed to load organizations", errorSummary(membershipError ?? approvedError));
+  }
+
   return (
     <>
       {!onboarding && (
@@ -42,7 +63,7 @@ async function NewPet() {
         {onboarding && <p className="mt-1 text-muted">{p.onboardingBody}</p>}
       </header>
       <div className="rounded-xl border border-border bg-surface p-4">
-        <PetForm action={createPet} submitLabel={p.create} pendingLabel={p.creating} />
+        <PetForm action={createPet} submitLabel={p.create} pendingLabel={p.creating} organizations={approved ?? []} />
       </div>
     </>
   );

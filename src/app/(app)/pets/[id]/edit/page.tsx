@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { isUuid } from "@/lib/documents/metadata";
+import { fill } from "@/lib/medications/text";
 import { isPetRole, memberDisplay } from "@/lib/pets/members";
 import { t } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
@@ -41,7 +42,7 @@ async function EditPet({ params }: Pick<PageProps<"/pets/[id]/edit">, "params">)
   // RLS returns only pets the user is a member of.
   const { data: pet, error } = await supabase
     .from("pets")
-    .select("id, name, species, breed, sex, birth_date, weight_kg, notes")
+    .select("id, name, species, breed, sex, birth_date, weight_kg, notes, organization_id")
     .eq("id", id)
     .maybeSingle();
   if (error) {
@@ -65,8 +66,55 @@ async function EditPet({ params }: Pick<PageProps<"/pets/[id]/edit">, "params">)
       <div className="rounded-xl border border-border bg-surface p-4">
         <PetForm action={updatePet.bind(null, pet.id)} defaults={pet} submitLabel={p.save} pendingLabel={p.saving} />
       </div>
-      <Members petId={pet.id} userId={claims.claims.sub} supabase={supabase} />
+      {pet.organization_id ? (
+        <OrganizationPet petId={pet.id} organizationId={pet.organization_id} supabase={supabase} />
+      ) : (
+        <Members petId={pet.id} userId={claims.claims.sub} supabase={supabase} />
+      )}
     </div>
+  );
+}
+
+/**
+ * Animal of an organization: access comes from the organization's team (roles), so there is no
+ * personal caregiver list, leave, invite or transfer (those RPCs need a personal owner row).
+ * Owner powers (activity log, delete) come from is_pet_owner, which also covers organization admins.
+ */
+async function OrganizationPet({
+  petId,
+  organizationId,
+  supabase,
+}: {
+  petId: string;
+  organizationId: string;
+  supabase: Awaited<ReturnType<typeof createClient>>;
+}) {
+  const [{ data: organization, error }, { data: isOwner, error: ownerError }] = await Promise.all([
+    supabase.from("organizations").select("name").eq("id", organizationId).maybeSingle(),
+    supabase.rpc("is_pet_owner", { target_pet: petId }),
+  ]);
+  if (error) console.error("Failed to load pet organization", petId, errorSummary(error));
+  if (ownerError) console.error("Failed to check pet owner", petId, errorSummary(ownerError));
+
+  return (
+    <>
+      <section aria-labelledby="pet-organization-title" className="space-y-3 rounded-xl border border-border bg-surface p-4">
+        <h2 id="pet-organization-title" className="text-lg font-semibold text-foreground">
+          {p.organization.title}
+        </h2>
+        {organization && <p className="text-foreground">{fill(p.organization.belongsTo, { name: organization.name })}</p>}
+        <p className="text-sm text-muted">{p.organization.help}</p>
+        {error || ownerError ? (
+          <p role="alert" className="text-sm text-danger">
+            {m.loadError}
+          </p>
+        ) : null}
+        <Link href={`/organizations/${organizationId}`} className="inline-flex min-h-11 items-center font-medium text-accent hover:underline">
+          {p.organization.open}
+        </Link>
+      </section>
+      {isOwner && <OwnerSections petId={petId} />}
+    </>
   );
 }
 
@@ -160,33 +208,38 @@ async function Members({
           )
         )}
       </section>
-      {isOwner && (
-        <section aria-labelledby="pet-activity-title" className="space-y-3 rounded-xl border border-border bg-surface p-4">
-          <h2 id="pet-activity-title" className="text-lg font-semibold text-foreground">
-            {t.activity.sectionTitle}
-          </h2>
-          <p className="text-sm text-muted">{t.activity.sectionHelp}</p>
-          <Link href={`/pets/${petId}/activity`} className="inline-flex min-h-11 items-center font-medium text-accent hover:underline">
-            {t.activity.link}
-          </Link>
-        </section>
-      )}
-      {isOwner && (
-        <section aria-labelledby="pet-danger-title" className="space-y-3 rounded-xl border border-danger bg-surface p-4">
-          <h2 id="pet-danger-title" className="text-lg font-semibold text-foreground">
-            {m.dangerTitle}
-          </h2>
-          <p className="text-sm text-muted">{m.deleteHelp}</p>
-          <ConfirmAction
-            label={m.deletePet}
-            question={m.deleteHelp}
-            confirmLabel={m.deleteConfirm}
-            pendingLabel={m.deleting}
-            action={deletePet.bind(null, petId)}
-            variant="button"
-          />
-        </section>
-      )}
+      {isOwner && <OwnerSections petId={petId} />}
+    </>
+  );
+}
+
+/** Activity log and delete, for whoever has owner powers over the pet (see is_pet_owner). */
+function OwnerSections({ petId }: { petId: string }) {
+  return (
+    <>
+      <section aria-labelledby="pet-activity-title" className="space-y-3 rounded-xl border border-border bg-surface p-4">
+        <h2 id="pet-activity-title" className="text-lg font-semibold text-foreground">
+          {t.activity.sectionTitle}
+        </h2>
+        <p className="text-sm text-muted">{t.activity.sectionHelp}</p>
+        <Link href={`/pets/${petId}/activity`} className="inline-flex min-h-11 items-center font-medium text-accent hover:underline">
+          {t.activity.link}
+        </Link>
+      </section>
+      <section aria-labelledby="pet-danger-title" className="space-y-3 rounded-xl border border-danger bg-surface p-4">
+        <h2 id="pet-danger-title" className="text-lg font-semibold text-foreground">
+          {m.dangerTitle}
+        </h2>
+        <p className="text-sm text-muted">{m.deleteHelp}</p>
+        <ConfirmAction
+          label={m.deletePet}
+          question={m.deleteHelp}
+          confirmLabel={m.deleteConfirm}
+          pendingLabel={m.deleting}
+          action={deletePet.bind(null, petId)}
+          variant="button"
+        />
+      </section>
     </>
   );
 }

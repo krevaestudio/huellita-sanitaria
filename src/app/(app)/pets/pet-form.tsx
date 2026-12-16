@@ -29,9 +29,11 @@ type Props = {
   defaults?: PetFormDefaults;
   submitLabel: string;
   pendingLabel: string;
+  /** Approved organizations the user belongs to; with any, a "belongs to" choice is offered. */
+  organizations?: { id: string; name: string }[];
 };
 
-export function PetForm({ action, defaults, submitLabel, pendingLabel }: Props) {
+export function PetForm({ action, defaults, submitLabel, pendingLabel, organizations = [] }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useTransientMessage();
@@ -68,6 +70,19 @@ export function PetForm({ action, defaults, submitLabel, pendingLabel }: Props) 
       className="flex flex-col gap-4"
     >
       <fieldset disabled={pending} className="flex flex-col gap-4">
+        {organizations.length > 0 && (
+          <label className={labelClass}>
+            {f.owner}
+            <select name="owner" defaultValue="me" className={inputClass}>
+              <option value="me">{f.ownerMe}</option>
+              {organizations.map((org) => (
+                <option key={org.id} value={org.id}>
+                  {org.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label className={labelClass}>
           {f.name}
           <input name="name" required maxLength={MAX_NAME_LENGTH} defaultValue={defaults?.name ?? ""} className={inputClass} />

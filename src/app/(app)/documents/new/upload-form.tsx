@@ -6,6 +6,7 @@ import { t } from "@/lib/i18n";
 import { parseMetadata } from "@/lib/documents/metadata";
 import { buildStoragePath, titleFromFilename } from "@/lib/documents/sanitize";
 import { FILE_ACCEPT, validateFile } from "@/lib/documents/validation";
+import { isOrganizationStorageError } from "@/lib/organizations/upload-error";
 import { createClient } from "@/lib/supabase/client";
 import { createDocument } from "../actions";
 import { MetadataFields } from "../metadata-fields";
@@ -55,7 +56,8 @@ export function UploadForm({ petId }: { petId: string }) {
         .upload(storagePath, file, { contentType: check.mimeType, upsert: false });
       if (uploadError) {
         console.error("Document upload failed", errorSummary(uploadError));
-        setError(t.documents.errors.uploadFailed);
+        // A full organization quota is raised by the database trigger (0017); say so plainly.
+        setError(isOrganizationStorageError(uploadError) ? t.documents.errors.organizationStorageFull : t.documents.errors.uploadFailed);
         setPending(false);
         return;
       }

@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { isUuid } from "@/lib/documents/metadata";
 import { t } from "@/lib/i18n";
 import { setCurrentPetCookie } from "@/lib/pet";
+import { organizationErrorKey } from "@/lib/organizations/errors";
+import { parseOwnerChoice } from "@/lib/organizations/team";
 import { parsePetForm } from "@/lib/pets/form";
 import { FOLDER_PAGE_SIZE, listFolderPaths } from "@/lib/pets/delete";
 import { inviteOrigin, inviteUrl } from "@/lib/pets/invites";
@@ -21,10 +23,11 @@ export async function createPet(formData: FormData): Promise<PetActionResult> {
   const parsed = parsePetForm(formData);
   if (!parsed.ok) return { ok: false, error: errors[parsed.error] };
   const pet = parsed.value;
+  const owner = parseOwnerChoice(formData.get("owner"));
+  if (!owner.ok) return { ok: false, error: errors.saveFailed };
 
   const supabase = await createClient();
-  // The RPC inserts the pet and the caller's membership in one transaction.
-  const { data: petId, error } = await supabase.rpc("create_pet", {
+  const fields = {
     p_name: pet.name,
     p_species: pet.species,
     p_breed: pet.breed,
@@ -32,8 +35,17 @@ export async function createPet(formData: FormData): Promise<PetActionResult> {
     p_birth_date: pet.birth_date,
     p_weight_kg: pet.weight_kg,
     p_notes: pet.notes,
-  });
+  };
+  // Either RPC inserts the pet (and, for a personal pet, the caller's membership) in one
+  // transaction; an organization animal is reached through the organization's team (0016).
+  const { data: petId, error } = owner.organizationId
+    ? await supabase.rpc("create_org_pet", { p_org: owner.organizationId, ...fields })
+    : await supabase.rpc("create_pet", fields);
   if (error || !petId) {
+    const key = organizationErrorKey(error?.message);
+    if (owner.organizationId && key !== "failed") {
+      return { ok: false, error: t.organizations.errors[key] };
+    }
     console.error("Failed to create pet", errorSummary(error));
     return { ok: false, error: errors.saveFailed };
   }
