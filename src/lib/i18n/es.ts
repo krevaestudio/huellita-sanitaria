@@ -786,7 +786,6 @@ export const es = {
     intro: "Los refugios y rescatistas comparten sus animales con un equipo, cada persona con un rol.",
     empty: "Todavía no formas parte de ninguna organización.",
     create: "Crear una organización",
-    open: "Abrir",
     back: "Volver a organizaciones",
     roleLabel: "Tu rol",
     loadError: "No se pudieron cargar las organizaciones. Intenta recargar la página.",
@@ -825,7 +824,6 @@ export const es = {
       leave: "Salir de esta organización",
       leaveConfirm: "¿Salir de esta organización? Perderás el acceso a sus animales.",
       leaving: "Saliendo…",
-      loadError: "No se pudo cargar el equipo.",
     },
     invites: {
       title: "Invitaciones",
@@ -835,6 +833,7 @@ export const es = {
       creating: "Creando…",
       linkLabel: "Enlace de invitación",
       linkHelp: "Comparte este enlace con la persona que quieres agregar. Sirve una sola vez y vence el {date}.",
+      linkHelpNoDate: "Comparte este enlace con la persona que quieres agregar. Sirve una sola vez y vence en 7 días.",
       copy: "Copiar enlace",
       copied: "Enlace copiado.",
       copyFailed: "No se pudo copiar. Selecciona el enlace y cópialo manualmente.",
@@ -850,7 +849,6 @@ export const es = {
     donation: {
       title: "Enlace de donación",
       description: "Un enlace (por ejemplo de Mercado Pago) o un alias bancario donde se puede ayudar a esta organización. La plataforma no registra donaciones.",
-      shown: "Lo ve todo el equipo.",
       none: "Todavía no hay un enlace de donación.",
       label: "Enlace o alias bancario",
       hint: "Un enlace que empiece con http:// o https://, o un alias como mi.refugio.alias. Déjalo vacío para quitarlo. Hasta 200 caracteres.",

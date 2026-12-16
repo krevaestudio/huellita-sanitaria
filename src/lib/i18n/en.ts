@@ -782,7 +782,6 @@ export const en = {
     intro: "Shelters and rescuers share their animals with a team, each person with a role.",
     empty: "You are not part of any organization yet.",
     create: "Create an organization",
-    open: "Open",
     back: "Back to organizations",
     roleLabel: "Your role",
     loadError: "Could not load the organizations. Try reloading the page.",
@@ -821,7 +820,6 @@ export const en = {
       leave: "Leave this organization",
       leaveConfirm: "Leave this organization? You will lose access to its animals.",
       leaving: "Leaving…",
-      loadError: "Could not load the team.",
     },
     invites: {
       title: "Invitations",
@@ -831,6 +829,7 @@ export const en = {
       creating: "Creating…",
       linkLabel: "Invitation link",
       linkHelp: "Share this link with the person you want to add. It works once and expires on {date}.",
+      linkHelpNoDate: "Share this link with the person you want to add. It works once and expires in 7 days.",
       copy: "Copy link",
       copied: "Link copied.",
       copyFailed: "Could not copy. Select the link and copy it manually.",
@@ -846,7 +845,6 @@ export const en = {
     donation: {
       title: "Donation link",
       description: "A link (for example Mercado Pago) or a bank alias where people can help this organization. The platform does not register donations.",
-      shown: "Shown to the whole team.",
       none: "No donation link set.",
       label: "Link or bank alias",
       hint: "A link starting with http:// or https://, or an alias such as my.shelter.alias. Leave it empty to remove it. Up to 200 characters.",

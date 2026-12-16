@@ -20,7 +20,7 @@ import type { ActionResult } from "../medications/actions";
 const errors = t.organizations.errors;
 
 export type OrganizationActionResult = { ok: true } | { ok: false; error: string };
-export type OrganizationInviteResult = { ok: true; url: string; expiresAt: string } | { ok: false; error: string };
+export type OrganizationInviteResult = { ok: true; url: string; expiresAt: string | null } | { ok: false; error: string };
 
 function failure(context: string, error: { message?: string } | null): { ok: false; error: string } {
   const key = organizationErrorKey(error?.message);
@@ -95,17 +95,16 @@ export async function createInvite(orgId: string, role: string): Promise<Organiz
     if (key === "failed") console.error("Failed to create organization invite", orgId, errorSummary(error));
     return key === "failed" ? failed : { ok: false, error: errors[key] };
   }
+  // The invite exists from here on: refresh the pending list and hand out the link even if its
+  // expiry cannot be read back.
+  revalidateOrganization(orgId);
   const { data: invite, error: loadError } = await supabase
     .from("organization_invites")
     .select("expires_at")
     .eq("token", token)
     .maybeSingle();
-  if (loadError || !invite) {
-    console.error("Failed to load new organization invite", orgId, errorSummary(loadError));
-    return failed;
-  }
-  revalidateOrganization(orgId);
-  return { ok: true, url: organizationInviteUrl(origin, token), expiresAt: invite.expires_at };
+  if (loadError || !invite) console.error("Failed to load new organization invite", orgId, errorSummary(loadError));
+  return { ok: true, url: organizationInviteUrl(origin, token), expiresAt: invite?.expires_at ?? null };
 }
 
 export async function revokeInvite(orgId: string, inviteId: string): Promise<OrganizationActionResult> {

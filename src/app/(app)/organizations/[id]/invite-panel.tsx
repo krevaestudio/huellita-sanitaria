@@ -12,7 +12,7 @@ import { createInvite } from "../actions";
 const o = t.organizations;
 const m = o.invites;
 
-type Invite = { url: string; expiresAt: string };
+type Invite = { url: string; expiresAt: string | null };
 
 /** Creates a single-use invite link with the chosen role and offers it for copying. */
 export function OrganizationInvitePanel({ orgId }: { orgId: string }) {
@@ -51,7 +51,7 @@ export function OrganizationInvitePanel({ orgId }: { orgId: string }) {
   }
 
   // Formatted in the browser so the expiry shows in the user's own time zone.
-  const expiry = invite
+  const expiry = invite?.expiresAt
     ? new Date(invite.expiresAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })
     : null;
 
@@ -92,7 +92,7 @@ export function OrganizationInvitePanel({ orgId }: { orgId: string }) {
               className={`${inputClass} font-mono text-sm`}
             />
           </label>
-          <p className="text-sm text-muted">{fill(m.linkHelp, { date: expiry ?? "" })}</p>
+          <p className="text-sm text-muted">{expiry ? fill(m.linkHelp, { date: expiry }) : m.linkHelpNoDate}</p>
           <button type="button" onClick={handleCopy} className={`${secondaryButtonClass} min-h-11 self-start`}>
             {m.copy}
           </button>

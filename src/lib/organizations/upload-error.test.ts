@@ -7,8 +7,8 @@ describe("isOrganizationStorageError", () => {
     expect(isOrganizationStorageError({ message: "database error, code: 54000" })).toBe(true);
     expect(isOrganizationStorageError({ message: "organization_storage_full" })).toBe(true);
   });
-  it("detects a refused organization path", () => {
-    expect(isOrganizationStorageError({ message: "invalid_storage_path" })).toBe(true);
+  it("does not report a refused path as a full quota", () => {
+    expect(isOrganizationStorageError({ message: "invalid_storage_path" })).toBe(false);
   });
   it("ignores other failures", () => {
     expect(isOrganizationStorageError({ message: "Failed to fetch" })).toBe(false);
