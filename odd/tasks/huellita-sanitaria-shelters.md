@@ -14,7 +14,7 @@ Branches: `feat/editions` (from main f454f73, main-side work), `shelters` (from 
 
 ## Tasks
 - [x] T1 S1, S7 `feat/editions`: optional donate link (`NEXT_PUBLIC_DONATE_URL`) on About; About copy no longer says "sin pagos"; README es/en editions section + env var — inline — RED then GREEN — 1adeef5 (on main, pushed)
-- [ ] T2 S6 `shelters`: platform admins (table, `is_platform_admin()` helper, pgTAP) — inline — Risk: item 2
+- [x] T2 S6 `shelters`: platform admins (table, `is_platform_admin()` helper, pgTAP) — inline — Risk: item 2 — RED then GREEN — 29e5408
 - [ ] T3 S3-S6 `shelters`: donation ledger table (public read, admin write) + pgTAP; public /donate page with 70/30 split and ledger; admin panel to add/edit/delete entries; i18n es/en — inline — Risk: item 2
 - [ ] T4 S2, S8 `shelters`: organizations, members and roles, pets.org_id, access = pet member or org member; approval state; pgTAP — inline — Risk: items 1, 2
 - [ ] T5 S8 `shelters`: create shelter, members/invites UI, admin approval page, storage limit — inline
@@ -36,3 +36,5 @@ Route evidence: no writer trigger (units depend on each other: T3-T7 build on T2
 - L8 (2026-12-13, user) "si, arregla los 4 y después guarda en engram" -> fixed on fix/judgment-day-findings: 8cb23e4 (0013 list_pet_members, owner sees member emails), a218b7f (deletePet order + paginated listing), d018d01 (README corrections). pnpm test 425, pgTAP 273 pass. Scoped re-judgment APPROVED (one single-judge WARNING kept as info: partial deletePet failure loses documents but is retryable). Side effect: supabase db reset wiped the local test accounts in usuarios.txt.
 - L9 (2026-12-14, user) "hace merge y push de todo lo que hicimos. Y guarda los avances en engram" -> fast-forwarded main to the fixes, rebased feat/editions on it (T1 is now 1adeef5), fast-forwarded main, checks green (428 vitest, 273 pgTAP, tsc, lint), pushed main f454f73..1adeef5.
 - L10 Next: T2 on a new branch `shelters` from main.
+- L11 (2026-12-16, user) "sigamos con esto, no recuerdo donde quedamos" -> branch `shelters` from main 29cdddb.
+- L12 T2 done: 0014_platform_admins.sql (granted by SQL only, no client grants, is_platform_admin() requires MFA like pet data). RED: 14_platform_admins planned 9 ran 0; GREEN: pgTAP 282, vitest 428, tsc, lint. db reset wiped local accounts again. Native review assessed high (item 2), consent asked.
