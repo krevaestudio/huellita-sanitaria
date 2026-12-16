@@ -58,8 +58,29 @@ export type Database = {
           status: string;
           created_by: string | null;
           created_at: string;
+          donation_link: string | null;
+          storage_limit_bytes: number;
         };
-        // No client writes: create_organization and set_organization_status.
+        // No client writes: create_organization, set_organization_status,
+        // set_organization_donation_link and set_organization_storage_limit.
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      // Admins only (RLS); written through create/revoke/accept_organization_invite.
+      organization_invites: {
+        Row: {
+          id: string;
+          organization_id: string;
+          token: string;
+          role: string;
+          created_by: string | null;
+          created_at: string;
+          expires_at: string;
+          accepted_by: string | null;
+          accepted_at: string | null;
+          revoked_at: string | null;
+        };
         Insert: never;
         Update: never;
         Relationships: [];
@@ -688,6 +709,42 @@ export type Database = {
       is_org_admin: {
         Args: { target_org: string };
         Returns: boolean;
+      };
+      create_organization_invite: {
+        Args: { p_org: string; p_role: string };
+        Returns: string;
+      };
+      revoke_organization_invite: {
+        Args: { p_invite: string };
+        Returns: undefined;
+      };
+      accept_organization_invite: {
+        Args: { p_token: string };
+        Returns: string;
+      };
+      set_organization_member_role: {
+        Args: { p_org: string; p_user: string; p_role: string };
+        Returns: undefined;
+      };
+      remove_organization_member: {
+        Args: { p_org: string; p_user: string };
+        Returns: undefined;
+      };
+      leave_organization: {
+        Args: { p_org: string };
+        Returns: undefined;
+      };
+      set_organization_donation_link: {
+        Args: { p_org: string; p_link: string | null };
+        Returns: undefined;
+      };
+      set_organization_storage_limit: {
+        Args: { p_org: string; p_bytes: number };
+        Returns: undefined;
+      };
+      organization_storage_used: {
+        Args: { p_org: string };
+        Returns: number;
       };
       create_organization: {
         Args: { p_name: string };
