@@ -41,7 +41,7 @@ describe("describeActivity", () => {
 
   it("marks the reader's own changes", () => {
     expect(describeActivity(entry({ actor_id: "user-o", actor_name: "owner@example.test" }), es.activity, "user-o")).toBe(
-      "owner@example.test (tú) borró el documento «Blood test»",
+      "owner@example.test (vos) borró el documento «Blood test»",
     );
   });
 
