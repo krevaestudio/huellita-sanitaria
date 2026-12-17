@@ -3,7 +3,8 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { describeActivity, formatActivityTime } from "@/lib/activity/describe";
 import { isUuid } from "@/lib/documents/metadata";
-import { locale, t } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
+import { intlLocale } from "@/lib/i18n/intl";
 import { TIME_ZONE } from "@/lib/medications/dates";
 import { fill } from "@/lib/medications/text";
 import { createClient } from "@/lib/supabase/server";
@@ -13,7 +14,6 @@ import { backLinkClass } from "../../../styles";
 const a = t.activity;
 // Newest first; older entries stay in the database.
 const ACTIVITY_LIMIT = 200;
-const TIME_LOCALE = locale === "en" ? "en-US" : "es-AR";
 
 export default function ActivityPage({ params }: PageProps<"/mascotas/[id]/historial-de-cambios">) {
   return (
@@ -96,7 +96,7 @@ async function Activity({ params }: Pick<PageProps<"/mascotas/[id]/historial-de-
               <li key={entry.id} className="space-y-0.5 px-4 py-3">
                 <p className="break-words text-foreground">{describeActivity(entry, a, claims.claims.sub)}</p>
                 <p className="text-sm text-muted">
-                  <time dateTime={entry.created_at}>{formatActivityTime(entry.created_at, TIME_LOCALE, TIME_ZONE)}</time>
+                  <time dateTime={entry.created_at}>{formatActivityTime(entry.created_at, intlLocale, TIME_ZONE)}</time>
                 </p>
               </li>
             ))}

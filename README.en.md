@@ -215,8 +215,8 @@ page, under **View change history** (the latest 200 changes).
 | `open` | Anyone who reaches your URL. |
 | `invite_only` | Only people who open a valid invite link (not used, not revoked, not expired) and sign up from it. **Exception:** while the install has no accounts at all, the first person can sign up without an invite (to create your own account). |
 
-The mode lives in the database (`public.app_settings`, migrations `0007`, `0008` and `0009`). New
-installations start as `invite_only`. Supabase Auth enforces
+The mode lives in the database (`public.app_settings`, migrations `0007`, `0008`, `0009` and
+`0018`). New installations start as `invite_only`. Supabase Auth enforces
 it with the Postgres auth hook `public.hook_before_user_created` ("before user created"), so
 calls straight to the Auth API cannot skip it. Switch it with SQL (Supabase SQL editor, or
 `psql` locally):
@@ -244,9 +244,10 @@ invite link. The invite is accepted after the new user signs in, as usual.
   `NEXT_PUBLIC_APP_TIME_ZONE`) are applied at build time: rebuild or redeploy after changing them.
   The signup mode itself is read from the database and takes effect immediately.
 
-**Confirmation email.** The email link goes to the app's `/autenticacion/confirmar` route, which verifies
-the code on the server (`verifyOtp` with `token_hash`) and then continues where you were going
-(for example, the invite). It works from any browser.
+**Confirmation email.** The email link goes to the app's `/autenticacion/confirmar` route, which shows
+a button. Pressing it verifies the code on the server (`verifyOtp` with `token_hash`) and
+continues where you were going (for example, the invite). It works from any browser, and opening
+the link does not use it up: mail scanners and link previews open links too.
 
 - **Local:** the template is `supabase/templates/confirmation.html`, enabled in
   `supabase/config.jsonc` (`auth.email.template.confirmation`). The app URLs in
@@ -304,7 +305,7 @@ Pick one:
 | Option | How |
 | --- | --- |
 | **CLI (recommended)** | `npx supabase link --project-ref <your-project-ref>`, then `npx supabase db push` |
-| **SQL editor** | Run each file in `supabase/migrations/` in filename order (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`, `0011`, `0012`, `0013`; there is no `0003`). |
+| **SQL editor** | Run each file in `supabase/migrations/` in filename order (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`, `0011`, `0012`, `0013`, `0014`, `0015`, `0018`; there is no `0003`, and `0016` and `0017` belong to the shelters edition). |
 
 The migrations create the tables, the RLS policies, the private `documents` storage bucket and
 the signup mode setting with its auth hook function.

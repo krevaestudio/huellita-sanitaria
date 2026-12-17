@@ -44,6 +44,11 @@ export const en = {
   },
   auth: {
     confirmFailed: "This confirmation link is invalid or has expired. Sign in, or sign up again to get a new one.",
+    confirmLinkTitle: "Confirm to continue",
+    confirmLinkSubtitle: "You opened a link we sent you by email. Press the button to use it.",
+    confirmLinkSubmit: "Confirm my email",
+    confirmLinkReset: "Choose a new password",
+    confirmLinkSubmitting: "One moment…",
     loginTitle: "Sign in",
     loginSubtitle: "Sign in with your account to see your pets' health records.",
     email: "Email",

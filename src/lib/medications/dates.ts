@@ -1,4 +1,5 @@
 import { resolveTimeZone } from "@/lib/config/time-zone";
+import { intlLocale } from "@/lib/i18n/intl";
 
 // Date helpers pinned to the pet's home time zone, independent of the server's zone.
 // Configure it with `NEXT_PUBLIC_APP_TIME_ZONE` (defaults to America/Argentina/Buenos_Aires).
@@ -30,7 +31,7 @@ export function isValidIsoDate(value: string): boolean {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
 }
 
-const dateFormatter = new Intl.DateTimeFormat("es-AR", {
+const dateFormatter = new Intl.DateTimeFormat(intlLocale, {
   day: "2-digit",
   month: "2-digit",
   year: "numeric",

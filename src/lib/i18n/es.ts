@@ -48,6 +48,11 @@ export const es = {
   },
   auth: {
     confirmFailed: "Este enlace de confirmación no es válido o venció. Inicia sesión, o regístrate de nuevo para recibir otro.",
+    confirmLinkTitle: "Confirma para continuar",
+    confirmLinkSubtitle: "Abriste un enlace que te enviamos por correo. Pulsa el botón para usarlo.",
+    confirmLinkSubmit: "Confirmar mi correo",
+    confirmLinkReset: "Elegir una contraseña nueva",
+    confirmLinkSubmitting: "Un momento…",
     loginTitle: "Iniciar sesión",
     loginSubtitle: "Ingresa con tu cuenta para ver la historia clínica de tus mascotas.",
     email: "Correo electrónico",

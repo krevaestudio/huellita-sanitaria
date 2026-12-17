@@ -36,6 +36,7 @@
     "supabase": "^3.6.0",
     "tailwindcss": "^4",
     "typescript": "^5",
+    "vite": "^8.3.8",
     "vitest": "^5.0.4"
   },
   "packageManager": "pnpm@11.1.3"
