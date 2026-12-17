@@ -9,7 +9,7 @@ dependencies we use. Fix what is found.
 - User budget: leave at least 5% of the session's tokens free (advisory; the parent keeps
   delegations bounded and its own context thin; no runtime telemetry is available).
 - Local Supabase has user test data: no `db:reset`; new migrations via `npx supabase migration up`.
-- No `.env*` reads or writes. Repo stays private; no push without the user.
+- No `.env*` reads or writes. No push without the user. Repo private until 2026-12-17, when the user asked to make it public.
 
 ## Tasks
 - [x] T1 Code and configuration audit (read-only, delegated explorer): auth, RLS, storage, server actions, proxy, headers, uploads, XSS, CSRF, SSRF, open redirects, secrets, logging, dependency hygiene, Supabase config
