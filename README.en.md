@@ -119,7 +119,8 @@ What this edition (branch `shelters`) adds. Accounts and personal pets work the 
 | **Team** | Invite people with a role, change it or remove them. Each link works once, expires after 7 days and can be revoked. |
 | **Animals** | See every animal of the organization, search by name or microchip and filter by status: available, in foster care or adopted. Each one has its intake date and the same health record as a personal pet. |
 | **Adoptions** | Move an animal to the adopter's account with its whole history (see [Adoptions](#adoptions)). |
-| **Donation link** | Save the shelter's own link or bank alias. For now only the team sees it, on the organization's page. The platform does not record those donations. |
+| **Public page** | Publish a page with the shelter's banner, description and contact details, and another one to share when asking for donations (see [Public page](#public-page)). |
+| **Donation link** | Save the shelter's own link or bank alias. The team sees it and, once the public page is published, so does anyone. The platform does not record those donations. |
 | **Storage** | Each organization has a limit for its animals' documents: 1 GB by default. Platform admins change it, between 1 MB and 10 TB. Personal pets do not have this limit. |
 
 ### Organization roles
@@ -131,7 +132,7 @@ What this edition (branch `shelters`) adds. Accounts and personal pets work the 
 | Give an animal in adoption | Yes | No | No |
 | Delete an animal (with all its documents and records) | Yes | No | No |
 | See an animal's change history | Yes | No | No |
-| Manage the team, the invites and the donation link | Yes | No | No |
+| Manage the team, the invites, the public page and the donation link | Yes | No | No |
 | Leave the organization | If another admin remains | Yes | Yes |
 
 - An organization's animals have no personal owner or caregivers: the whole team has access.
@@ -141,6 +142,27 @@ What this edition (branch `shelters`) adds. Accounts and personal pets work the 
   to have one. Adoption links do allow it.
 - If the last admin's account is deleted, the earliest member becomes the admin.
 - When an organization is rejected, its team keeps the animals it already had but cannot add more.
+
+### Public page
+
+Each approved shelter can have its own page, open to people without an account:
+
+| Address | What it shows |
+| --- | --- |
+| `/refugios/<address>` | Banner, name, description, donations, WhatsApp, Instagram and street address. |
+| `/refugios/<address>/donar` | Only how to donate: the one to share. It exists once a donation link is saved. |
+
+1. An admin opens the organization and chooses **Edit the public page**.
+2. They save the page address and the details to show. Everything is optional except the page address.
+3. They can upload a banner. The app crops it to 1500 × 500 pixels and removes the photo's hidden
+   data, such as the place where it was taken. Without one, the page shows the Huellita banner.
+4. They choose **Publish the page**. Until then nobody outside sees it, and they can unpublish it at
+   any time.
+
+- **People who care for animals at home** can write only the area or leave the address blank: anyone
+  can see what is published.
+- The page does not show the animals, the team or any email.
+- If a platform admin rejects the organization, its page is no longer shown.
 
 ### Adoptions
 
@@ -165,7 +187,8 @@ an admin stops being one, their pending adoption links are revoked.
 
 Each team only reaches its own organization's animals. Platform admins see each organization's name,
 status and storage, but not its animals or documents. These rules live in the database (migrations
-`0016`, `0017` and `0021` to `0024`), so they cannot be bypassed from the API.
+`0016`, `0017` and `0021` to `0025`), so they cannot be bypassed from the API. Without an
+account, an invite or an adoption link, only the [public page](#public-page) the shelter published is visible.
 
 ## Stack
 
@@ -383,7 +406,8 @@ Pick one:
 | **CLI (recommended)** | `npx supabase link --project-ref <your-project-ref>`, then `npx supabase db push` |
 | **SQL editor** | Run each file in `supabase/migrations/` in filename order (some numbers are skipped on purpose). |
 
-The migrations create the tables, the RLS policies, the private `documents` storage bucket and
+The migrations create the tables, the RLS policies, the private `documents` storage bucket, the
+public `organization-banners` bucket (the shelters' banners) and
 the signup mode setting with its auth hook function.
 
 ### 3. Configure Auth
@@ -476,6 +500,7 @@ src/
   app/
     (app)/          signed-in area: dashboard, documents, medications, studies, pets, organizations
     acerca-de/      public About page (license and source links)
+    refugios/       public page of each shelter and its page to donate
     iniciar-sesion/ crear-cuenta/ invitacion/ invitacion-organizacion/ adopcion/
   lib/
     supabase/       browser and server clients, env validation, database types
@@ -487,7 +512,7 @@ supabase/
   migrations/       schema, RLS and storage policies (apply in order)
   tests/            pgTAP database tests
   config.jsonc      local Supabase stack
-public/             logo (ico.png) and Duque's photo (duque.webp)
+public/             logo (ico.png), Duque's photo (duque.webp) and the shelters' banner (banner-refugio.png)
 ```
 
 ## Your account

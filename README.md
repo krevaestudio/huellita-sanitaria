@@ -120,7 +120,8 @@ que en la edición **Personas**.
 | **Equipo** | Invitar personas con un rol, cambiarlo o quitarlas. Cada enlace sirve una sola vez, vence a los 7 días y se puede revocar. |
 | **Animales** | Ver todos los animales de la organización, buscarlos por nombre o microchip y filtrarlos por estado: disponible, en tránsito o adoptado. Cada uno tiene su fecha de ingreso y la misma historia clínica que una mascota personal. |
 | **Adopciones** | Pasar un animal a la cuenta de quien lo adopta, con todo su historial (ver [Adopciones](#adopciones)). |
-| **Enlace de donación** | Guardar un enlace o un alias bancario del refugio. Por ahora lo ve solo el equipo, en la página de la organización. La plataforma no registra esas donaciones. |
+| **Página pública** | Publicar una página con el banner, la descripción y el contacto del refugio, y otra para compartir cuando pide donaciones (ver [Página pública](#página-pública)). |
+| **Enlace de donación** | Guardar un enlace o un alias bancario del refugio. Lo ve el equipo y, si la página pública está publicada, cualquier persona. La plataforma no registra esas donaciones. |
 | **Almacenamiento** | Cada organización tiene un límite para los documentos de sus animales: 1 GB por defecto. Lo cambia la administración de la plataforma, entre 1 MB y 10 TB. Las mascotas personales no tienen este límite. |
 
 ### Roles de la organización
@@ -132,7 +133,7 @@ que en la edición **Personas**.
 | Dar un animal en adopción | Sí | No | No |
 | Eliminar un animal (con todos sus documentos y registros) | Sí | No | No |
 | Ver el historial de cambios de un animal | Sí | No | No |
-| Gestionar el equipo, las invitaciones y el enlace de donación | Sí | No | No |
+| Gestionar el equipo, las invitaciones, la página pública y el enlace de donación | Sí | No | No |
 | Salir de la organización | Si queda otro administrador | Sí | Sí |
 
 - Los animales de una organización no tienen dueño ni cuidadores personales: accede todo el equipo.
@@ -142,6 +143,28 @@ que en la edición **Personas**.
   necesita tener una. Los enlaces de adopción sí lo permiten.
 - Si se borra la cuenta del último administrador, pasa a serlo el integrante más antiguo.
 - Al rechazar una organización, su equipo conserva los animales que ya tenía, pero no puede agregar más.
+
+### Página pública
+
+Cada refugio aprobado puede tener su página, que se ve sin cuenta:
+
+| Dirección | Qué muestra |
+| --- | --- |
+| `/refugios/<dirección>` | Banner, nombre, descripción, donación, WhatsApp, Instagram y dirección. |
+| `/refugios/<dirección>/donar` | Solo cómo donar: es la que conviene compartir. Existe si hay un enlace de donación guardado. |
+
+1. Un administrador entra a la organización y elige **Editar la página pública**.
+2. Guarda la dirección de la página y los datos que quiera mostrar. Todos son opcionales, menos la
+   dirección de la página.
+3. Si quiere, sube su banner. La app lo recorta a 1500 × 500 píxeles y le quita los datos ocultos de la
+   foto, como el lugar donde se sacó. Sin banner propio se ve el de Huellita.
+4. Elige **Publicar la página**. Hasta ese momento no la ve nadie de afuera, y puede dejar de
+   publicarla cuando quiera.
+
+- **Quien cuida animales en su casa** puede poner solo la zona o dejar la dirección vacía: lo que se
+  publica lo ve cualquiera.
+- La página no muestra los animales, el equipo ni ningún correo.
+- Si la administración de la plataforma rechaza la organización, su página deja de verse.
 
 ### Adopciones
 
@@ -166,8 +189,9 @@ del equipo. Si un administrador deja de serlo, sus enlaces de adopción pendient
 
 Cada equipo accede solo a los animales de su organización. La administración de la plataforma ve el
 nombre, el estado y el almacenamiento de cada una, pero no sus animales ni sus documentos. Estas reglas
-viven en la base de datos (migraciones `0016`, `0017` y `0021` a `0024`), así que no se pueden saltar
-desde la API.
+viven en la base de datos (migraciones `0016`, `0017` y `0021` a `0025`), así que no se pueden saltar
+desde la API. Sin una cuenta ni un enlace de invitación o adopción, solo se ve la
+[página pública](#página-pública) que el refugio publicó.
 
 ## Tecnologías
 
@@ -390,8 +414,8 @@ Elegí una opción:
 | **CLI (recomendada)** | `npx supabase link --project-ref <tu-project-ref>` y luego `npx supabase db push` |
 | **Editor SQL** | Ejecutá cada archivo de `supabase/migrations/` en el orden de su número (faltan algunos números: es intencional). |
 
-Las migraciones crean las tablas, las políticas de RLS, el bucket privado `documents` y la
-configuración del modo de registro con la función de su hook.
+Las migraciones crean las tablas, las políticas de RLS, el bucket privado `documents`, el bucket
+público `organization-banners` (los banners de los refugios) y la configuración del modo de registro con la función de su hook.
 
 ### 3. Configurá Auth
 
@@ -491,6 +515,7 @@ src/
   app/
     (app)/          sección con sesión: inicio, documentos, medicación, estudios, mascotas, organizaciones
     acerca-de/      página pública Acerca de (licencia y enlaces al código)
+    refugios/       página pública de cada refugio y su página para donar
     iniciar-sesion/ crear-cuenta/ invitacion/ invitacion-organizacion/ adopcion/
   lib/
     supabase/       clientes de navegador y servidor, validación de variables, tipos de la base
@@ -502,7 +527,7 @@ supabase/
   migrations/       esquema, políticas de RLS y de almacenamiento (en orden)
   tests/            pruebas de base de datos con pgTAP
   config.jsonc      Supabase local
-public/             logo (ico.png) y foto de Duque (duque.webp)
+public/             logo (ico.png), foto de Duque (duque.webp) y banner de los refugios (banner-refugio.png)
 ```
 
 ## Tu cuenta
