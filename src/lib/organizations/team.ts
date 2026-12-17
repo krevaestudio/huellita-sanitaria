@@ -49,7 +49,7 @@ export function parseOrganizationToken(value: string): string | null {
 }
 
 export function organizationInvitePath(token: string): string {
-  return `/organization-invite/${token}`;
+  return `/invitacion-organizacion/${token}`;
 }
 
 export function organizationInviteUrl(origin: string, token: string): string {

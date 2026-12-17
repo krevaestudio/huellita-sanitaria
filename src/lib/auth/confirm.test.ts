@@ -3,7 +3,7 @@ import { confirmFailurePath, confirmRedirectUrl, parseConfirmParams } from "./co
 
 describe("confirmRedirectUrl", () => {
   it("is the absolute URL of the safe next path on this site", () => {
-    expect(confirmRedirectUrl("https://app.example", "/invite/abc")).toBe("https://app.example/invite/abc");
+    expect(confirmRedirectUrl("https://app.example", "/invitacion/abc")).toBe("https://app.example/invitacion/abc");
   });
   it("drops unsafe next values", () => {
     expect(confirmRedirectUrl("https://app.example", "//evil.example")).toBe("https://app.example/");
@@ -15,10 +15,10 @@ describe("parseConfirmParams", () => {
   const params = (query: string) => new URLSearchParams(query);
 
   it("reads token_hash, type and a safe next path", () => {
-    expect(parseConfirmParams(params("token_hash=abc&type=email&next=%2Finvite%2Fx"))).toEqual({
+    expect(parseConfirmParams(params("token_hash=abc&type=email&next=%2Finvitacion%2Fx"))).toEqual({
       tokenHash: "abc",
       type: "email",
-      next: "/invite/x",
+      next: "/invitacion/x",
     });
   });
   it("defaults next to / and rejects off-site targets", () => {
@@ -27,8 +27,8 @@ describe("parseConfirmParams", () => {
   });
   it("keeps only the path of an absolute next URL (the template sends {{ .RedirectTo }})", () => {
     expect(
-      parseConfirmParams(params("token_hash=abc&type=email&next=https://app.example/invite/x"))?.next,
-    ).toBe("/invite/x");
+      parseConfirmParams(params("token_hash=abc&type=email&next=https://app.example/invitacion/x"))?.next,
+    ).toBe("/invitacion/x");
     // GoTrue falls back to SITE_URL when redirect_to is not allowed: land on the home page.
     expect(parseConfirmParams(params("token_hash=abc&type=email&next=http://127.0.0.1:3000"))?.next).toBe("/");
     // Another host only ever yields a path on this site, never an off-site redirect.
@@ -44,11 +44,11 @@ describe("parseConfirmParams", () => {
 
 describe("confirmFailurePath", () => {
   it("sends a failed recovery link back to the reset request, with a notice", () => {
-    expect(confirmFailurePath("recovery")).toBe("/forgot-password?link=expired");
+    expect(confirmFailurePath("recovery")).toBe("/recuperar-contrasena?link=expired");
   });
 
   it("sends other failed links to the login notice", () => {
-    expect(confirmFailurePath("email")).toBe("/login?confirm=failed");
-    expect(confirmFailurePath(null)).toBe("/login?confirm=failed");
+    expect(confirmFailurePath("email")).toBe("/iniciar-sesion?confirm=failed");
+    expect(confirmFailurePath(null)).toBe("/iniciar-sesion?confirm=failed");
   });
 });

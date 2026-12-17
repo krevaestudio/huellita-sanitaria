@@ -5,6 +5,6 @@
 <!--
   The link is built from SiteURL (the app's URL: auth.site_url / Site URL in the dashboard), never
   from RedirectTo, so it works even when GoTrue falls back to SITE_URL. RedirectTo is the page to
-  open afterwards (emailRedirectTo set by the signup action); /auth/confirm keeps only its path.
+  open afterwards (emailRedirectTo set by the signup action); /autenticacion/confirmar keeps only its path.
 -->
-<p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}">Confirm email / Confirmar correo</a></p>
+<p><a href="{{ .SiteURL }}/autenticacion/confirmar?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}">Confirm email / Confirmar correo</a></p>

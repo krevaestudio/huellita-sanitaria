@@ -62,8 +62,8 @@ describe("parseDonationLinkInput", () => {
 describe("organization invite links", () => {
   const token = "ab".repeat(32);
   it("builds and recognizes the path", () => {
-    expect(organizationInvitePath(token)).toBe(`/organization-invite/${token}`);
-    expect(organizationInviteUrl("https://pets.example", token)).toBe(`https://pets.example/organization-invite/${token}`);
+    expect(organizationInvitePath(token)).toBe(`/invitacion-organizacion/${token}`);
+    expect(organizationInviteUrl("https://pets.example", token)).toBe(`https://pets.example/invitacion-organizacion/${token}`);
   });
   it("accepts 64 lowercase hex tokens only", () => {
     expect(parseOrganizationToken(token)).toBe(token);

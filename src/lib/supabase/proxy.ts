@@ -5,11 +5,11 @@ import { safeNextPath } from "@/lib/auth/next-path";
 import type { Database } from "./database.types";
 import { getSupabaseEnv } from "./env";
 
-// `/invite/<token>` is public so a signed-out invitee can reach the sign-in/sign-up links that
-// carry the token back; accepting still requires a session. `/about` and `/donate` are open to everyone.
-// `/auth/confirm` verifies email links before any session exists; `/forgot-password` asks for one.
-// `/login/mfa` (under `/login`) is for a signed-in session that still owes the second factor.
-const PUBLIC_PATHS = ["/login", "/signup", "/invite", "/organization-invite", "/about", "/donate", "/auth/confirm", "/forgot-password"];
+// `/invitacion/<token>` is public so a signed-out invitee can reach the sign-in/sign-up links that
+// carry the token back; accepting still requires a session. `/acerca-de` and `/donar` are open to everyone.
+// `/autenticacion/confirmar` verifies email links before any session exists; `/recuperar-contrasena` asks for one.
+// `/iniciar-sesion/verificacion` (under `/iniciar-sesion`) is for a signed-in session that still owes the second factor.
+const PUBLIC_PATHS = ["/iniciar-sesion", "/crear-cuenta", "/invitacion", "/invitacion-organizacion", "/acerca-de", "/donar", "/autenticacion/confirmar", "/recuperar-contrasena"];
 
 export async function updateSession(request: NextRequest) {
   const { url, publishableKey } = getSupabaseEnv();
@@ -39,9 +39,9 @@ export async function updateSession(request: NextRequest) {
   const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
   if (!isAuthenticated && (!isPublic || pathname === MFA_CHALLENGE_PATH)) {
-    return redirectPreservingCookies(request, response, "/login");
+    return redirectPreservingCookies(request, response, "/iniciar-sesion");
   }
-  if (isAuthenticated && (pathname === "/login" || pathname === "/signup")) {
+  if (isAuthenticated && (pathname === "/iniciar-sesion" || pathname === "/crear-cuenta")) {
     // Already signed in: continue where the link pointed (e.g. an invite), same-origin only.
     return redirectPreservingCookies(request, response, safeNextPath(request.nextUrl.searchParams.get("next")));
   }

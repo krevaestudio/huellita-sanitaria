@@ -11,7 +11,7 @@ export type CurrentPet = Pick<Tables<"pets">, "id" | "name" | "species" | "breed
 
 export type PetContext = {
   supabase: Awaited<ReturnType<typeof createClient>>;
-  /** `null` only when the lookup failed (users without pets are sent to `/pets/new`). */
+  /** `null` only when the lookup failed (users without pets are sent to `/mascotas/nueva`). */
   pet: CurrentPet | null;
   /** True when the lookup itself failed (already logged). */
   error: boolean;
@@ -61,13 +61,13 @@ const loadClaims = cache(async () => {
  */
 export async function getCurrentPet(): Promise<PetContext> {
   const { supabase, current, error } = await loadPets();
-  if (!(await loadClaims())) redirect("/login");
+  if (!(await loadClaims())) redirect("/iniciar-sesion");
 
   if (error) return { supabase, pet: null, error: true };
   if (!current) {
     // No visible pet may also mean the second factor is still pending (RLS hides them at aal1).
     await requireMfaSatisfied(supabase, "/");
-    redirect("/pets/new");
+    redirect("/mascotas/nueva");
   }
   return { supabase, pet: current, error: false };
 }

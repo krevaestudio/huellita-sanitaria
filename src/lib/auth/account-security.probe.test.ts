@@ -11,15 +11,15 @@ const evil = [
   "/..//evil.com",
   "/\t/evil.com",
   "javascript:alert(1)",
-  "/login/mfa?next=//evil.com",
+  "/iniciar-sesion/verificacion?next=//evil.com",
 ];
 
 describe("account security probes", () => {
   it("mfaChallengePath never leaves the site", () => {
     for (const value of evil) {
       const path = mfaChallengePath(value);
-      expect(path.startsWith("/login/mfa?next=")).toBe(true);
-      const inner = decodeURIComponent(path.slice("/login/mfa?next=".length));
+      expect(path.startsWith("/iniciar-sesion/verificacion?next=")).toBe(true);
+      const inner = decodeURIComponent(path.slice("/iniciar-sesion/verificacion?next=".length));
       expect(new URL(inner, "http://x.test").origin).toBe("http://x.test");
       expect(inner.startsWith("//")).toBe(false);
     }
@@ -46,7 +46,7 @@ describe("account security probes", () => {
   });
 
   it("sends a failed recovery link to the reset request page", () => {
-    expect(confirmFailurePath("recovery")).toBe("/forgot-password?link=expired");
-    expect(confirmFailurePath("signup")).toBe("/login?confirm=failed");
+    expect(confirmFailurePath("recovery")).toBe("/recuperar-contrasena?link=expired");
+    expect(confirmFailurePath("signup")).toBe("/iniciar-sesion?confirm=failed");
   });
 });

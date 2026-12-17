@@ -275,7 +275,7 @@
       "secure_password_change": true,
       // If enabled, users will need to provide their current password to change their password, unless
       // they signed in with a one-time password, magic link, or recovery link.
-      // The account page always asks for it (see src/app/(app)/account).
+      // The account page always asks for it (see src/app/(app)/mi-cuenta).
       "require_current_password": true,
       // Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
       "max_frequency": "1s",
@@ -295,14 +295,14 @@
       //   "sender_name": "Admin"
       // },
 
-      // The confirmation link goes to the app's /auth/confirm route (token hash flow), which works
+      // The confirmation link goes to the app's /autenticacion/confirmar route (token hash flow), which works
       // from any browser. Production: paste the same template in the dashboard (see README).
       "template": {
         "confirmation": {
           "subject": "Confirm your email",
           "content_path": "./supabase/templates/confirmation.html"
         },
-        // Password reset link: same /auth/confirm route, then /reset-password.
+        // Password reset link: same /autenticacion/confirmar route, then /nueva-contrasena.
         "recovery": {
           "subject": "Reset your password",
           "content_path": "./supabase/templates/recovery.html"

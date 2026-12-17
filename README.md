@@ -246,7 +246,7 @@ como siempre.
   invitación, `NEXT_PUBLIC_APP_TIME_ZONE`) se aplican al compilar: vuelve a compilar o publicar
   después de cambiarlas. El modo de registro, en cambio, se lee de la base y cambia al instante.
 
-**Correo de confirmación.** El enlace del correo lleva a la ruta `/auth/confirm` de la app, que
+**Correo de confirmación.** El enlace del correo lleva a la ruta `/autenticacion/confirmar` de la app, que
 verifica el código (`verifyOtp` con `token_hash`) en el servidor y luego te lleva a donde ibas
 (por ejemplo, a la invitación). Funciona desde cualquier navegador.
 
@@ -255,7 +255,7 @@ verifica el código (`verifyOtp` con `token_hash`) en el servidor y luego te lle
   `additional_redirect_urls` deben coincidir con el puerto que uses. El límite local de correos es
   30 por hora (`auth.rate_limit.email_sent`).
 - **Supabase en la nube:** en Authentication → Emails → *Confirm signup*, reemplaza el enlace por
-  `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}` (o
+  `{{ .SiteURL }}/autenticacion/confirmar?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}` (o
   copia la plantilla), y agrega `https://tu-dominio/**` a las Redirect URLs. El enlace se arma con
   la *Site URL*, así que funciona aunque Supabase rechace la redirección; `next` solo indica a qué
   página ir después. El límite de correos de la nube se
@@ -272,14 +272,14 @@ verifica el código (`verifyOtp` con `token_hash`) en el servidor y luego te lle
 
 ## Donaciones
 
-Si configuras `NEXT_PUBLIC_DONATE_URL`, la instalación tiene una página pública `/donate` (enlazada
+Si configuras `NEXT_PUBLIC_DONATE_URL`, la instalación tiene una página pública `/donar` (enlazada
 desde Acerca de): explica a dónde va el dinero, lleva al enlace para donar y muestra quiénes
 donaron. Las donaciones llegan a *tu* cuenta; el reparto que muestra la página (70 % para un
 refugio, rescatista o animalito que necesite una cirugía, 30 % para mantener el proyecto) lo haces
 tú por fuera de la app. Sin esa variable, la página no existe.
 
 La lista de donantes se carga a mano. Solo la escriben los **administradores de la plataforma**
-(migraciones `0014` y `0015`), desde **Mi cuenta → Administrar donaciones** (`/admin/donations`);
+(migraciones `0014` y `0015`), desde **Mi cuenta → Administrar donaciones** (`/administracion/donaciones`);
 cualquiera puede leerla, incluso sin iniciar sesión. Deja el nombre vacío salvo que la persona
 haya aceptado mostrarlo: aparece como "Anónimo". La lista pública no muestra quién cargó cada
 entrada.
@@ -364,7 +364,7 @@ Policies/Attack Protection y URL Configuration):
 - [ ] **Plantilla *Confirm signup*** con el enlace basado en `{{ .SiteURL }}` (ver
       [Modos de registro](#modos-de-registro)).
 - [ ] **Plantilla *Reset password*** con el enlace
-      `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password`
+      `{{ .SiteURL }}/autenticacion/confirmar?token_hash={{ .TokenHash }}&type=recovery&next=/nueva-contrasena`
       (o copia `supabase/templates/recovery.html`), y plantilla *Reauthentication* con el código
       `{{ .Token }}` (o copia `supabase/templates/reauthentication.html`).
 - [ ] Rotación de *refresh tokens* activada (viene así por defecto).
@@ -411,12 +411,13 @@ pnpm test && pnpm db:test && pnpm lint && pnpm build
 src/
   app/
     (app)/          sección con sesión: inicio, documentos, medicación, estudios, mascotas
-    about/          página pública Acerca de (licencia y enlaces al código)
-    login/ signup/ invite/
+    acerca-de/      página pública Acerca de (licencia y enlaces al código)
+    iniciar-sesion/ crear-cuenta/ invitacion/
   lib/
     supabase/       clientes de navegador y servidor, validación de variables, tipos de la base
     i18n/           todos los textos de la interfaz (es, en)
     extraction/     lector de PDF (pdf/), instrucciones para la IA, lectura tolerante de la respuesta, validación
+    routes/         redirecciones de las URLs anteriores, en inglés
     medications/ studies/ documents/ pets/ auth/
   proxy.ts          renueva la sesión de Supabase y protege las rutas privadas
 supabase/

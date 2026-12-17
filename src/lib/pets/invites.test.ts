@@ -89,6 +89,6 @@ describe("inviteOrigin", () => {
 
 describe("inviteUrl", () => {
   it("builds the invite page URL", () => {
-    expect(inviteUrl("https://pets.example", token)).toBe(`https://pets.example/invite/${token}`);
+    expect(inviteUrl("https://pets.example", token)).toBe(`https://pets.example/invitacion/${token}`);
   });
 });

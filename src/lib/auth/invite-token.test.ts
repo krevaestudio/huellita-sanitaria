@@ -5,23 +5,27 @@ const token = "0123456789abcdef".repeat(4);
 
 describe("inviteTokenFromNext", () => {
   it("extracts the token from an invite path", () => {
+    expect(inviteTokenFromNext(`/invitacion/${token}`)).toBe(token);
+  });
+  it("still reads the old English invite path", () => {
     expect(inviteTokenFromNext(`/invite/${token}`)).toBe(token);
   });
+
   it("ignores a query string or fragment after the token", () => {
-    expect(inviteTokenFromNext(`/invite/${token}?from=mail`)).toBe(token);
-    expect(inviteTokenFromNext(`/invite/${token}#top`)).toBe(token);
+    expect(inviteTokenFromNext(`/invitacion/${token}?from=mail`)).toBe(token);
+    expect(inviteTokenFromNext(`/invitacion/${token}#top`)).toBe(token);
   });
   it("returns null for anything that is not an invite path", () => {
     expect(inviteTokenFromNext(undefined)).toBeNull();
     expect(inviteTokenFromNext(null)).toBeNull();
     expect(inviteTokenFromNext("")).toBeNull();
     expect(inviteTokenFromNext("/")).toBeNull();
-    expect(inviteTokenFromNext("/pets")).toBeNull();
-    expect(inviteTokenFromNext(`/invite/${token}/extra`)).toBeNull();
-    expect(inviteTokenFromNext(`/invite/${token.toUpperCase()}`)).toBeNull();
-    expect(inviteTokenFromNext(`/invite/${token.slice(1)}`)).toBeNull();
-    expect(inviteTokenFromNext(`https://evil.example/invite/${token}`)).toBeNull();
-    expect(inviteTokenFromNext(`//evil.example/invite/${token}`)).toBeNull();
+    expect(inviteTokenFromNext("/mascotas")).toBeNull();
+    expect(inviteTokenFromNext(`/invitacion/${token}/extra`)).toBeNull();
+    expect(inviteTokenFromNext(`/invitacion/${token.toUpperCase()}`)).toBeNull();
+    expect(inviteTokenFromNext(`/invitacion/${token.slice(1)}`)).toBeNull();
+    expect(inviteTokenFromNext(`https://evil.example/invitacion/${token}`)).toBeNull();
+    expect(inviteTokenFromNext(`//evil.example/invitacion/${token}`)).toBeNull();
     expect(inviteTokenFromNext(42)).toBeNull();
   });
 });

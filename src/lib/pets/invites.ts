@@ -65,5 +65,5 @@ export function inviteOrigin(siteUrl: string | undefined, headers: Headers): str
 }
 
 export function inviteUrl(origin: string, token: string): string {
-  return `${origin}/invite/${token}`;
+  return `${origin}/invitacion/${token}`;
 }

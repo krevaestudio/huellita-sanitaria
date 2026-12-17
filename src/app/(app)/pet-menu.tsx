@@ -6,7 +6,7 @@ import { getPetChoices } from "@/lib/pet";
 import { signOut } from "../actions";
 import { MenuDisclosure } from "./menu-disclosure";
 import { PetAvatar } from "./pet-avatar";
-import { selectPet } from "./pets/actions";
+import { selectPet } from "./mascotas/actions";
 
 const m = t.pets.menu;
 
@@ -33,7 +33,7 @@ export function PetMenu() {
 }
 
 async function PetMenuContent() {
-  // Never redirects: this layout also wraps /pets/new, where onboarding users have no pet yet.
+  // Never redirects: this layout also wraps /mascotas/nueva, where onboarding users have no pet yet.
   const { pets, current, email } = await getPetChoices();
 
   // While onboarding (or if the lookup failed; the page reports it) only the account part is shown.
@@ -95,13 +95,13 @@ async function PetMenuContent() {
         })}
       </ul>
       <Separator />
-      <Link href="/pets/new" className={itemClass}>
+      <Link href="/mascotas/nueva" className={itemClass}>
         <IconSlot>
           <PlusIcon />
         </IconSlot>
         {m.add}
       </Link>
-      <Link href={`/pets/${current.id}/edit`} className={itemClass}>
+      <Link href={`/mascotas/${current.id}/editar`} className={itemClass}>
         <IconSlot>
           <PencilIcon />
         </IconSlot>
@@ -119,7 +119,7 @@ async function PetMenuContent() {
 
 function OrganizationsItem() {
   return (
-    <Link href="/organizations" className={itemClass}>
+    <Link href="/organizaciones" className={itemClass}>
       <IconSlot>
         <Building2 aria-hidden focusable="false" size={18} strokeWidth={2} />
       </IconSlot>
@@ -130,7 +130,7 @@ function OrganizationsItem() {
 
 function AboutItem() {
   return (
-    <Link href="/about" className={itemClass}>
+    <Link href="/acerca-de" className={itemClass}>
       <IconSlot>
         <Info aria-hidden focusable="false" size={18} strokeWidth={2} />
       </IconSlot>
@@ -143,7 +143,7 @@ function AboutItem() {
 function AccountItem({ email }: { email: string | null }) {
   if (!email) return null;
   return (
-    <Link href="/account" className={`${itemClass} py-1.5`}>
+    <Link href="/mi-cuenta" className={`${itemClass} py-1.5`}>
       <IconSlot>
         <PersonIcon />
       </IconSlot>
