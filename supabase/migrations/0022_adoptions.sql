@@ -3,8 +3,9 @@
 -- An organization admin creates a single-use link (7 days, revocable). Whoever accepts it becomes
 -- the owner: the animal leaves the organization and every record and file stays with it. The
 -- organization's team keeps reading the animal and its history, later records included, but cannot
--- change anything; it does not see who adopted. The owner ends that access at any time by deleting
--- the row in adoptions (the accept page and the pet's edit page say so).
+-- change anything. It is not told who adopted: later records carry only the account's internal id
+-- (uploaded_by, created_by). The owner ends that access at any time by deleting the row in adoptions
+-- (the accept page and the pet's edit page say so).
 
 -- ---------------------------------------------------------------------------
 -- Links: pet_invites rows, so the signup hook (0019) also lets an adopter create an account

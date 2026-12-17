@@ -5,7 +5,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(66);
+select plan(80);
 
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'admin@shelter.test'),
@@ -204,6 +204,101 @@ select isnt_empty($$delete from public.adoptions where pet_id = 'bbbbbbbb-0000-0
 select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
 select results_eq($$select name from public.pets$$, $$values ('Toby')$$, 'the team only sees its own animals');
 select is((select count(*)::int from public.documents) + (select count(*)::int from storage.objects), 0, 'and nothing of its history');
+
+-- ---------------------------------------------------------------------------
+-- A link lasts as long as its creator is an admin of the organization
+-- ---------------------------------------------------------------------------
+reset role;
+insert into public.organization_members (organization_id, user_id, role) values
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '55555555-5555-5555-5555-555555555555', 'admin');
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"55555555-5555-5555-5555-555555555555","role":"authenticated"}', true);
+select set_config('test.demoted', public.create_adoption_invite('bbbbbbbb-0000-0000-0000-000000000002'), true);
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+select set_config('test.kept', public.create_adoption_invite('bbbbbbbb-0000-0000-0000-000000000002'), true);
+select public.set_organization_member_role('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '55555555-5555-5555-5555-555555555555', 'vet');
+select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', true);
+select throws_ok($$select public.accept_adoption(current_setting('test.demoted'))$$, '22023', 'invite_revoked',
+  'the link of a demoted admin stops working');
+select lives_ok($$select public.get_adoption_invite(current_setting('test.kept'))$$, 'the other admins'' links keep working');
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+select public.set_organization_member_role('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '55555555-5555-5555-5555-555555555555', 'admin');
+select set_config('request.jwt.claims', '{"sub":"55555555-5555-5555-5555-555555555555","role":"authenticated"}', true);
+select set_config('test.removed', public.create_adoption_invite('bbbbbbbb-0000-0000-0000-000000000002'), true);
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+select public.remove_organization_member('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '55555555-5555-5555-5555-555555555555');
+select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', true);
+select throws_ok($$select public.accept_adoption(current_setting('test.removed'))$$, '22023', 'invite_revoked',
+  'nor does the link of a removed one');
+reset role;
+insert into public.organization_members (organization_id, user_id, role) values
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '44444444-4444-4444-4444-444444444444', 'admin');
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"44444444-4444-4444-4444-444444444444","role":"authenticated"}', true);
+select set_config('test.deleted', public.create_adoption_invite('bbbbbbbb-0000-0000-0000-000000000002'), true);
+reset role;
+delete from auth.users where id = '44444444-4444-4444-4444-444444444444';
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', true);
+select throws_ok($$select public.accept_adoption(current_setting('test.deleted'))$$, '22023', 'invite_revoked',
+  'nor the link of a deleted account');
+
+-- ---------------------------------------------------------------------------
+-- A write of the team that was under way when the animal was adopted
+-- ---------------------------------------------------------------------------
+-- The policy is checked with the state at the start of the statement, as in a write that waits for
+-- the adoption to finish. The transfer happens in the same statement to reproduce it in one session.
+reset role;
+create function pg_temp.adopt_toby() returns uuid language plpgsql security definer as $$
+begin
+  insert into public.pet_members (pet_id, user_id, role)
+  values ('bbbbbbbb-0000-0000-0000-000000000002', '33333333-3333-3333-3333-333333333333', 'owner');
+  update public.pets set organization_id = null, shelter_status = null, intake_date = null
+  where id = 'bbbbbbbb-0000-0000-0000-000000000002';
+  return 'bbbbbbbb-0000-0000-0000-000000000002';
+end;
+$$;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated","aal":"aal2"}', true);
+insert into public.medications (id, pet_id, name) values
+  ('dddddddd-0000-0000-0000-000000000003', 'bbbbbbbb-0000-0000-0000-000000000002', 'Ivermectina');
+insert into public.diagnoses (id, pet_id, name) values
+  ('dddddddd-0000-0000-0000-000000000004', 'bbbbbbbb-0000-0000-0000-000000000002', 'Sarna');
+select throws_ok($$insert into public.diagnoses (pet_id, name) select pg_temp.adopt_toby(), 'Tarde'$$,
+  '42501', 'not_a_member', 'a late insert is refused');
+select throws_ok($$update public.diagnoses set name = 'Tarde' || left(pg_temp.adopt_toby()::text, 0)
+  where id = 'dddddddd-0000-0000-0000-000000000004'$$, '42501', 'not_a_member', 'a late update is refused');
+select throws_ok($$insert into public.medication_regimens (medication_id, dose, starts_on)
+  select 'dddddddd-0000-0000-0000-000000000003', 'Tarde' || left(pg_temp.adopt_toby()::text, 0), '2026-05-01'$$,
+  '42501', 'not_a_member', 'and so is a late dose');
+select lives_ok($$insert into public.diagnoses (pet_id, name) values ('bbbbbbbb-0000-0000-0000-000000000002', 'Otitis')$$,
+  'the team writes normally before the adoption');
+-- For the animal itself, losing the membership in the same statement reproduces it.
+reset role;
+create function pg_temp.leave_org() returns text language sql security definer as $$
+  delete from public.organization_members where user_id = auth.uid() returning '';
+$$;
+set local role authenticated;
+select throws_ok($$update public.pets set name = 'Tarde' || pg_temp.leave_org() where id = 'bbbbbbbb-0000-0000-0000-000000000002'$$,
+  '42501', 'not_a_member', 'a late update of the animal is refused');
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+select throws_ok($$delete from public.pets where id = 'bbbbbbbb-0000-0000-0000-000000000002' and pg_temp.leave_org() = ''$$,
+  '42501', 'not_a_member', 'a late delete of the animal is refused');
+select lives_ok($$update public.pets set notes = 'Sociable' where id = 'bbbbbbbb-0000-0000-0000-000000000002'$$,
+  'the admin edits the animal normally before the adoption');
+
+-- ---------------------------------------------------------------------------
+-- The adopter's account is deleted: nobody could end the access any more
+-- ---------------------------------------------------------------------------
+select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', true);
+select public.accept_adoption(current_setting('test.kept'));
+select lives_ok($$delete from public.medications where id = 'dddddddd-0000-0000-0000-000000000003'$$, 'the adopter deletes records');
+select set_config('request.jwt.claims', '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated","aal":"aal2"}', true);
+select isnt_empty($$select 1 from public.pets where name = 'Toby'$$, 'the team reads the adopted animal');
+reset role;
+delete from auth.users where id = '33333333-3333-3333-3333-333333333333';
+set local role authenticated;
+select is_empty($$select 1 from public.pets where name = 'Toby'$$, 'until its owner''s account is deleted');
 
 select * from finish();
 rollback;
