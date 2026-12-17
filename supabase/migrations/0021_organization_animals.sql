@@ -13,7 +13,10 @@ alter table public.pets
   add column intake_date date,
   add column microchip text check (microchip ~ '^[0-9A-Z]{9,15}$');
 
+-- Nobody edited these animals: keep the backfill out of their activity log (0011).
+alter table public.pets disable trigger log_activity;
 update public.pets set shelter_status = 'available' where organization_id is not null;
+alter table public.pets enable trigger log_activity;
 
 alter table public.pets add constraint pets_shelter_fields check (
   case when organization_id is null
