@@ -85,7 +85,7 @@ Los cambios de `main` se pasan siempre a `shelters`, nunca al revés.
 | **Análisis** | Ver los últimos resultados por panel, con los valores fuera de rango marcados y cuánto se alejan de la referencia, la diferencia con el análisis anterior, y la evolución de cada análisis en el tiempo. |
 | **Estudios pendientes** | Anotar los estudios que pidió el veterinario y marcarlos como realizados o cancelados. |
 | **Lectura de análisis en PDF, sin IA** | Desde un PDF de laboratorio, Huellita lee el texto en tu propio servidor (valor, unidad, referencia, método y fecha), llena una vista previa editable y calcula si cada valor está bajo, normal o alto. Reconoce las tablas habituales de los laboratorios y las listas "Nombre: valor". No lee PDF escaneados ni fotos. |
-| **Extracción con IA, sin APIs pagas (opción avanzada)** | Para fotos, escaneos o formatos que el lector no conoce: copias unas instrucciones, las pegas junto con el archivo en el chat de IA que ya usas, pegas la respuesta, revisas la misma vista previa y confirmas. La aplicación nunca envía nada a un servicio de IA. |
+| **Extracción con IA, sin APIs pagas (opción avanzada)** | Para fotos, escaneos o formatos que el lector no conoce: copiás unas instrucciones, las pegás junto con el archivo en el chat de IA que ya usás, pegás la respuesta, revisás la misma vista previa y confirmás. La aplicación nunca envía nada a un servicio de IA. |
 | **Varias mascotas** | Perros, gatos, aves, conejos, roedores, hurones, reptiles y otras especies. |
 | **Cuidadores** | Invitar a otras personas a cuidar la misma mascota con un enlace de invitación. Quien crea la mascota es su dueño (ver [Roles](#roles)). |
 | **Cuentas** | Registro e inicio de sesión con correo y contraseña, recuperación y cambio de contraseña, y verificación en dos pasos opcional con una app de autenticación (ver [Tu cuenta](#tu-cuenta)). |
@@ -158,7 +158,7 @@ migraciones (se borran los datos locales).
 | `NEXT_PUBLIC_SUPABASE_URL` | Sí | URL de la API de Supabase. En local: `API_URL` de `supabase status`. En la nube: la URL del proyecto en la configuración de Supabase. |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Sí | Clave publicable de Supabase (`sb_publishable_…`), en las claves de API del proyecto. |
 | `NEXT_PUBLIC_APP_LOCALE` | No | Idioma de la interfaz: `es` o `en`. Por defecto: `es`. |
-| `NEXT_PUBLIC_SOURCE_URL` | No | URL pública del código fuente de *tu* instalación, enlazada desde la página Acerca de. Debe empezar con `http://` o `https://`. Por defecto: el repositorio original. Configúrala si usas una versión modificada. |
+| `NEXT_PUBLIC_SOURCE_URL` | No | URL pública del código fuente de *tu* instalación, enlazada desde la página Acerca de. Debe empezar con `http://` o `https://`. Por defecto: el repositorio original. Configurala si usás una versión modificada. |
 | `NEXT_PUBLIC_SITE_URL` | En producción, sí | Origen público de tu app, por ejemplo `https://tu-app.vercel.app`, con el que se arman los enlaces de invitación. Debe ser un origen `http(s)` sin ruta; la barra final se ignora. Sin valor o inválida: los enlaces usan los encabezados `Host`/`X-Forwarded-*` del pedido. |
 | `NEXT_PUBLIC_APP_TIME_ZONE` | No | Zona horaria IANA para "hoy" (tratamientos vigentes, fechas), por ejemplo `America/Mexico_City`. Sin valor o inválida: `America/Argentina/Buenos_Aires`. |
 | `NEXT_PUBLIC_DONATE_URL` | No | Enlace para donar a *tu* instalación (Cafecito, Mercado Pago, Ko-fi…), que activa la página pública de donaciones (ver [Donaciones](#donaciones)). Debe empezar con `http://` o `https://`. Sin valor o inválida: no hay página ni enlace para donar. |
@@ -326,7 +326,7 @@ En Authentication → URL Configuration:
   las usás). Cambiá también la plantilla *Confirm signup* (ver
   [Modos de registro](#modos-de-registro)).
 
-**Decide si el registro queda abierto.** En el modo `open`, *cualquier persona que
+**Decidí si el registro queda abierto.** En el modo `open`, *cualquier persona que
 llegue a tu URL puede crear una cuenta*. Solo verá las mascotas que cree o a las que la inviten,
 pero usará tu base de datos y tu almacenamiento. Para una instalación privada, cambiá a
 `invite_only` y activá el hook antes de crear tu cuenta: la primera cuenta puede registrarse sin
@@ -434,8 +434,8 @@ Desde el menú de arriba a la derecha, **Mi cuenta** permite:
 
 - **Cambiar la contraseña.** Pide la contraseña actual. Si iniciaste sesión hace más de un día,
   también pide un código que llega por correo.
-- **Activar la verificación en dos pasos.** Escaneas un código QR con una app de autenticación
-  (Google Authenticator, Aegis, 1Password…) y confirmas con el primer código. Desde entonces, al
+- **Activar la verificación en dos pasos.** Escaneás un código QR con una app de autenticación
+  (Google Authenticator, Aegis, 1Password…) y confirmás con el primer código. Desde entonces, al
   iniciar sesión se pide la contraseña y el código de la app. Se puede desactivar desde la misma
   página.
 
@@ -472,8 +472,8 @@ where user_id = (select id from auth.users where email = 'persona@ejemplo.com');
 - **Sin telemetría.** La aplicación no recopila estadísticas ni envía datos a ningún lado salvo a
   tu propio proyecto de Supabase.
 - **Lectura de PDF local.** El texto del PDF se lee en tu servidor con pdf.js; nunca sale hacia otro servicio.
-- **Extracción con IA manual.** Tú copias y pegas, así que decides qué compartir y con qué IA, y
-  revisas todo antes de guardarlo.
+- **Extracción con IA manual.** Vos copiás y pegás, así que decidís qué compartir y con qué IA, y
+  revisás todo antes de guardarlo.
 
 **Limitaciones conocidas**
 
