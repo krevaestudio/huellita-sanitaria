@@ -7,6 +7,7 @@ import { MAX_BREED_LENGTH, MAX_NAME_LENGTH, MAX_NOTES_LENGTH, SEXES, isSex } fro
 import { SPECIES } from "@/lib/pets/species";
 import { MessageText, useTransientMessage } from "../medicacion/use-transient-message";
 import { inputClass, labelClass, primaryButtonClass } from "../styles";
+import { resetOnHide } from "../../reset-on-hide";
 import type { PetActionResult } from "./actions";
 import { errorSummary } from "@/lib/security/log";
 
@@ -66,7 +67,7 @@ export function PetForm({ action, defaults, submitLabel, pendingLabel, organizat
     <form
       onSubmit={handleSubmit}
       // Hidden routes keep their DOM: discard unsaved edits when the user navigates away.
-      ref={(form) => () => form?.reset()}
+      ref={resetOnHide}
       className="flex flex-col gap-4"
     >
       <fieldset disabled={pending} className="flex flex-col gap-4">

@@ -6,6 +6,7 @@ import { fill } from "@/lib/medications/text";
 import { inputClass, labelClass, primaryButtonClass } from "../(app)/styles";
 import { AuthLink, NextField } from "../iniciar-sesion/next-param";
 import { PasswordField } from "../iniciar-sesion/password-field";
+import { resetOnHide } from "../reset-on-hide";
 import type { SignupState } from "./actions";
 
 export function CheckEmailNotice({ email }: { email: string }) {
@@ -32,7 +33,7 @@ export function SignupForm({ state, formAction, pending }: SignupFormProps) {
     <form
       action={formAction}
       // The page stays mounted (hidden) after navigating away: clear typed passwords then.
-      ref={(form) => () => form?.reset()}
+      ref={resetOnHide}
       className="flex flex-col gap-4"
     >
       <NextField />
