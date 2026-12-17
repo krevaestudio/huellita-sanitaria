@@ -1,9 +1,10 @@
 import Image from "next/image";
-import { BANNER_HEIGHT, BANNER_WIDTH, DEFAULT_BANNER, bannerUrl } from "@/lib/organizations/profile";
+import { BANNER_BUCKET, BANNER_HEIGHT, BANNER_WIDTH, DEFAULT_BANNER } from "@/lib/organizations/profile";
+import { publicImageUrl } from "@/lib/organizations/public-images";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 
 export function bannerSource(path: string | null): string {
-  return path ? bannerUrl(getSupabaseEnv().url, path) : DEFAULT_BANNER;
+  return path ? publicImageUrl(getSupabaseEnv().url, BANNER_BUCKET, path) : DEFAULT_BANNER;
 }
 
 /** The organization's banner, or the default one. Decorative: the name is always next to it. */

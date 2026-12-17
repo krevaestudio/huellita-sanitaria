@@ -11,12 +11,18 @@ const ICONS: Record<SpeciesIconName, LucideIcon> = {
   paw: PawPrint,
 };
 
-/** Round avatar with the pet's species icon. Decorative: the pet's name sits next to it. */
-export function PetAvatar({ species }: { species: string | null | undefined }) {
+type SpeciesOf = { species: string | null | undefined };
+
+export function SpeciesIcon({ species, size }: SpeciesOf & { size: number }) {
   const Icon = ICONS[speciesIconName(species)];
+  return <Icon aria-hidden focusable="false" size={size} strokeWidth={2} />;
+}
+
+/** Round avatar with the pet's species icon. Decorative: the pet's name sits next to it. */
+export function PetAvatar({ species }: SpeciesOf) {
   return (
     <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent">
-      <Icon aria-hidden focusable="false" size={18} strokeWidth={2} />
+      <SpeciesIcon species={species} size={18} />
     </span>
   );
 }

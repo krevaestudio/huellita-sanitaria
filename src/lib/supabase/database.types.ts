@@ -218,6 +218,27 @@ export type Database = {
           },
         ];
       };
+      // Written through set_pet_listing and set_pet_photo; only for an organization's animal.
+      pet_listings: {
+        Row: {
+          pet_id: string;
+          description: string | null;
+          photo_path: string | null;
+          published_at: string | null;
+          updated_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [
+          {
+            foreignKeyName: "pet_listings_pet_id_fkey";
+            columns: ["pet_id"];
+            isOneToOne: true;
+            referencedRelation: "pets";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       pet_invites: {
         Row: {
           id: string;
@@ -823,6 +844,30 @@ export type Database = {
           address: string | null;
           donation_link: string | null;
           banner_path: string | null;
+        }[];
+      };
+      set_pet_listing: {
+        Args: { p_pet: string; p_description: string | null; p_published: boolean };
+        Returns: undefined;
+      };
+      // Returns the path of the photo it replaces, if any.
+      set_pet_photo: {
+        Args: { p_pet: string; p_path: string | null };
+        Returns: string | null;
+      };
+      // Public (anon too): the animals the team chose, on a published page only.
+      get_organization_animals: {
+        Args: { p_slug: string };
+        Returns: {
+          name: string;
+          species: string;
+          breed: string | null;
+          sex: string | null;
+          age_months: number | null;
+          weight_kg: number | null;
+          shelter_status: string;
+          description: string | null;
+          photo_path: string | null;
         }[];
       };
       set_organization_storage_limit: {

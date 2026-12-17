@@ -6,7 +6,8 @@ import { redirect } from "next/navigation";
 import { isUuid } from "@/lib/documents/metadata";
 import { t } from "@/lib/i18n";
 import { organizationErrorKey } from "@/lib/organizations/errors";
-import { BANNER_BUCKET, isBannerPath, parseProfileInput } from "@/lib/organizations/profile";
+import { BANNER_BUCKET, parseProfileInput } from "@/lib/organizations/profile";
+import { isImagePath } from "@/lib/organizations/public-images";
 import {
   organizationInviteUrl,
   parseDonationLinkInput,
@@ -172,7 +173,7 @@ export async function setProfilePublished(orgId: string, published: boolean): Pr
  * even so (a lost answer). The next upload deletes it if nobody uses it.
  */
 export async function setBanner(orgId: string, path: string | null): Promise<OrganizationActionResult> {
-  if (!isUuid(orgId) || (path !== null && !isBannerPath(orgId, path))) return { ok: false, error: errors.bannerFailed };
+  if (!isUuid(orgId) || (path !== null && !isImagePath(orgId, path))) return { ok: false, error: errors.bannerFailed };
   const supabase = await createClient();
   const { data: previous, error } = await supabase.rpc("set_organization_banner", { p_org: orgId, p_path: path });
   if (error) return profileFailure("Failed to set organization banner", error);

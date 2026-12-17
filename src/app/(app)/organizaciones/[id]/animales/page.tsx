@@ -68,7 +68,7 @@ async function Animals({ params, searchParams }: Props) {
     fetchAllRows((from, to) =>
       supabase
         .from("pets")
-        .select("id, name, species, breed, shelter_status, intake_date, microchip", { count: "exact" })
+        .select("id, name, species, breed, shelter_status, intake_date, microchip, pet_listings(published_at)", { count: "exact" })
         .eq("organization_id", id)
         .order("intake_date", { ascending: false, nullsFirst: false })
         .order("created_at", { ascending: false })
@@ -103,7 +103,12 @@ async function Animals({ params, searchParams }: Props) {
     );
   }
 
-  const animals: Animal[] = [...current.map((animal) => ({ ...animal, adopted_on: null })), ...adoptedAnimals(adoptions)];
+  const animals: Animal[] = [...current.map(({ pet_listings, ...animal }) => ({
+      ...animal,
+      adopted_on: null,
+      // An adopted animal never appears, even if the team had chosen it.
+      on_page: pet_listings?.published_at != null && animal.shelter_status !== "adopted",
+    })), ...adoptedAnimals(adoptions).map((animal) => ({ ...animal, on_page: false }))];
   const { rows, page, pages, counts } = listAnimals(animals, filter);
 
   return (
@@ -219,6 +224,8 @@ type Animal = {
   microchip: string | null;
   /** Day it moved to the adopter's account; null while it belongs to the organization. */
   adopted_on: string | null;
+  /** The team chose to show it on the organization's public page. */
+  on_page: boolean;
 };
 
 /**
@@ -249,6 +256,7 @@ function AnimalRow({ animal }: { animal: Animal }) {
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="font-medium break-words text-foreground">{animal.name}</span>
               {isShelterStatus(animal.shelter_status) && <AnimalStatusBadge status={animal.shelter_status} />}
+              {animal.on_page && <span className="text-xs font-medium text-accent">{a.onPage}</span>}
             </span>
             {details.map((line) => (
               <span key={line} className="block text-sm break-words text-muted">

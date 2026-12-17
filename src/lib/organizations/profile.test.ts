@@ -1,18 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  bannerCrop,
-  bannerPath,
-  bannerUrl,
-  instagramUrl,
-  isBannerPath,
-  parseProfileInput,
-  suggestSlug,
-  unusedBanners,
-  whatsappUrl,
-} from "./profile";
-
-const ORG = "11111111-1111-4111-8111-111111111111";
-const FILE = "22222222-2222-4222-8222-222222222222";
+import { bannerCrop, instagramUrl, parseProfileInput, suggestSlug, whatsappUrl } from "./profile";
 
 function form(values: Record<string, string>): FormData {
   const data = new FormData();
@@ -85,23 +72,10 @@ describe("links", () => {
     expect(instagramUrl("elrefugio.rosario")).toBe("https://www.instagram.com/elrefugio.rosario/");
   });
 
-  it("names the banner after its organization and points to its public address", () => {
-    const path = bannerPath(ORG, FILE);
-    expect(path).toBe(`${ORG}/${FILE}.jpg`);
-    expect(isBannerPath(ORG, path)).toBe(true);
-    expect(isBannerPath(FILE, path)).toBe(false);
-    expect(isBannerPath(ORG, `${ORG}/../x.jpg`)).toBe(false);
-    expect(bannerUrl("https://db.example.test/", path)).toBe(
-      `https://db.example.test/storage/v1/object/public/organization-banners/${ORG}/${FILE}.jpg`,
+  it("starts the WhatsApp message with a text", () => {
+    expect(whatsappUrl("+54 341 555 0142", "Hola, ¿Kira & Milo?")).toBe(
+      "https://wa.me/543415550142?text=Hola%2C%20%C2%BFKira%20%26%20Milo%3F",
     );
-  });
-});
-
-describe("unusedBanners", () => {
-  it("lists every file of the organization except the banner in use", () => {
-    expect(unusedBanners(ORG, ["a.jpg", "b.jpg", "c.png"], `${ORG}/b.jpg`)).toEqual([`${ORG}/a.jpg`, `${ORG}/c.png`]);
-    expect(unusedBanners(ORG, ["a.jpg"], null)).toEqual([`${ORG}/a.jpg`]);
-    expect(unusedBanners(ORG, [], null)).toEqual([]);
   });
 });
 

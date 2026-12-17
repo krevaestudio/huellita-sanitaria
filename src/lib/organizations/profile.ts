@@ -8,6 +8,8 @@ export const MAX_ADDRESS_LENGTH = 200;
 export const BANNER_WIDTH = 1500;
 export const BANNER_HEIGHT = 500;
 export const BANNER_BUCKET = "organization-banners";
+/** File size limit of that bucket (0025). */
+export const MAX_BANNER_BYTES = 2097152;
 export const DEFAULT_BANNER = "/banner-refugio.png";
 
 const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -77,30 +79,13 @@ export function parseProfileInput(
   return { ok: true, value: { slug, description, whatsapp, instagram, address } };
 }
 
-export function whatsappUrl(number: string): string {
-  return `https://wa.me/${digits(number)}`;
+/** Opens a chat with this number; `text` is the message proposed to whoever writes. */
+export function whatsappUrl(number: string, text?: string): string {
+  return `https://wa.me/${digits(number)}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 }
 
 export function instagramUrl(user: string): string {
   return `https://www.instagram.com/${user}/`;
-}
-
-/** Object name of a new banner. The browser always saves it as JPEG. */
-export function bannerPath(orgId: string, fileId: string): string {
-  return `${orgId}/${fileId}.jpg`;
-}
-
-export function isBannerPath(orgId: string, path: string): boolean {
-  return path.startsWith(`${orgId}/`) && /^[0-9a-f-]{36}\.jpg$/.test(path.slice(orgId.length + 1));
-}
-
-/** Paths of the files in an organization's folder that are not its banner. */
-export function unusedBanners(orgId: string, fileNames: string[], current: string | null): string[] {
-  return fileNames.map((name) => `${orgId}/${name}`).filter((path) => path !== current);
-}
-
-export function bannerUrl(supabaseUrl: string, path: string): string {
-  return `${supabaseUrl.replace(/\/+$/, "")}/storage/v1/object/public/${BANNER_BUCKET}/${path}`;
 }
 
 /** Part of a `width` × `height` image that fills the banner: the largest centred area with its shape. */

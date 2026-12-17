@@ -22,6 +22,7 @@ import { PetForm } from "../../pet-form";
 import { ConfirmAction } from "./confirm-action";
 import { InvitePanel } from "./invite-panel";
 import { PendingInviteList } from "./pending-invite-list";
+import { PublicListing } from "./public-listing";
 import { errorSummary } from "@/lib/security/log";
 
 const p = t.pets;
@@ -84,7 +85,10 @@ async function EditPet({ params }: Pick<PageProps<"/mascotas/[id]/editar">, "par
         <PetForm action={updatePet.bind(null, pet.id)} defaults={pet} submitLabel={p.save} pendingLabel={p.saving} />
       </div>
       {pet.organization_id ? (
-        <OrganizationPet petId={pet.id} organizationId={pet.organization_id} supabase={supabase} />
+        <>
+          <PublicListing pet={pet} organizationId={pet.organization_id} supabase={supabase} />
+          <OrganizationPet petId={pet.id} organizationId={pet.organization_id} supabase={supabase} />
+        </>
       ) : (
         <Members petId={pet.id} userId={claims.claims.sub} supabase={supabase} />
       )}

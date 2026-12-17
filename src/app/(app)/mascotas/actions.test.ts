@@ -4,6 +4,8 @@ import { t } from "@/lib/i18n";
 const PET = "11111111-1111-4111-8111-111111111111";
 const list = vi.fn();
 const remove = vi.fn();
+const listPhotos = vi.fn();
+const removePhotos = vi.fn();
 const deletePetRow = vi.fn();
 const deleteDocuments = vi.fn();
 
@@ -17,7 +19,9 @@ vi.mock("@/lib/pet", () => ({ setCurrentPetCookie: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     rpc: async () => ({ data: true, error: null }),
-    storage: { from: () => ({ list, remove }) },
+    storage: {
+      from: (bucket: string) => (bucket === "animal-photos" ? { list: listPhotos, remove: removePhotos } : { list, remove }),
+    },
     from: (table: string) => ({
       delete: () => ({
         eq: () => ({ select: () => (table === "documents" ? deleteDocuments() : { maybeSingle: deletePetRow }) }),
@@ -32,7 +36,10 @@ const failure = { data: null, error: { message: "unavailable" } };
 
 describe("deletePet", () => {
   beforeEach(() => {
+    vi.clearAllMocks();
     vi.spyOn(console, "error").mockImplementation(() => {});
+    listPhotos.mockResolvedValue({ data: [{ id: "2", name: "photo.jpg" }], error: null });
+    removePhotos.mockResolvedValue({ error: null });
     list.mockResolvedValue({ data: [{ id: "1", name: "a.pdf" }], error: null });
     deleteDocuments.mockResolvedValue({ data: [{ storage_path: `${PET}/a.pdf` }], error: null });
     remove.mockResolvedValue({ error: null });
@@ -42,6 +49,21 @@ describe("deletePet", () => {
   it("goes back to the dashboard when everything is deleted", async () => {
     await expect(deletePet(PET)).rejects.toThrow("redirect:/");
     expect(remove).toHaveBeenCalledExactlyOnceWith([`${PET}/a.pdf`]);
+    expect(removePhotos).toHaveBeenCalledExactlyOnceWith([`${PET}/photo.jpg`]);
+  });
+
+  it("deletes a pet without photos", async () => {
+    listPhotos.mockResolvedValue({ data: [], error: null });
+    await expect(deletePet(PET)).rejects.toThrow("redirect:/");
+    expect(removePhotos).not.toHaveBeenCalled();
+  });
+
+  it("keeps the pet while its photo cannot be deleted, so it can be tried again", async () => {
+    listPhotos.mockResolvedValueOnce(failure);
+    expect(await deletePet(PET)).toEqual({ ok: false, error: errors.deleteIncomplete });
+    removePhotos.mockResolvedValueOnce({ error: { message: "unavailable" } });
+    expect(await deletePet(PET)).toEqual({ ok: false, error: errors.deleteIncomplete });
+    expect(deletePetRow).not.toHaveBeenCalled();
   });
 
   it("keeps the general error when it fails before deleting anything", async () => {

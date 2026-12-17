@@ -9,6 +9,7 @@ import { setCurrentPetCookie } from "@/lib/pet";
 import { adoptionPath } from "@/lib/organizations/adoptions";
 import { parseAnimalFields, parseMicrochip } from "@/lib/organizations/animals";
 import { organizationErrorKey } from "@/lib/organizations/errors";
+import { removePhotoFiles } from "@/lib/organizations/photo-files";
 import { parseOwnerChoice } from "@/lib/organizations/team";
 import { parsePetForm } from "@/lib/pets/form";
 import { FOLDER_PAGE_SIZE, listFolderPaths } from "@/lib/pets/delete";
@@ -285,6 +286,12 @@ export async function deletePet(petId: string): Promise<MemberActionResult> {
       console.error("Failed to remove pet files", petId, errorSummary(removeError));
       return deleteIncomplete();
     }
+  }
+
+  const photoError = await removePhotoFiles(supabase, petId);
+  if (photoError) {
+    console.error("Failed to remove pet photo", petId, errorSummary(photoError));
+    return deleteIncomplete();
   }
 
   const { data, error } = await supabase.from("pets").delete().eq("id", petId).select("id").maybeSingle();

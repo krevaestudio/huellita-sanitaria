@@ -10,6 +10,7 @@ import {
   MAX_SLUG_LENGTH,
   suggestSlug,
 } from "@/lib/organizations/profile";
+import { animalListPath } from "@/lib/organizations/animals";
 import { displayAddress, donationAddress, profileAddress } from "@/lib/organizations/public-address";
 import { MAX_DONATION_LINK_LENGTH } from "@/lib/organizations/team";
 import { errorSummary } from "@/lib/security/log";
@@ -271,6 +272,16 @@ async function ProfileSettings({ params }: Pick<PageProps<"/organizaciones/[id]/
             />
           </Field>
         </ActionForm>
+      </section>
+
+      <section aria-labelledby="profile-animals-title" className={sectionClass}>
+        <h2 id="profile-animals-title" className="text-lg font-semibold text-foreground">
+          {p.animals.title}
+        </h2>
+        <p className="text-sm text-muted">{p.animals.help}</p>
+        <Link href={animalListPath(org.id)} className={`${secondaryButtonClass} min-h-11`}>
+          {o.animals.open}
+        </Link>
       </section>
 
       {donation}
