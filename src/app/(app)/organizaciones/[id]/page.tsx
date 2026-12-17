@@ -7,14 +7,14 @@ import { locale, t } from "@/lib/i18n";
 import { fill } from "@/lib/medications/text";
 import { animalListPath } from "@/lib/organizations/animals";
 import { describeDonationLink } from "@/lib/organizations/donation-link";
+import { publicProfilePath } from "@/lib/organizations/profile";
 import { formatBytes, storageUsagePercent } from "@/lib/organizations/storage";
 import { isOrganizationRole, isOrganizationStatus, memberLabels } from "@/lib/organizations/team";
 import { errorSummary } from "@/lib/security/log";
 import { createClient } from "@/lib/supabase/server";
-import { ActionForm } from "../../medicacion/action-form";
-import { backLinkClass, inputClass, labelClass, secondaryButtonClass } from "../../styles";
+import { backLinkClass, secondaryButtonClass } from "../../styles";
 import { ConfirmAction } from "../../mascotas/[id]/editar/confirm-action";
-import { leaveOrganization, removeMember, revokeInvite, setDonationLink } from "../actions";
+import { leaveOrganization, removeMember, revokeInvite } from "../actions";
 import { StatusBadge } from "../status-badge";
 import { OrganizationInvitePanel } from "./invite-panel";
 import { MemberRoleForm } from "./member-role-form";
@@ -148,28 +148,20 @@ async function Organization({ params }: Pick<PageProps<"/organizaciones/[id]">, 
         </section>
       )}
 
-      <section aria-labelledby="org-donation-title" className={sectionClass}>
-        <h2 id="org-donation-title" className="text-lg font-semibold text-foreground">
-          {o.donation.title}
+      <section aria-labelledby="org-profile-title" className={sectionClass}>
+        <h2 id="org-profile-title" className="text-lg font-semibold text-foreground">
+          {o.profile.title}
         </h2>
-        <p className="text-sm text-muted">{o.donation.description}</p>
-        <DonationLink value={org.donation_link} />
+        <p className="text-sm text-muted">{o.profile.teamIntro}</p>
+        <PublicPage orgId={org.id} supabase={supabase} />
+        <div>
+          <h3 className="text-sm font-semibold text-foreground">{o.donation.title}</h3>
+          <DonationLink value={org.donation_link} />
+        </div>
         {isAdmin && (
-          <ActionForm action={setDonationLink.bind(null, org.id)} submitLabel={o.donation.save} pendingLabel={o.donation.saving}>
-            <label className={labelClass}>
-              {o.donation.label}
-              <input
-                name="donation_link"
-                maxLength={200}
-                defaultValue={org.donation_link ?? ""}
-                className={inputClass}
-                aria-describedby="donation-hint"
-              />
-              <span id="donation-hint" className="text-xs font-normal text-muted">
-                {o.donation.hint}
-              </span>
-            </label>
-          </ActionForm>
+          <Link href={`/organizaciones/${org.id}/perfil`} className={`${secondaryButtonClass} min-h-11`}>
+            {o.profile.edit}
+          </Link>
         )}
       </section>
 
@@ -181,6 +173,33 @@ async function Organization({ params }: Pick<PageProps<"/organizaciones/[id]">, 
         <p className="text-sm text-muted">{o.storage.help}</p>
       </section>
     </>
+  );
+}
+
+/** Where the public page is, for the whole team. */
+async function PublicPage({ orgId, supabase }: { orgId: string; supabase: Supabase }) {
+  const { data: profile, error } = await supabase
+    .from("organization_profiles")
+    .select("slug, published")
+    .eq("organization_id", orgId)
+    .maybeSingle();
+  if (error) {
+    console.error("Failed to load organization profile", orgId, errorSummary(error));
+    return (
+      <p role="alert" className="text-sm text-danger">
+        {o.profile.loadError}
+      </p>
+    );
+  }
+  if (!profile?.slug || !profile.published) return <p className="text-sm text-muted">{o.profile.unpublished}</p>;
+  const path = publicProfilePath(profile.slug);
+  return (
+    <p className="text-foreground">
+      {o.profile.publishedAt}{" "}
+      <Link href={path} className="inline-flex min-h-11 items-center font-medium break-all text-accent hover:underline">
+        {path}
+      </Link>
+    </p>
   );
 }
 

@@ -16,9 +16,17 @@ export type OrganizationErrorKey =
   | "inviteUsed"
   | "petNameRequired"
   | "invalidSpecies"
+  | "invalidSlug"
+  | "slugTaken"
+  | "slugRequired"
+  | "descriptionTooLong"
+  | "invalidWhatsapp"
+  | "invalidInstagram"
+  | "addressTooLong"
+  | "bannerFailed"
   | "failed";
 
-/** Maps the stable error codes raised by the organization RPCs (0016, 0017) to copy keys. */
+/** Maps the stable error codes raised by the organization RPCs (0016, 0017, 0025) to copy keys. */
 export function organizationErrorKey(message: string | undefined): OrganizationErrorKey {
   switch (message) {
     case "organization_name_required":
@@ -55,6 +63,22 @@ export function organizationErrorKey(message: string | undefined): OrganizationE
       return "petNameRequired";
     case "invalid_species":
       return "invalidSpecies";
+    case "invalid_slug":
+      return "invalidSlug";
+    case "slug_taken":
+      return "slugTaken";
+    case "slug_required":
+      return "slugRequired";
+    case "description_too_long":
+      return "descriptionTooLong";
+    case "invalid_whatsapp":
+      return "invalidWhatsapp";
+    case "invalid_instagram":
+      return "invalidInstagram";
+    case "address_too_long":
+      return "addressTooLong";
+    case "banner_not_found":
+      return "bannerFailed";
     default:
       return "failed";
   }

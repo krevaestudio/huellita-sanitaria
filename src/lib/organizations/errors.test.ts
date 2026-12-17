@@ -20,6 +20,14 @@ describe("organizationErrorKey", () => {
     ["invite_used", "inviteUsed"],
     ["pet_name_required", "petNameRequired"],
     ["invalid_species", "invalidSpecies"],
+    ["invalid_slug", "invalidSlug"],
+    ["slug_taken", "slugTaken"],
+    ["slug_required", "slugRequired"],
+    ["description_too_long", "descriptionTooLong"],
+    ["invalid_whatsapp", "invalidWhatsapp"],
+    ["invalid_instagram", "invalidInstagram"],
+    ["address_too_long", "addressTooLong"],
+    ["banner_not_found", "bannerFailed"],
   ] as const)("maps %s to %s", (message, key) => {
     expect(organizationErrorKey(message)).toBe(key);
   });

@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { isUuid } from "@/lib/documents/metadata";
 import { t } from "@/lib/i18n";
 import { organizationErrorKey } from "@/lib/organizations/errors";
+import { BANNER_BUCKET, isBannerPath, parseProfileInput } from "@/lib/organizations/profile";
 import {
   organizationInviteUrl,
   parseDonationLinkInput,
@@ -30,6 +31,7 @@ function failure(context: string, error: { message?: string } | null): { ok: fal
 
 function revalidateOrganization(id: string) {
   revalidatePath(`/organizaciones/${id}`);
+  revalidatePath(`/organizaciones/${id}/perfil`);
   revalidatePath("/organizaciones");
 }
 
@@ -127,4 +129,57 @@ export async function setDonationLink(orgId: string, formData: FormData): Promis
   revalidateOrganization(orgId);
   const d = t.organizations.donation;
   return { ok: true, message: parsed.value ? d.saved : d.cleared };
+}
+
+/** The shared copy for an organization that is not approved speaks about animals. */
+function profileFailure(context: string, error: { message?: string } | null): { ok: false; error: string } {
+  if (organizationErrorKey(error?.message) === "notApproved") return { ok: false, error: t.organizations.profile.notApproved };
+  return failure(context, error);
+}
+
+/** Admin saves the address and contact data of the public page (blank clears a value). */
+export async function saveProfile(orgId: string, formData: FormData): Promise<ActionResult> {
+  if (!isUuid(orgId)) return { ok: false, error: errors.failed };
+  const parsed = parseProfileInput(formData);
+  if (!parsed.ok) return { ok: false, error: errors[parsed.error] };
+  const { slug, description, whatsapp, instagram, address } = parsed.value;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_organization_profile", {
+    p_org: orgId,
+    p_slug: slug,
+    p_description: description,
+    p_whatsapp: whatsapp,
+    p_instagram: instagram,
+    p_address: address,
+  });
+  if (error) return profileFailure("Failed to save organization profile", error);
+  revalidateOrganization(orgId);
+  return { ok: true, message: t.organizations.profile.data.saved };
+}
+
+export async function setProfilePublished(orgId: string, published: boolean): Promise<OrganizationActionResult> {
+  if (!isUuid(orgId)) return { ok: false, error: errors.failed };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_organization_profile_published", { p_org: orgId, p_published: published });
+  if (error) return profileFailure("Failed to publish organization profile", error);
+  revalidateOrganization(orgId);
+  return { ok: true };
+}
+
+/**
+ * Uses an image the browser already uploaded as the banner (null: back to the default one), then
+ * deletes the file nobody uses any more: the previous banner, or the new one if saving failed.
+ */
+export async function setBanner(orgId: string, path: string | null): Promise<OrganizationActionResult> {
+  if (!isUuid(orgId) || (path !== null && !isBannerPath(orgId, path))) return { ok: false, error: errors.bannerFailed };
+  const supabase = await createClient();
+  const { data: previous, error } = await supabase.rpc("set_organization_banner", { p_org: orgId, p_path: path });
+  const unused = error ? path : previous;
+  if (unused) {
+    const { error: removeError } = await supabase.storage.from(BANNER_BUCKET).remove([unused]);
+    if (removeError) console.error("Failed to delete an unused banner", orgId, errorSummary(removeError));
+  }
+  if (error) return profileFailure("Failed to set organization banner", error);
+  revalidateOrganization(orgId);
+  return { ok: true };
 }
