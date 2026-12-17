@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(8);
+select plan(9);
 
 create function pg_temp.first_signup(user_id uuid) returns jsonb language sql as $$
   select public.hook_before_user_created(jsonb_build_object(
@@ -39,6 +39,12 @@ select is(pg_temp.first_signup('44444444-4444-4444-4444-444444444444'), pg_temp.
 
 select ok(has_column_privilege('supabase_auth_admin', 'public.app_settings', 'bootstrap_claimed_at', 'update'),
   'Supabase Auth can record the claim');
+-- The test role cannot switch to supabase_auth_admin, so check the policies that let it through RLS.
+select set_eq(
+  $$ select cmd from pg_policies where schemaname = 'public' and tablename = 'app_settings'
+     and roles = '{supabase_auth_admin}' and qual = 'true' $$,
+  array['SELECT', 'UPDATE'],
+  'row level security lets Supabase Auth read the settings and record the claim');
 select ok(not has_column_privilege('supabase_auth_admin', 'public.app_settings', 'signup_mode', 'update'),
   'Supabase Auth cannot change the signup mode');
 select ok(not has_table_privilege('authenticated', 'public.app_settings', 'update')

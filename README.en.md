@@ -213,7 +213,7 @@ page, under **View change history** (the latest 200 changes).
 | Mode | Who can create an account |
 | --- | --- |
 | `open` | Anyone who reaches your URL. |
-| `invite_only` | Only people who open a valid invite link (not used, not revoked, not expired) and sign up from it. **Exception:** while the install has no accounts at all, the first person can sign up without an invite (to create your own account). |
+| `invite_only` | Only people who open a valid invite link (not used, not revoked, not expired) and sign up from it. **Exception:** while the install has no accounts at all, the first person can sign up without an invite (to create your own account). If that sign-up fails (for example, the email could not be sent), wait a minute before trying again: until then it is rejected as if the invite were missing. |
 
 The mode lives in the database (`public.app_settings`, migrations `0007`, `0008`, `0009` and
 `0018`). New installations start as `invite_only`. Supabase Auth enforces
