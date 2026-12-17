@@ -176,6 +176,7 @@ export async function leavePet(petId: string): Promise<MemberActionResult> {
  * Owner deletes the pet. Storage RLS only reaches the pet folder while the pet row exists, so
  * the order is: document rows, then files, then the pet. A failure at any step leaves no row
  * pointing at a missing file, and retrying finishes the job because the folder is still reachable.
+ * Once the document rows are gone, the error says so.
  * The pet delete cascades to the remaining records, members and invites.
  */
 export async function deletePet(petId: string): Promise<MemberActionResult> {
@@ -208,13 +209,21 @@ export async function deletePet(petId: string): Promise<MemberActionResult> {
     const { error: removeError } = await bucket.remove(paths.slice(i, i + FOLDER_PAGE_SIZE));
     if (removeError) {
       console.error("Failed to remove pet files", petId, errorSummary(removeError));
-      return { ok: false, error: memberErrors.failed };
+      return deleteIncomplete();
     }
   }
 
   const { data, error } = await supabase.from("pets").delete().eq("id", petId).select("id").maybeSingle();
-  if (error || !data) return memberFailure("Failed to delete pet", petId, error);
+  if (error || !data) {
+    console.error("Failed to delete pet", petId, errorSummary(error));
+    return deleteIncomplete();
+  }
 
   revalidatePath("/", "layout");
   redirect("/");
+}
+
+function deleteIncomplete(): MemberActionResult {
+  revalidatePath("/", "layout");
+  return { ok: false, error: memberErrors.deleteIncomplete };
 }

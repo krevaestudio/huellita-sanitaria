@@ -267,6 +267,7 @@ export const es = {
         memberNotFound: "Esa persona ya no es cuidadora de esta mascota.",
         alreadyOwner: "Ya eres el dueño.",
         inviteUsed: "Ese enlace ya fue usado.",
+        deleteIncomplete: "La mascota no se eliminó del todo: sus documentos ya se borraron. Vuelve a intentarlo para terminar.",
         failed: "Algo salió mal. Intenta nuevamente.",
       },
     },

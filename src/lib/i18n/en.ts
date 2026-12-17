@@ -263,6 +263,7 @@ export const en = {
         memberNotFound: "That person is no longer a caregiver of this pet.",
         alreadyOwner: "You are already the owner.",
         inviteUsed: "That link was already used.",
+        deleteIncomplete: "The pet was not fully deleted: its documents are already gone. Try again to finish.",
         failed: "Something went wrong. Try again.",
       },
     },
