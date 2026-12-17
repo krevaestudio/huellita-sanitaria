@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { t } from "@/lib/i18n";
+import { formatLocalDateTime } from "@/lib/i18n/intl";
 import { fill } from "@/lib/medications/text";
 import { ORGANIZATION_ROLES, isOrganizationRole, type OrganizationRole } from "@/lib/organizations/team";
 import { errorSummary } from "@/lib/security/log";
@@ -52,7 +53,7 @@ export function OrganizationInvitePanel({ orgId }: { orgId: string }) {
 
   // Formatted in the browser so the expiry shows in the user's own time zone.
   const expiry = invite?.expiresAt
-    ? new Date(invite.expiresAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })
+    ? formatLocalDateTime(invite.expiresAt)
     : null;
 
   return (
