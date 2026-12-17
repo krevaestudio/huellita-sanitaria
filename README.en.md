@@ -119,15 +119,16 @@ What this edition (branch `shelters`) adds. Accounts and personal pets work the 
 | **Team** | Invite people with a role, change it or remove them. Each link works once, expires after 7 days and can be revoked. |
 | **Animals** | See every animal of the organization, search by name or microchip and filter by status: available, in foster care or adopted. Each one has its intake date and the same health record as a personal pet. |
 | **Adoptions** | Move an animal to the adopter's account with its whole history (see [Adoptions](#adoptions)). |
-| **Public page** | Publish a page with the shelter's banner, description and contact details, and another one to share when asking for donations (see [Public page](#public-page)). |
+| **Public page** | Publish a page with the shelter's banner, animals up for adoption and contact details, and another one to share when asking for donations (see [Public page](#public-page)). |
 | **Donation link** | Save the shelter's own link or bank alias. The team sees it and, once the public page is published, so does anyone. The platform does not record those donations. |
-| **Storage** | Each organization has a limit for its animals' documents: 1 GB by default. Platform admins change it, between 1 MB and 10 TB. Personal pets do not have this limit. |
+| **Storage** | Each organization has a limit for its animals' documents and photos: 1 GB by default. Platform admins change it, between 1 MB and 10 TB. Personal pets do not have this limit. |
 
 ### Organization roles
 
 | Action | Admin | Vet | Volunteer |
 | --- | --- | --- | --- |
 | Add animals, see and edit their record and health history | Yes | Yes | Yes |
+| Choose which animals the public page shows, with their photo | Yes | Yes | Yes |
 | Delete records and documents (with their files) | Yes | Yes | Yes |
 | Give an animal in adoption | Yes | No | No |
 | Delete an animal (with all its documents and records) | Yes | No | No |
@@ -149,7 +150,7 @@ Each approved shelter can have its own page, open to people without an account:
 
 | Address | What it shows |
 | --- | --- |
-| `/refugios/<address>` | Banner, name, description, donations, WhatsApp, Instagram and street address. |
+| `/refugios/<address>` | Banner, name, description, [animals up for adoption](#animals-up-for-adoption), donations, WhatsApp, Instagram and street address. |
 | `/refugios/<address>/donar` | Only how to donate: the one to share. It exists once a donation link is saved. |
 
 1. An admin opens the organization and chooses **Edit the public page**.
@@ -161,8 +162,29 @@ Each approved shelter can have its own page, open to people without an account:
 
 - **People who care for animals at home** can write only the area or leave the address blank: anyone
   can see what is published.
-- The page does not show the animals, the team or any email.
+- The page does not show the team or any email.
 - If a platform admin rejects the organization, its page is no longer shown.
+
+#### Animals up for adoption
+
+No animal appears by itself: the team chooses which ones are shown.
+
+1. Anyone on the team opens the animal's edit page and goes to **Public page**.
+2. They can upload a photo and write a text of up to 300 characters.
+3. They check **Show on the public page** and save. It is visible once the page is published.
+
+| Published | Never published |
+| --- | --- |
+| Name, species, breed, sex, age, weight, status, photo and text | Notes, microchip, intake date, health history and documents |
+
+- **Only an organization's animals can have a photo**, personal pets cannot. There is one per animal:
+  the browser shrinks it to 1000 pixels at most before the upload and removes its hidden data, such as
+  the place where it was taken. It takes 512 KB at most and counts toward the storage limit.
+- Each animal has a button to ask about it, on WhatsApp or, if the shelter did not add one, on
+  Instagram.
+- An animal marked as adopted is no longer shown. If it is adopted [by link](#adoptions), its photo
+  and text are also deleted.
+- The page shows the 200 most recent animals.
 
 #### A subdomain for each shelter (optional)
 
@@ -209,7 +231,7 @@ an admin stops being one, their pending adoption links are revoked.
 
 Each team only reaches its own organization's animals. Platform admins see each organization's name,
 status and storage, but not its animals or documents. These rules live in the database (migrations
-`0016`, `0017` and `0021` to `0025`), so they cannot be bypassed from the API. Without an
+`0016`, `0017` and `0021` to `0026`), so they cannot be bypassed from the API. Without an
 account, an invite or an adoption link, only the [public page](#public-page) the shelter published is visible.
 
 ## Stack
@@ -430,8 +452,8 @@ Pick one:
 | **SQL editor** | Run each file in `supabase/migrations/` in filename order (some numbers are skipped on purpose). |
 
 The migrations create the tables, the RLS policies, the private `documents` storage bucket, the
-public `organization-banners` bucket (the shelters' banners) and
-the signup mode setting with its auth hook function.
+public `organization-banners` and `animal-photos` buckets (the banners and photos of the shelters'
+pages) and the signup mode setting with its auth hook function.
 
 ### 3. Configure Auth
 
@@ -564,7 +586,8 @@ where user_id = (select id from auth.users where email = 'person@example.com');
 
 - **Row Level Security by pet membership.** Every table is scoped to the pets you belong to;
   other users cannot read or change your data.
-- **Private storage.** Documents live in a private bucket with the same membership rules.
+- **Private storage.** Documents live in a private bucket with the same membership rules. Only the
+  banners and photos a shelter uploads for its page are public.
 - **Verified files.** On upload, the server reads the first bytes and checks that the content
   matches the declared type (PDF, JPG, PNG, WEBP or HEIC); otherwise it deletes the file. PDF
   previews render in an `iframe` without `sandbox`, because Chrome does not start its PDF viewer

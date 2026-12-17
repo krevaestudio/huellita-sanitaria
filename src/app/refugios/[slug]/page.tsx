@@ -6,11 +6,12 @@ import { fill } from "@/lib/medications/text";
 import { describeDonationLink } from "@/lib/organizations/donation-link";
 import { instagramUrl, whatsappUrl } from "@/lib/organizations/profile";
 import { profileAddress } from "@/lib/organizations/public-address";
-import { loadPublicProfile } from "@/lib/organizations/public-profile";
+import { loadPublicAnimals, loadPublicProfile } from "@/lib/organizations/public-profile";
 import { accentOutlineButtonClass, primaryButtonClass } from "../../(app)/styles";
 import { OrganizationBanner } from "../banner";
 import { DonationCard } from "../donation-card";
 import { ShelterMessage, ShelterShell, shelterMetadata } from "../shell";
+import { Animals } from "./animals";
 
 const s = t.shelterPage;
 const contactLinkClass = "inline-flex min-h-11 items-center text-lg font-medium break-all text-accent hover:underline";
@@ -34,7 +35,7 @@ export default function ShelterPage({ params }: Props) {
 
 async function Shelter({ params }: Pick<Props, "params">) {
   const { slug } = await params;
-  const shelter = await loadPublicProfile(slug);
+  const [shelter, animals] = await Promise.all([loadPublicProfile(slug), loadPublicAnimals(slug)]);
   if (shelter === "error") return <ShelterMessage>{s.loadError}</ShelterMessage>;
   if (!shelter) notFound();
   const donation = describeDonationLink(shelter.donation_link);
@@ -69,6 +70,12 @@ async function Shelter({ params }: Pick<Props, "params">) {
           </div>
         )}
       </section>
+
+      {animals === "error" ? (
+        <ShelterMessage>{s.animals.loadError}</ShelterMessage>
+      ) : (
+        animals.length > 0 && <Animals animals={animals} shelter={{ name: shelter.name, whatsapp, instagram }} />
+      )}
 
       {donation && (
         <section id="donar" aria-labelledby="donate-title" className="bg-accent text-on-accent">

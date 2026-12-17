@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { isSlug } from "@/lib/organizations/profile";
+import type { PublicAnimal } from "@/lib/organizations/public-animals";
 import { errorSummary } from "@/lib/security/log";
 import { createClient } from "@/lib/supabase/server";
 
@@ -27,3 +28,15 @@ export const loadPublicProfile = cache(async (slug: string): Promise<PublicProfi
   }
   return data[0] ?? null;
 });
+
+/** The animals of a published page, newest first. The database decides which and what of them (0026). */
+export async function loadPublicAnimals(slug: string): Promise<PublicAnimal[] | "error"> {
+  if (!isSlug(slug)) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_organization_animals", { p_slug: slug });
+  if (error) {
+    console.error("Failed to load the animals of a public page", errorSummary(error));
+    return "error";
+  }
+  return data;
+}

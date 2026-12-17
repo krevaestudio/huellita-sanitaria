@@ -120,15 +120,16 @@ que en la edición **Personas**.
 | **Equipo** | Invitar personas con un rol, cambiarlo o quitarlas. Cada enlace sirve una sola vez, vence a los 7 días y se puede revocar. |
 | **Animales** | Ver todos los animales de la organización, buscarlos por nombre o microchip y filtrarlos por estado: disponible, en tránsito o adoptado. Cada uno tiene su fecha de ingreso y la misma historia clínica que una mascota personal. |
 | **Adopciones** | Pasar un animal a la cuenta de quien lo adopta, con todo su historial (ver [Adopciones](#adopciones)). |
-| **Página pública** | Publicar una página con el banner, la descripción y el contacto del refugio, y otra para compartir cuando pide donaciones (ver [Página pública](#página-pública)). |
+| **Página pública** | Publicar una página con el banner, los animales en adopción y el contacto del refugio, y otra para compartir cuando pide donaciones (ver [Página pública](#página-pública)). |
 | **Enlace de donación** | Guardar un enlace o un alias bancario del refugio. Lo ve el equipo y, si la página pública está publicada, cualquier persona. La plataforma no registra esas donaciones. |
-| **Almacenamiento** | Cada organización tiene un límite para los documentos de sus animales: 1 GB por defecto. Lo cambia la administración de la plataforma, entre 1 MB y 10 TB. Las mascotas personales no tienen este límite. |
+| **Almacenamiento** | Cada organización tiene un límite para los documentos y las fotos de sus animales: 1 GB por defecto. Lo cambia la administración de la plataforma, entre 1 MB y 10 TB. Las mascotas personales no tienen este límite. |
 
 ### Roles de la organización
 
 | Acción | Administrador | Veterinario | Voluntario |
 | --- | --- | --- | --- |
 | Agregar animales, ver y editar su ficha y su historia clínica | Sí | Sí | Sí |
+| Elegir qué animales se ven en la página pública, con su foto | Sí | Sí | Sí |
 | Eliminar registros y documentos (con sus archivos) | Sí | Sí | Sí |
 | Dar un animal en adopción | Sí | No | No |
 | Eliminar un animal (con todos sus documentos y registros) | Sí | No | No |
@@ -150,7 +151,7 @@ Cada refugio aprobado puede tener su página, que se ve sin cuenta:
 
 | Dirección | Qué muestra |
 | --- | --- |
-| `/refugios/<dirección>` | Banner, nombre, descripción, donación, WhatsApp, Instagram y dirección. |
+| `/refugios/<dirección>` | Banner, nombre, descripción, [animales en adopción](#animales-en-adopción), donación, WhatsApp, Instagram y dirección. |
 | `/refugios/<dirección>/donar` | Solo cómo donar: es la que conviene compartir. Existe si hay un enlace de donación guardado. |
 
 1. Un administrador entra a la organización y elige **Editar la página pública**.
@@ -163,8 +164,30 @@ Cada refugio aprobado puede tener su página, que se ve sin cuenta:
 
 - **Quien cuida animales en su casa** puede poner solo la zona o dejar la dirección vacía: lo que se
   publica lo ve cualquiera.
-- La página no muestra los animales, el equipo ni ningún correo.
+- La página no muestra el equipo ni ningún correo.
 - Si la administración de la plataforma rechaza la organización, su página deja de verse.
+
+#### Animales en adopción
+
+Ningún animal aparece solo: el equipo elige cuáles se muestran.
+
+1. Cualquier persona del equipo abre la página de edición del animal y va a **Página pública**.
+2. Si quiere, sube una foto y escribe un texto de hasta 300 caracteres.
+3. Marca **Mostrar en la página pública** y guarda. Se ve cuando la página está publicada.
+
+| Se publica | Nunca se publica |
+| --- | --- |
+| Nombre, especie, raza, sexo, edad, peso, estado, foto y texto | Notas, microchip, fecha de ingreso, historia clínica y documentos |
+
+- **Solo los animales de una organización pueden tener foto**, no las mascotas personales. Hay una por
+  animal: el navegador la achica a 1000 píxeles como máximo antes de subirla y le quita los datos
+  ocultos, como el lugar donde se sacó. Ocupa 512 KB como mucho y cuenta para el límite de
+  almacenamiento.
+- Cada animal tiene un botón para preguntar por él, por WhatsApp o, si el refugio no lo cargó, por
+  Instagram.
+- Un animal marcado como adoptado deja de verse. Si se adopta [por enlace](#adopciones), además se
+  borran su foto y su texto.
+- La página muestra los 200 animales más recientes.
 
 #### Un subdominio por refugio (opcional)
 
@@ -211,7 +234,7 @@ del equipo. Si un administrador deja de serlo, sus enlaces de adopción pendient
 
 Cada equipo accede solo a los animales de su organización. La administración de la plataforma ve el
 nombre, el estado y el almacenamiento de cada una, pero no sus animales ni sus documentos. Estas reglas
-viven en la base de datos (migraciones `0016`, `0017` y `0021` a `0025`), así que no se pueden saltar
+viven en la base de datos (migraciones `0016`, `0017` y `0021` a `0026`), así que no se pueden saltar
 desde la API. Sin una cuenta ni un enlace de invitación o adopción, solo se ve la
 [página pública](#página-pública) que el refugio publicó.
 
@@ -437,8 +460,9 @@ Elegí una opción:
 | **CLI (recomendada)** | `npx supabase link --project-ref <tu-project-ref>` y luego `npx supabase db push` |
 | **Editor SQL** | Ejecutá cada archivo de `supabase/migrations/` en el orden de su número (faltan algunos números: es intencional). |
 
-Las migraciones crean las tablas, las políticas de RLS, el bucket privado `documents`, el bucket
-público `organization-banners` (los banners de los refugios) y la configuración del modo de registro con la función de su hook.
+Las migraciones crean las tablas, las políticas de RLS, el bucket privado `documents`, los
+buckets públicos `organization-banners` y `animal-photos` (los banners y las fotos de las páginas de los
+refugios) y la configuración del modo de registro con la función de su hook.
 
 ### 3. Configurá Auth
 
@@ -582,6 +606,7 @@ where user_id = (select id from auth.users where email = 'persona@ejemplo.com');
 - **Seguridad por fila según la mascota.** Cada tabla está limitada a las mascotas de las que
   formas parte; otras personas no pueden ver ni cambiar tus datos.
 - **Almacenamiento privado.** Los documentos se guardan en un bucket privado con las mismas reglas.
+  Solo son públicos los banners y las fotos que un refugio sube para su página.
 - **Archivos verificados.** Al subir un documento, el servidor lee los primeros bytes y comprueba
   que el contenido coincida con el tipo declarado (PDF, JPG, PNG, WEBP o HEIC); si no, borra el
   archivo. La vista previa de PDF se muestra en un `iframe` sin `sandbox`, porque Chrome no abre su visor
