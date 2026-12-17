@@ -3,8 +3,8 @@ import { safeNextPath } from "./next-path";
 
 describe("safeNextPath", () => {
   it("keeps same-origin relative paths", () => {
-    expect(safeNextPath("/invite/abc123")).toBe("/invite/abc123");
-    expect(safeNextPath("/documents?kind=lab#top")).toBe("/documents?kind=lab#top");
+    expect(safeNextPath("/invitacion/abc123")).toBe("/invitacion/abc123");
+    expect(safeNextPath("/documentos?kind=lab#top")).toBe("/documentos?kind=lab#top");
     expect(safeNextPath("/")).toBe("/");
     // Percent-encoded characters stay encoded in the path: harmless.
     expect(safeNextPath("/%0a")).toBe("/%0a");
@@ -15,7 +15,7 @@ describe("safeNextPath", () => {
     expect(safeNextPath("/a/../..//evil.com")).toBe("/");
   });
   it("normalizes harmless dot segments", () => {
-    expect(safeNextPath("/a/../invite/abc")).toBe("/invite/abc");
+    expect(safeNextPath("/a/../invitacion/abc")).toBe("/invitacion/abc");
   });
   it("falls back to / for missing or non-string values", () => {
     expect(safeNextPath(null)).toBe("/");
@@ -32,7 +32,7 @@ describe("safeNextPath", () => {
       "\\\\evil.example",
       "javascript:alert(1)",
       "invite/abc",
-      " /invite/abc",
+      " /invitacion/abc",
       "/\t/evil.example",
     ]) {
       expect(safeNextPath(value), value).toBe("/");

@@ -5,13 +5,14 @@ import { safeNextPath } from "./next-path";
 export const SIGNUP_REQUIRES_INVITE = "signup_requires_invite";
 
 /**
- * Invite token carried by a `next` parameter of the form `/invite/<64 hex>`, or null.
+ * Invite token carried by a `next` parameter of the form `/invitacion/<64 hex>`, or null.
+ * `/invite/<64 hex>`, the old URL, still counts: redirects do not rewrite a `next` already sent.
  * Sent as signup metadata so the auth hook can allow the signup in invite-only mode.
  */
 export function inviteTokenFromNext(value: unknown): string | null {
   const next = safeNextPath(value);
   const path = next.split(/[?#]/, 1)[0];
-  const match = /^\/invite\/([^/]+)$/.exec(path);
+  const match = /^\/(?:invitacion|invite)\/([^/]+)$/.exec(path);
   return match && isInviteToken(match[1]) ? match[1] : null;
 }
 

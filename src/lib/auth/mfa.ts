@@ -1,7 +1,7 @@
 import { safeNextPath } from "./next-path";
 
 /** Page that asks for the authenticator code after the password. */
-export const MFA_CHALLENGE_PATH = "/login/mfa";
+export const MFA_CHALLENGE_PATH = "/iniciar-sesion/verificacion";
 
 /** A TOTP code: six digits; spaces (as authenticator apps show them) are ignored. */
 export function parseTotpCode(value: unknown): string | null {

@@ -10,7 +10,7 @@ function isEmailOtpType(value: string | null): value is EmailOtpType {
 
 /**
  * `emailRedirectTo` for sign-up: where to land after confirming. The confirmation email links to
- * `{{ .SiteURL }}/auth/confirm` and passes this URL as `next={{ .RedirectTo }}` (see
+ * `{{ .SiteURL }}/autenticacion/confirmar` and passes this URL as `next={{ .RedirectTo }}` (see
  * supabase/templates/confirmation.html). When GoTrue rejects it, `{{ .RedirectTo }}` falls back to
  * the site URL, which still yields a working link that lands on the home page.
  */
@@ -19,7 +19,7 @@ export function confirmRedirectUrl(origin: string, next: unknown): string {
 }
 
 /**
- * `next` of an `/auth/confirm` link as a same-origin relative path. The template sends an
+ * `next` of an `/autenticacion/confirmar` link as a same-origin relative path. The template sends an
  * absolute URL ({{ .RedirectTo }}): only its path, query and hash are kept, so the redirect can
  * never leave this site whatever host the URL names.
  */
@@ -37,7 +37,7 @@ function confirmNextPath(value: string | null): string {
 
 export type ConfirmParams = { tokenHash: string; type: EmailOtpType; next: string };
 
-/** Query of an `/auth/confirm` link, or null when the token or type is missing or unknown. */
+/** Query of an `/autenticacion/confirmar` link, or null when the token or type is missing or unknown. */
 export function parseConfirmParams(params: URLSearchParams): ConfirmParams | null {
   const tokenHash = params.get("token_hash");
   const type = params.get("type");
@@ -45,7 +45,7 @@ export function parseConfirmParams(params: URLSearchParams): ConfirmParams | nul
   return { tokenHash, type, next: confirmNextPath(params.get("next")) };
 }
 
-/** Where `/auth/confirm` sends a link it could not verify (expired or already used). */
+/** Where `/autenticacion/confirmar` sends a link it could not verify (expired or already used). */
 export function confirmFailurePath(type: string | null): string {
-  return type === "recovery" ? "/forgot-password?link=expired" : "/login?confirm=failed";
+  return type === "recovery" ? "/recuperar-contrasena?link=expired" : "/iniciar-sesion?confirm=failed";
 }

@@ -25,7 +25,7 @@ describe("hasVerifiedFactor", () => {
 
 describe("mfaChallengePath", () => {
   it("keeps where the user was going as a same-origin path", () => {
-    expect(mfaChallengePath("/documents?kind=imaging")).toBe("/login/mfa?next=%2Fdocuments%3Fkind%3Dimaging");
-    expect(mfaChallengePath("//evil.example")).toBe("/login/mfa?next=%2F");
+    expect(mfaChallengePath("/documentos?kind=imaging")).toBe("/iniciar-sesion/verificacion?next=%2Fdocumentos%3Fkind%3Dimaging");
+    expect(mfaChallengePath("//evil.example")).toBe("/iniciar-sesion/verificacion?next=%2F");
   });
 });

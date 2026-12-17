@@ -7,9 +7,9 @@ import { t } from "@/lib/i18n";
 
 const NAV_ITEMS = [
   { href: "/", label: t.nav.dashboard },
-  { href: "/documents", label: t.nav.documents },
-  { href: "/medications", label: t.nav.medications },
-  { href: "/studies", label: t.nav.studies },
+  { href: "/documentos", label: t.nav.documents },
+  { href: "/medicacion", label: t.nav.medications },
+  { href: "/estudios", label: t.nav.studies },
 ] as const;
 
 function isActive(pathname: string | null, href: string) {

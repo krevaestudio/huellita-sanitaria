@@ -244,7 +244,7 @@ invite link. The invite is accepted after the new user signs in, as usual.
   `NEXT_PUBLIC_APP_TIME_ZONE`) are applied at build time: rebuild or redeploy after changing them.
   The signup mode itself is read from the database and takes effect immediately.
 
-**Confirmation email.** The email link goes to the app's `/auth/confirm` route, which verifies
+**Confirmation email.** The email link goes to the app's `/autenticacion/confirmar` route, which verifies
 the code on the server (`verifyOtp` with `token_hash`) and then continues where you were going
 (for example, the invite). It works from any browser.
 
@@ -253,7 +253,7 @@ the code on the server (`verifyOtp` with `token_hash`) and then continues where 
   `additional_redirect_urls` must match the port you use. The local email limit is 30 per hour
   (`auth.rate_limit.email_sent`).
 - **Supabase cloud:** in Authentication → Emails → *Confirm signup*, replace the link with
-  `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}` (or
+  `{{ .SiteURL }}/autenticacion/confirmar?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}` (or
   copy the template), and add `https://your-domain/**` to the Redirect URLs. The link is built
   from the *Site URL*, so it works even if Supabase rejects the redirect; `next` only says which
   page to open afterwards. Cloud email limits are set in the
@@ -269,14 +269,14 @@ the code on the server (`verifyOtp` with `token_hash`) and then continues where 
 
 ## Donations
 
-If you set `NEXT_PUBLIC_DONATE_URL`, the installation has a public `/donate` page (linked from
+If you set `NEXT_PUBLIC_DONATE_URL`, the installation has a public `/donar` page (linked from
 About): it explains where the money goes, links to the donate page and shows who donated.
 Donations reach *your* account; the split the page shows (70% for a shelter, rescuer or animal
 that needs surgery, 30% to keep the project going) is something you do outside the app. Without
 that variable, the page does not exist.
 
 The donor list is entered by hand. Only **platform admins** write it (migrations `0014` and
-`0015`), from **My account → Manage donations** (`/admin/donations`); anyone can read it, even
+`0015`), from **My account → Manage donations** (`/administracion/donaciones`); anyone can read it, even
 signed out. Leave the name empty unless the donor agreed to show it: it appears as "Anonymous". The
 public list does not show who entered each donation.
 
@@ -353,7 +353,7 @@ Protection and URL Configuration):
 - [ ] ***Confirm signup* template** uses the `{{ .SiteURL }}`-based link (see
       [Signup modes](#signup-modes)).
 - [ ] ***Reset password* template** uses the link
-      `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password`
+      `{{ .SiteURL }}/autenticacion/confirmar?token_hash={{ .TokenHash }}&type=recovery&next=/nueva-contrasena`
       (or copy `supabase/templates/recovery.html`), and the *Reauthentication* template shows the
       code `{{ .Token }}` (or copy `supabase/templates/reauthentication.html`).
 - [ ] Refresh token rotation on (the default).
@@ -398,12 +398,13 @@ pnpm test && pnpm db:test && pnpm lint && pnpm build
 src/
   app/
     (app)/          signed-in area: dashboard, documents, medications, studies, pets
-    about/          public About page (license and source links)
-    login/ signup/ invite/
+    acerca-de/      public About page (license and source links)
+    iniciar-sesion/ crear-cuenta/ invitacion/
   lib/
     supabase/       browser and server clients, env validation, database types
     i18n/           all UI strings (es, en)
     extraction/     PDF reader (pdf/), AI prompt, tolerant parser, result validation
+    routes/         redirects from the previous English URLs
     medications/ studies/ documents/ pets/ auth/
   proxy.ts          refreshes the Supabase session and protects private routes
 supabase/

@@ -7,12 +7,12 @@ import { formatReference, formatValue } from "@/lib/studies/format";
 import { isCurrentStatus } from "@/lib/medications/status";
 import { getCurrentPet, type PetContext } from "@/lib/pet";
 import { speciesLabel } from "@/lib/pets/species";
-import { loadMedications } from "./medications/data";
-import { MedicationCompactList } from "./medications/medication-list";
+import { loadMedications } from "./medicacion/data";
+import { MedicationCompactList } from "./medicacion/medication-list";
 import { PetUnavailable } from "./pet-status";
-import { RESULT_COLUMNS, type LabResult } from "./studies/data";
-import { FlagBadge, flagValueClass } from "./studies/flag-badge";
-import { analyteHref } from "./studies/results-table";
+import { RESULT_COLUMNS, type LabResult } from "./estudios/data";
+import { FlagBadge, flagValueClass } from "./estudios/flag-badge";
+import { analyteHref } from "./estudios/results-table";
 import { listRowLinkClass } from "./styles";
 import { errorSummary } from "@/lib/security/log";
 
@@ -43,7 +43,7 @@ async function Dashboard() {
       <header>
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-3xl font-semibold text-foreground">{pet.name}</h1>
-          <Link href={`/pets/${pet.id}/edit`} aria-label={t.pets.editTitle} className={panelLinkClass}>
+          <Link href={`/mascotas/${pet.id}/editar`} aria-label={t.pets.editTitle} className={panelLinkClass}>
             {t.pets.edit}
           </Link>
         </div>
@@ -105,7 +105,7 @@ async function LatestResultsPanel({ supabase, petId }: { supabase: PetContext["s
   const error = latest.error ?? rows?.error;
   if (error) console.error("Failed to load latest results", errorSummary(error));
   // The panel lists out-of-range values, so open the studies page with the same filter when there are any.
-  const resultsHref = rows?.data?.length ? "/studies?out=1" : "/studies";
+  const resultsHref = rows?.data?.length ? "/estudios?out=1" : "/estudios";
 
   return (
     <section className="min-w-0 space-y-3 rounded-xl border border-border bg-surface p-4">
@@ -170,7 +170,7 @@ async function PendingStudiesPanel({ supabase, petId }: { supabase: PetContext["
 
   return (
     <section className="min-w-0 space-y-3 rounded-xl border border-border bg-surface p-4">
-      <PanelHeader title={d.pendingStudies} href="/studies" linkLabel={d.viewOrders} />
+      <PanelHeader title={d.pendingStudies} href="/estudios" linkLabel={d.viewOrders} />
       {error ? (
         <PanelError />
       ) : orders.length === 0 ? (
@@ -199,7 +199,7 @@ async function MedicationsPanel({ supabase, petId }: { supabase: PetContext["sup
     <section className="space-y-3 rounded-xl border border-border bg-surface p-4">
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-medium text-foreground">{t.dashboard.activeMedications}</h2>
-        <Link href="/medications" className={panelLinkClass}>
+        <Link href="/medicacion" className={panelLinkClass}>
           {t.medications.viewAll}
         </Link>
       </div>

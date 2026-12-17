@@ -1,0 +1,130 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useTransition, type FormEvent } from "react";
+import { t } from "@/lib/i18n";
+import { MAX_BREED_LENGTH, MAX_NAME_LENGTH, MAX_NOTES_LENGTH, SEXES, isSex } from "@/lib/pets/form";
+import { SPECIES } from "@/lib/pets/species";
+import { MessageText, useTransientMessage } from "../medicacion/use-transient-message";
+import { inputClass, labelClass, primaryButtonClass } from "../styles";
+import type { PetActionResult } from "./actions";
+import { errorSummary } from "@/lib/security/log";
+
+const p = t.pets;
+const f = p.fields;
+
+export type PetFormDefaults = {
+  name: string;
+  species: string;
+  breed: string | null;
+  sex: string | null;
+  birth_date: string | null;
+  weight_kg: number | null;
+  notes: string | null;
+};
+
+type Props = {
+  /** A server action (possibly bound to a pet id). */
+  action: (formData: FormData) => Promise<PetActionResult>;
+  defaults?: PetFormDefaults;
+  submitLabel: string;
+  pendingLabel: string;
+};
+
+export function PetForm({ action, defaults, submitLabel, pendingLabel }: Props) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [message, setMessage] = useTransientMessage();
+  // A free-text value stored before this form existed is offered as-is so saving keeps it.
+  const legacySex = defaults?.sex && !isSex(defaults.sex) ? defaults.sex : null;
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    setMessage(null);
+    startTransition(async () => {
+      try {
+        const result = await action(data);
+        if (!result.ok) {
+          setMessage({ tone: "error", text: result.error });
+          return;
+        }
+        // The route stays mounted after navigating away, so reset explicitly.
+        form.reset();
+        router.push(result.redirectTo);
+      } catch (unexpected) {
+        console.error("Unexpected pet form error", errorSummary(unexpected));
+        setMessage({ tone: "error", text: p.errors.saveFailed });
+      }
+    });
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      // Hidden routes keep their DOM: discard unsaved edits when the user navigates away.
+      ref={(form) => () => form?.reset()}
+      className="flex flex-col gap-4"
+    >
+      <fieldset disabled={pending} className="flex flex-col gap-4">
+        <label className={labelClass}>
+          {f.name}
+          <input name="name" required maxLength={MAX_NAME_LENGTH} defaultValue={defaults?.name ?? ""} className={inputClass} />
+        </label>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className={labelClass}>
+            {f.species}
+            <select name="species" required defaultValue={defaults?.species ?? ""} className={inputClass}>
+              <option value="" disabled>
+                {f.choose}
+              </option>
+              {SPECIES.map((species) => (
+                <option key={species} value={species}>
+                  {p.species[species]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className={labelClass}>
+            {f.breed}
+            <input name="breed" maxLength={MAX_BREED_LENGTH} defaultValue={defaults?.breed ?? ""} className={inputClass} />
+          </label>
+          <label className={labelClass}>
+            {f.sex}
+            <select name="sex" defaultValue={defaults?.sex ?? ""} className={inputClass}>
+              <option value="">{f.sexUnknown}</option>
+              {SEXES.map((sex) => (
+                <option key={sex} value={sex}>
+                  {p.sexes[sex]}
+                </option>
+              ))}
+              {legacySex && <option value={legacySex}>{legacySex}</option>}
+            </select>
+          </label>
+          <label className={labelClass}>
+            {f.birthDate}
+            <input name="birth_date" type="date" defaultValue={defaults?.birth_date ?? ""} className={inputClass} />
+          </label>
+          <label className={labelClass}>
+            {f.weight}
+            <input
+              name="weight_kg"
+              inputMode="decimal"
+              defaultValue={defaults?.weight_kg != null ? String(defaults.weight_kg) : ""}
+              className={inputClass}
+            />
+          </label>
+        </div>
+        <label className={labelClass}>
+          {f.notes}
+          <textarea name="notes" rows={3} maxLength={MAX_NOTES_LENGTH} defaultValue={defaults?.notes ?? ""} className={inputClass} />
+        </label>
+      </fieldset>
+      <MessageText message={message} />
+      <button type="submit" disabled={pending} aria-busy={pending} className={`${primaryButtonClass} min-h-11`}>
+        {pending ? pendingLabel : submitLabel}
+      </button>
+    </form>
+  );
+}
