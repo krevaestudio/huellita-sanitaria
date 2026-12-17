@@ -21,6 +21,7 @@
 - [About](#about)
 - [Editions](#editions)
 - [Features](#features)
+- [Shelters and rescuers](#shelters-and-rescuers)
 - [Stack](#stack)
 - [Quick start (local)](#quick-start-local)
 - [Environment variables](#environment-variables)
@@ -91,6 +92,80 @@ Changes always flow from `main` into `shelters`, never the other way around.
 | **Languages** | Spanish and English, chosen per installation. |
 
 The UI is designed for phones first.
+
+## Shelters and rescuers
+
+What this edition (branch `shelters`) adds. Accounts and personal pets work the same as in the
+**Individuals** edition.
+
+### Getting started
+
+1. **Deploy the `shelters` branch** as explained in [Deploy](#deploy-supabase--vercel). If your
+   repository also has `main`, Vercel deploys that one by default: change the branch in
+   Settings → Environments → Production → *Branch Tracking*.
+2. **Create your account and make yourself a platform admin** with the SQL in
+   [Donations](#donations).
+3. **Open signup** (`open` mode, see [Signup modes](#signup-modes)). New installations start in
+   `invite_only`, where neither a new shelter nor its team can create their accounts.
+4. **The shelter creates its organization** from the menu: **Organizations → Create an organization**.
+   Anyone with an account can do it, and becomes its first admin.
+5. **Approve it** in **My account → Review organizations** (`/administracion/organizaciones`). While
+   it is pending, the shelter can invite its team but cannot add animals.
+
+### What you can do
+
+| Section | What you can do |
+| --- | --- |
+| **Team** | Invite people with a role, change it or remove them. Each link works once, expires after 7 days and can be revoked. |
+| **Animals** | See every animal of the organization, search by name or microchip and filter by status: available, in foster care or adopted. Each one has its intake date and the same health record as a personal pet. |
+| **Adoptions** | Move an animal to the adopter's account with its whole history (see [Adoptions](#adoptions)). |
+| **Donation link** | Save the shelter's own link or bank alias. For now only the team sees it, on the organization's page. The platform does not record those donations. |
+| **Storage** | Each organization has a limit for its animals' documents: 1 GB by default. Platform admins change it, between 1 MB and 10 TB. Personal pets do not have this limit. |
+
+### Organization roles
+
+| Action | Admin | Vet | Volunteer |
+| --- | --- | --- | --- |
+| Add animals, see and edit their record and health history | Yes | Yes | Yes |
+| Delete records and documents (with their files) | Yes | Yes | Yes |
+| Give an animal in adoption | Yes | No | No |
+| Delete an animal (with all its documents and records) | Yes | No | No |
+| See an animal's change history | Yes | No | No |
+| Manage the team, the invites and the donation link | Yes | No | No |
+| Leave the organization | If another admin remains | Yes | Yes |
+
+- An organization's animals have no personal owner or caregivers: the whole team has access.
+- The team list does not show its members' emails. Admins do see, in each animal's change history,
+  the email of whoever made each change.
+- **In `invite_only`, a team invite does not allow creating an account.** The invited person needs
+  to have one. Adoption links do allow it.
+- If the last admin's account is deleted, the earliest member becomes the admin.
+- When an organization is rejected, its team keeps the animals it already had but cannot add more.
+
+### Adoptions
+
+1. An admin opens the animal's edit page and creates a link under **Give in adoption**. It works
+   once, expires after 7 days and can be revoked.
+2. The adopter opens the link and signs in or creates an account. Before accepting, they see which
+   animal it is, which shelter gives it and what that shelter will still be able to see.
+3. When they accept, the animal moves to their account with its documents, medication, studies and
+   microchip. The app has no way to undo it.
+
+After the adoption:
+
+| Who | What they can do |
+| --- | --- |
+| **The adopter** | Is the owner, with everything that includes (see [Roles](#roles)). They can end the shelter's access from the edit page; once ended, it cannot be given back. |
+| **The shelter's team** | Still sees the record and its history, including what is added later, without being able to change anything. It does not see the adopter's name or email, only their account's internal id. |
+
+In the change history the adopter receives, the shelter's name replaces the team's emails. When
+an admin stops being one, their pending adoption links are revoked.
+
+### Privacy between organizations
+
+Each team only reaches its own organization's animals. Platform admins see each organization's name,
+status and storage, but not its animals or documents. These rules live in the database (migrations
+`0016`, `0017` and `0021` to `0024`), so they cannot be bypassed from the API.
 
 ## Stack
 
@@ -168,7 +243,8 @@ uses a secret or service-role key; do not add one.
 
 ## Roles
 
-Every pet has one **owner** (whoever created it) and can have **caregivers** (invited people).
+Every pet has one **owner** (whoever created it) and can have **caregivers** (invited people). A
+shelter's animals follow the [organization roles](#organization-roles).
 
 | Action | Owner | Caregiver |
 | --- | --- | --- |
@@ -398,14 +474,14 @@ pnpm test && pnpm db:test && pnpm lint && pnpm build
 ```text
 src/
   app/
-    (app)/          signed-in area: dashboard, documents, medications, studies, pets
+    (app)/          signed-in area: dashboard, documents, medications, studies, pets, organizations
     acerca-de/      public About page (license and source links)
-    iniciar-sesion/ crear-cuenta/ invitacion/
+    iniciar-sesion/ crear-cuenta/ invitacion/ invitacion-organizacion/ adopcion/
   lib/
     supabase/       browser and server clients, env validation, database types
     i18n/           all UI strings (es, en)
     extraction/     PDF reader (pdf/), AI prompt, tolerant parser, result validation
-    medications/ studies/ documents/ pets/ auth/
+    medications/ studies/ documents/ pets/ auth/ organizations/
   proxy.ts          refreshes the Supabase session and protects private routes
 supabase/
   migrations/       schema, RLS and storage policies (apply in order)

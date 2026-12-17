@@ -21,6 +21,7 @@
 - [Acerca de](#acerca-de)
 - [Ediciones](#ediciones)
 - [Funcionalidades](#funcionalidades)
+- [Refugios y rescatistas](#refugios-y-rescatistas)
 - [Tecnologías](#tecnologías)
 - [Inicio rápido (local)](#inicio-rápido-local)
 - [Variables de entorno](#variables-de-entorno)
@@ -92,6 +93,81 @@ Los cambios de `main` se pasan siempre a `shelters`, nunca al revés.
 | **Idiomas** | Español e inglés, según la instalación. |
 
 La interfaz está pensada primero para el celular.
+
+## Refugios y rescatistas
+
+Lo que agrega esta edición (rama `shelters`). Las cuentas y las mascotas personales funcionan igual
+que en la edición **Personas**.
+
+### Puesta en marcha
+
+1. **Publica la rama `shelters`** como se explica en [Publicación](#publicación-supabase--vercel).
+   Si tu repositorio también tiene `main`, Vercel publica esa por defecto: cambia la rama en
+   Settings → Environments → Production → *Branch Tracking*.
+2. **Crea tu cuenta y nómbrate administrador de la plataforma** con el SQL de
+   [Donaciones](#donaciones).
+3. **Abre el registro** (modo `open`, ver [Modos de registro](#modos-de-registro)). Las instalaciones
+   nuevas empiezan en `invite_only`, y así ni un refugio nuevo ni su equipo pueden crear sus cuentas.
+4. **El refugio crea su organización** desde el menú: **Organizaciones → Crear una organización**.
+   Puede hacerlo cualquier persona con cuenta, y queda como su primer administrador.
+5. **Apruébala** en **Mi cuenta → Revisar organizaciones** (`/administracion/organizaciones`). Mientras
+   está pendiente, el refugio puede invitar a su equipo, pero no agregar animales.
+
+### Funciones
+
+| Sección | Qué puedes hacer |
+| --- | --- |
+| **Equipo** | Invitar personas con un rol, cambiarlo o quitarlas. Cada enlace sirve una sola vez, vence a los 7 días y se puede revocar. |
+| **Animales** | Ver todos los animales de la organización, buscarlos por nombre o microchip y filtrarlos por estado: disponible, en tránsito o adoptado. Cada uno tiene su fecha de ingreso y la misma historia clínica que una mascota personal. |
+| **Adopciones** | Pasar un animal a la cuenta de quien lo adopta, con todo su historial (ver [Adopciones](#adopciones)). |
+| **Enlace de donación** | Guardar un enlace o un alias bancario del refugio. Por ahora lo ve solo el equipo, en la página de la organización. La plataforma no registra esas donaciones. |
+| **Almacenamiento** | Cada organización tiene un límite para los documentos de sus animales: 1 GB por defecto. Lo cambia la administración de la plataforma, entre 1 MB y 10 TB. Las mascotas personales no tienen este límite. |
+
+### Roles de la organización
+
+| Acción | Administrador | Veterinario | Voluntario |
+| --- | --- | --- | --- |
+| Agregar animales, ver y editar su ficha y su historia clínica | Sí | Sí | Sí |
+| Eliminar registros y documentos (con sus archivos) | Sí | Sí | Sí |
+| Dar un animal en adopción | Sí | No | No |
+| Eliminar un animal (con todos sus documentos y registros) | Sí | No | No |
+| Ver el historial de cambios de un animal | Sí | No | No |
+| Gestionar el equipo, las invitaciones y el enlace de donación | Sí | No | No |
+| Salir de la organización | Si queda otro administrador | Sí | Sí |
+
+- Los animales de una organización no tienen dueño ni cuidadores personales: accede todo el equipo.
+- La lista del equipo no muestra los correos de sus integrantes. Los administradores sí ven, en el
+  historial de cambios de cada animal, el correo de quien hizo cada cambio.
+- **En `invite_only`, la invitación a un equipo no permite crear una cuenta.** La persona invitada
+  necesita tener una. Los enlaces de adopción sí lo permiten.
+- Si se borra la cuenta del último administrador, pasa a serlo el integrante más antiguo.
+- Al rechazar una organización, su equipo conserva los animales que ya tenía, pero no puede agregar más.
+
+### Adopciones
+
+1. Un administrador abre la página de edición del animal y, en **Dar en adopción**, crea un enlace.
+   Sirve una sola vez, vence a los 7 días y se puede revocar.
+2. Quien adopta abre el enlace e inicia sesión o crea una cuenta. Antes de aceptar ve qué animal es,
+   qué refugio lo entrega y qué podrá seguir viendo ese refugio.
+3. Al aceptar, el animal pasa a su cuenta con sus documentos, medicación, estudios y microchip. La
+   app no tiene una forma de deshacerlo.
+
+Después de la adopción:
+
+| Quién | Qué puede hacer |
+| --- | --- |
+| **Quien adoptó** | Es el dueño, con todo lo que eso incluye (ver [Roles](#roles)). Puede quitarle el acceso al refugio desde la página de edición; una vez quitado, no se puede volver a dar. |
+| **El equipo del refugio** | Sigue viendo la ficha y el historial, también lo que se agregue después, sin poder cambiar nada. No ve el nombre ni el correo de quien adoptó, solo el identificador interno de su cuenta. |
+
+En el historial de cambios que recibe quien adoptó, el nombre del refugio reemplaza a los correos
+del equipo. Si un administrador deja de serlo, sus enlaces de adopción pendientes se revocan.
+
+### Privacidad entre organizaciones
+
+Cada equipo accede solo a los animales de su organización. La administración de la plataforma ve el
+nombre, el estado y el almacenamiento de cada una, pero no sus animales ni sus documentos. Estas reglas
+viven en la base de datos (migraciones `0016`, `0017` y `0021` a `0024`), así que no se pueden saltar
+desde la API.
 
 ## Tecnologías
 
@@ -169,7 +245,8 @@ controla el acceso. La aplicación nunca usa una clave secreta ni de servicio; n
 
 ## Roles
 
-Cada mascota tiene un **dueño** (quien la creó) y puede tener **cuidadores** (personas invitadas).
+Cada mascota tiene un **dueño** (quien la creó) y puede tener **cuidadores** (personas invitadas). Los
+animales de un refugio siguen los [roles de la organización](#roles-de-la-organización).
 
 | Acción | Dueño | Cuidador |
 | --- | --- | --- |
@@ -412,14 +489,14 @@ pnpm test && pnpm db:test && pnpm lint && pnpm build
 ```text
 src/
   app/
-    (app)/          sección con sesión: inicio, documentos, medicación, estudios, mascotas
+    (app)/          sección con sesión: inicio, documentos, medicación, estudios, mascotas, organizaciones
     acerca-de/      página pública Acerca de (licencia y enlaces al código)
-    iniciar-sesion/ crear-cuenta/ invitacion/
+    iniciar-sesion/ crear-cuenta/ invitacion/ invitacion-organizacion/ adopcion/
   lib/
     supabase/       clientes de navegador y servidor, validación de variables, tipos de la base
     i18n/           todos los textos de la interfaz (es, en)
     extraction/     lector de PDF (pdf/), instrucciones para la IA, lectura tolerante de la respuesta, validación
-    medications/ studies/ documents/ pets/ auth/
+    medications/ studies/ documents/ pets/ auth/ organizations/
   proxy.ts          renueva la sesión de Supabase y protege las rutas privadas
 supabase/
   migrations/       esquema, políticas de RLS y de almacenamiento (en orden)
