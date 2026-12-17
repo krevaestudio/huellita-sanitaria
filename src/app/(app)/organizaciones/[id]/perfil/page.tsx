@@ -91,16 +91,58 @@ async function ProfileSettings({ params }: Pick<PageProps<"/organizaciones/[id]/
       </>
     );
   }
+
+  const profile = page.data;
+  const unpublish = (
+    <ConfirmAction
+      label={p.status.unpublish}
+      question={p.status.unpublishConfirm}
+      pendingLabel={p.status.unpublishing}
+      action={setProfilePublished.bind(null, org.id, false)}
+    />
+  );
+  const donation = (
+    <section aria-labelledby="org-donation-title" className={sectionClass}>
+      <h2 id="org-donation-title" className="text-lg font-semibold text-foreground">
+        {o.donation.title}
+      </h2>
+      <p className="text-sm text-muted">{o.donation.description}</p>
+      <ActionForm action={setDonationLink.bind(null, org.id)} submitLabel={o.donation.save} pendingLabel={o.donation.saving}>
+        <Field label={o.donation.label} hint={o.donation.hint} id="donation-hint">
+          <input
+            name="donation_link"
+            maxLength={MAX_DONATION_LINK_LENGTH}
+            defaultValue={org.donation_link ?? ""}
+            className={inputClass}
+            aria-describedby="donation-hint"
+          />
+        </Field>
+      </ActionForm>
+    </section>
+  );
+
+  // Without the approval there is no page to edit. The donation link, which the team sees, and
+  // taking down what was published stay available.
   if (org.status !== "approved") {
     return (
       <>
         {header}
-        <p className="text-muted">{p.notApproved}</p>
+        {profile?.published ? (
+          <section aria-labelledby="profile-status-title" className={sectionClass}>
+            <h2 id="profile-status-title" className="text-lg font-semibold text-foreground">
+              {p.status.title}
+            </h2>
+            <p className="text-muted">{p.hidden}</p>
+            {unpublish}
+          </section>
+        ) : (
+          <p className="text-muted">{p.notApproved}</p>
+        )}
+        {donation}
       </>
     );
   }
 
-  const profile = page.data;
   return (
     <>
       {header}
@@ -133,13 +175,7 @@ async function ProfileSettings({ params }: Pick<PageProps<"/organizaciones/[id]/
                 />
               )}
             </div>
-            <ConfirmAction
-              key="unpublish"
-              label={p.status.unpublish}
-              question={p.status.unpublishConfirm}
-              pendingLabel={p.status.unpublishing}
-              action={setProfilePublished.bind(null, org.id, false)}
-            />
+            {unpublish}
           </>
         ) : profile?.slug ? (
           <>
@@ -238,23 +274,7 @@ async function ProfileSettings({ params }: Pick<PageProps<"/organizaciones/[id]/
         </ActionForm>
       </section>
 
-      <section aria-labelledby="org-donation-title" className={sectionClass}>
-        <h2 id="org-donation-title" className="text-lg font-semibold text-foreground">
-          {o.donation.title}
-        </h2>
-        <p className="text-sm text-muted">{o.donation.description}</p>
-        <ActionForm action={setDonationLink.bind(null, org.id)} submitLabel={o.donation.save} pendingLabel={o.donation.saving}>
-          <Field label={o.donation.label} hint={o.donation.hint} id="donation-hint">
-            <input
-              name="donation_link"
-              maxLength={MAX_DONATION_LINK_LENGTH}
-              defaultValue={org.donation_link ?? ""}
-              className={inputClass}
-              aria-describedby="donation-hint"
-            />
-          </Field>
-        </ActionForm>
-      </section>
+      {donation}
     </>
   );
 }

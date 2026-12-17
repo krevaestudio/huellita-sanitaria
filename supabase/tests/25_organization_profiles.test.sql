@@ -5,7 +5,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(58);
+select plan(64);
 
 insert into auth.users (id, email) values
   ('22222222-2222-2222-2222-222222222222', 'org-admin@example.test'),
@@ -141,6 +141,21 @@ insert into storage.objects (bucket_id, name)
 select 'organization-banners', current_setting('test.org') || '/' || gen_random_uuid() || '.png' from generate_series(1, 4);
 select throws_ok($$insert into storage.objects (bucket_id, name) values ('organization-banners', current_setting('test.org') || '/' || gen_random_uuid() || '.png')$$,
   '42501', null, 'an organization keeps up to 5 banner files');
+
+-- Replacing and cleaning up banners depends on reading and deleting them. Storage only deletes rows
+-- with this setting on; the policies still apply.
+select set_config('storage.allow_delete_query', 'true', true);
+prepare banner_files as select 1 from storage.objects where bucket_id = 'organization-banners';
+prepare delete_banner_files as delete from storage.objects where bucket_id = 'organization-banners' returning 1;
+select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', true);
+select is_empty('banner_files', 'a vet does not list the banner files');
+select is_empty('delete_banner_files', 'a vet does not delete the banner files');
+select set_config('request.jwt.claims', '{"sub":"44444444-4444-4444-4444-444444444444","role":"authenticated"}', true);
+select is_empty('banner_files', 'the admin of another organization does not list the banner files');
+select is_empty('delete_banner_files', 'the admin of another organization does not delete the banner files');
+select set_config('request.jwt.claims', '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+select results_eq('banner_files', 'select 1 from generate_series(1, 5)', 'an admin lists the five files');
+select results_eq('delete_banner_files', 'select 1 from generate_series(1, 5)', 'an admin deletes them');
 
 select * from finish();
 rollback;

@@ -47,7 +47,9 @@ export async function shelterMetadata(
   path: string,
   title: (name: string) => string,
 ): Promise<Metadata> {
-  if (!profile || profile === "error") return { title: s.notFoundTitle, robots: { index: false } };
+  // A failure to load says nothing about the page: it must not be remembered as missing.
+  if (profile === "error") return { title: t.appName };
+  if (!profile) return { title: s.notFoundTitle, robots: { index: false } };
   const description = profile.description ?? fill(s.description, { name: profile.name });
   const origin = inviteOrigin(process.env.NEXT_PUBLIC_SITE_URL, await headers());
   return {

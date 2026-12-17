@@ -9,6 +9,7 @@ import {
   publicDonationPath,
   publicProfilePath,
   suggestSlug,
+  unusedBanners,
   whatsappUrl,
 } from "./profile";
 
@@ -73,6 +74,11 @@ describe("parseProfileInput", () => {
     expect(parsed({ description: "a".repeat(601) })).toBe("descriptionTooLong");
     expect(parsed({ address: "a".repeat(201) })).toBe("addressTooLong");
   });
+
+  it("counts a line break as one character, as the browser does", () => {
+    const description = `${"a".repeat(299)}\r\n${"b".repeat(300)}`;
+    expect(parsed({ description })).toMatchObject({ description: description.replace("\r\n", "\n") });
+  });
 });
 
 describe("links", () => {
@@ -92,6 +98,14 @@ describe("links", () => {
     expect(bannerUrl("https://db.example.test/", path)).toBe(
       `https://db.example.test/storage/v1/object/public/organization-banners/${ORG}/${FILE}.jpg`,
     );
+  });
+});
+
+describe("unusedBanners", () => {
+  it("lists every file of the organization except the banner in use", () => {
+    expect(unusedBanners(ORG, ["a.jpg", "b.jpg", "c.png"], `${ORG}/b.jpg`)).toEqual([`${ORG}/a.jpg`, `${ORG}/c.png`]);
+    expect(unusedBanners(ORG, ["a.jpg"], null)).toEqual([`${ORG}/a.jpg`]);
+    expect(unusedBanners(ORG, [], null)).toEqual([]);
   });
 });
 

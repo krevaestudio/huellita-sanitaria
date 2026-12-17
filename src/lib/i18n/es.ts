@@ -927,6 +927,7 @@ export const es = {
       back: "Volver a la organización",
       publishedAt: "Publicada en:",
       unpublished: "Todavía no está publicada.",
+      hidden: "No se ve desde afuera, porque la organización no está aprobada. Si se aprueba, vuelve a verse.",
       notApproved: "Vas a poder armar la página cuando la organización esté aprobada.",
       adminsOnly: "Solo los administradores de la organización pueden editar la página pública.",
       loadError: "No se pudo cargar la página pública. Intentá recargar.",

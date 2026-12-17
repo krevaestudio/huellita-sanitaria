@@ -153,7 +153,7 @@ async function Organization({ params }: Pick<PageProps<"/organizaciones/[id]">, 
           {o.profile.title}
         </h2>
         <p className="text-sm text-muted">{o.profile.teamIntro}</p>
-        <PublicPage orgId={org.id} supabase={supabase} />
+        <PublicPage orgId={org.id} approved={org.status === "approved"} supabase={supabase} />
         <div>
           <h3 className="text-sm font-semibold text-foreground">{o.donation.title}</h3>
           <DonationLink value={org.donation_link} />
@@ -177,7 +177,7 @@ async function Organization({ params }: Pick<PageProps<"/organizaciones/[id]">, 
 }
 
 /** Where the public page is, for the whole team. */
-async function PublicPage({ orgId, supabase }: { orgId: string; supabase: Supabase }) {
+async function PublicPage({ orgId, approved, supabase }: { orgId: string; approved: boolean; supabase: Supabase }) {
   const { data: profile, error } = await supabase
     .from("organization_profiles")
     .select("slug, published")
@@ -192,6 +192,7 @@ async function PublicPage({ orgId, supabase }: { orgId: string; supabase: Supaba
     );
   }
   if (!profile?.slug || !profile.published) return <p className="text-sm text-muted">{o.profile.unpublished}</p>;
+  if (!approved) return <p className="text-sm text-muted">{o.profile.hidden}</p>;
   const path = publicProfilePath(profile.slug);
   return (
     <p className="text-foreground">

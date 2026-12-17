@@ -3,7 +3,14 @@
 import { useTransition, type FormEvent } from "react";
 import { t } from "@/lib/i18n";
 import { fill } from "@/lib/medications/text";
-import { BANNER_BUCKET, BANNER_HEIGHT, BANNER_WIDTH, bannerCrop, bannerPath } from "@/lib/organizations/profile";
+import {
+  BANNER_BUCKET,
+  BANNER_HEIGHT,
+  BANNER_WIDTH,
+  bannerCrop,
+  bannerPath,
+  unusedBanners,
+} from "@/lib/organizations/profile";
 import { errorSummary } from "@/lib/security/log";
 import { createClient } from "@/lib/supabase/client";
 import { MessageText, useTransientMessage } from "../../../medicacion/use-transient-message";
@@ -38,6 +45,25 @@ async function toBanner(file: File): Promise<Blob | null> {
   return new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
 }
 
+/**
+ * Deletes what interrupted uploads left behind. Without this they would fill the few files an
+ * organization can keep, and no new banner could be uploaded. A failure here does not stop the upload.
+ */
+async function removeUnusedBanners(supabase: ReturnType<typeof createClient>, orgId: string) {
+  const bucket = supabase.storage.from(BANNER_BUCKET);
+  const [files, profile] = await Promise.all([
+    bucket.list(orgId),
+    supabase.from("organization_profiles").select("banner_path").eq("organization_id", orgId).maybeSingle(),
+  ]);
+  let error = files.error ?? profile.error;
+  if (files.data && !error) {
+    const names = files.data.map((file) => file.name);
+    const unused = unusedBanners(orgId, names, profile.data?.banner_path ?? null);
+    if (unused.length > 0) ({ error } = await bucket.remove(unused));
+  }
+  if (error) console.error("Failed to delete unused banners", errorSummary(error));
+}
+
 export function BannerForm({ orgId }: { orgId: string }) {
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useTransientMessage();
@@ -52,9 +78,11 @@ export function BannerForm({ orgId }: { orgId: string }) {
       try {
         const banner = await toBanner(file);
         if (!banner) return setMessage({ tone: "error", text: b.unreadable });
+        const supabase = createClient();
+        await removeUnusedBanners(supabase, orgId);
         const path = bannerPath(orgId, crypto.randomUUID());
-        const { error } = await createClient()
-          .storage.from(BANNER_BUCKET)
+        const { error } = await supabase.storage
+          .from(BANNER_BUCKET)
           .upload(path, banner, { contentType: "image/jpeg", upsert: false });
         if (error) {
           console.error("Banner upload failed", errorSummary(error));

@@ -923,6 +923,7 @@ export const en = {
       back: "Back to the organization",
       publishedAt: "Published at:",
       unpublished: "Not published yet.",
+      hidden: "Nobody outside can see it, because the organization is not approved. If it is approved, it shows again.",
       notApproved: "You can set up the page once the organization is approved.",
       adminsOnly: "Only organization admins can edit the public page.",
       loadError: "The public page could not be loaded. Try reloading.",

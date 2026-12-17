@@ -57,7 +57,8 @@ export function parseProfileInput(
 ): { ok: true; value: ProfileInput } | { ok: false; error: ProfileInputError } {
   const read = (name: string) => {
     const value = data.get(name);
-    return (typeof value === "string" ? value.trim() : "") || null;
+    // Forms send line breaks as CRLF; the length limits count them as one character.
+    return (typeof value === "string" ? value.replace(/\r\n?/g, "\n").trim() : "") || null;
   };
   const slug = read("slug")?.toLowerCase() ?? "";
   if (!isSlug(slug)) return { ok: false, error: "invalidSlug" };
@@ -100,6 +101,11 @@ export function bannerPath(orgId: string, fileId: string): string {
 
 export function isBannerPath(orgId: string, path: string): boolean {
   return path.startsWith(`${orgId}/`) && /^[0-9a-f-]{36}\.jpg$/.test(path.slice(orgId.length + 1));
+}
+
+/** Paths of the files in an organization's folder that are not its banner. */
+export function unusedBanners(orgId: string, fileNames: string[], current: string | null): string[] {
+  return fileNames.map((name) => `${orgId}/${name}`).filter((path) => path !== current);
 }
 
 export function bannerUrl(supabaseUrl: string, path: string): string {

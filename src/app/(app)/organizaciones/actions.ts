@@ -168,18 +168,18 @@ export async function setProfilePublished(orgId: string, published: boolean): Pr
 
 /**
  * Uses an image the browser already uploaded as the banner (null: back to the default one), then
- * deletes the file nobody uses any more: the previous banner, or the new one if saving failed.
+ * deletes the one it replaces. After an error the new file stays: the database may have saved it
+ * even so (a lost answer). The next upload deletes it if nobody uses it.
  */
 export async function setBanner(orgId: string, path: string | null): Promise<OrganizationActionResult> {
   if (!isUuid(orgId) || (path !== null && !isBannerPath(orgId, path))) return { ok: false, error: errors.bannerFailed };
   const supabase = await createClient();
   const { data: previous, error } = await supabase.rpc("set_organization_banner", { p_org: orgId, p_path: path });
-  const unused = error ? path : previous;
-  if (unused) {
-    const { error: removeError } = await supabase.storage.from(BANNER_BUCKET).remove([unused]);
+  if (error) return profileFailure("Failed to set organization banner", error);
+  if (previous) {
+    const { error: removeError } = await supabase.storage.from(BANNER_BUCKET).remove([previous]);
     if (removeError) console.error("Failed to delete an unused banner", orgId, errorSummary(removeError));
   }
-  if (error) return profileFailure("Failed to set organization banner", error);
   revalidateOrganization(orgId);
   return { ok: true };
 }
