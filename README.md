@@ -56,7 +56,7 @@ su propia base de datos. Sin suscripciones, sin pagos obligatorios, sin recopila
 
 ## Ediciones
 
-El código tiene dos ediciones, cada una en su propia rama. Elige cuál copiar según quién la va a usar.
+El código tiene dos ediciones, cada una en su propia rama. Elegí cuál copiar según quién la va a usar.
 
 | Edición | Rama | Para quién | Qué trae |
 | --- | --- | --- | --- |
@@ -67,7 +67,7 @@ La edición para refugios **suma** funciones y no reemplaza a las cuentas person
 instalación se puede registrar un refugio con todo su equipo y también una persona que cuida a su
 caniche con su pareja.
 
-Para copiar una edición, clona su rama:
+Para copiar una edición, cloná su rama:
 
 ```bash
 git clone --branch main https://github.com/krevaestudio/huellita-sanitaria      # personas
@@ -78,7 +78,7 @@ Los cambios de `main` se pasan siempre a `shelters`, nunca al revés.
 
 ## Funcionalidades
 
-| Sección | Qué puedes hacer |
+| Sección | Qué podés hacer |
 | --- | --- |
 | **Documentos** | Subir PDF e imágenes (análisis, recetas, estudios por imágenes) a un almacenamiento privado, con vista previa, datos, edición y borrado. |
 | **Medicación** | Registrar dosis y frecuencia, con todo el historial de cambios y un estado (activo, en pausa, suspendido o finalizado). |
@@ -108,47 +108,47 @@ La interfaz está pensada primero para el celular.
 **Requisitos:** Node.js 24 (la versión con la que se desarrolla el proyecto), pnpm 11 y Docker en
 ejecución (para Supabase local).
 
-1. **Instala las dependencias**
+1. **Instalá las dependencias**
 
    ```bash
    pnpm install
    ```
 
-2. **Inicia Supabase local.** Aplica todas las migraciones de `supabase/migrations/`.
+2. **Iniciá Supabase local.** Aplica todas las migraciones de `supabase/migrations/`.
 
    ```bash
    pnpm db:start
    ```
 
-3. **Obtén la URL local y la clave publicable**
+3. **Obtené la URL local y la clave publicable**
 
    ```bash
    npx supabase status -o env
    ```
 
-   Usa `API_URL` y `PUBLISHABLE_KEY` de la salida. Nunca pongas `SECRET_KEY` ni
+   Usá `API_URL` y `PUBLISHABLE_KEY` de la salida. Nunca pongas `SECRET_KEY` ni
    `SERVICE_ROLE_KEY` en la aplicación.
 
-4. **Crea `.env.local`** en la raíz del repositorio (git lo ignora) con:
+4. **Creá `.env.local`** en la raíz del repositorio (git lo ignora) con:
 
    ```bash
    NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_tu_clave_local
    ```
 
-5. **Ejecuta la aplicación**
+5. **Ejecutá la aplicación**
 
    ```bash
    pnpm dev
    ```
 
-6. **Abre <http://localhost:3000>**, elige *Crear cuenta*, regístrate y agrega tu primera mascota.
+6. **Abrí <http://localhost:3000>**, elegí *Crear cuenta*, registrate y agregá tu primera mascota.
    En local también se pide confirmar el correo: el mensaje llega a Mailpit
-   (<http://127.0.0.1:54324>); abre el enlace y luego inicia sesión. La contraseña necesita al
+   (<http://127.0.0.1:54324>); abrí el enlace y luego iniciá sesión. La contraseña necesita al
    menos 10 caracteres, con mayúsculas, minúsculas y un número. Supabase Studio está en
    <http://127.0.0.1:54323>.
 
-Detén Supabase con `pnpm db:stop`. `pnpm db:reset` recrea la base local y vuelve a aplicar las
+Detené Supabase con `pnpm db:stop`. `pnpm db:reset` recrea la base local y vuelve a aplicar las
 migraciones (se borran los datos locales).
 
 ## Variables de entorno
@@ -163,7 +163,7 @@ migraciones (se borran los datos locales).
 | `NEXT_PUBLIC_APP_TIME_ZONE` | No | Zona horaria IANA para "hoy" (tratamientos vigentes, fechas), por ejemplo `America/Mexico_City`. Sin valor o inválida: `America/Argentina/Buenos_Aires`. |
 | `NEXT_PUBLIC_DONATE_URL` | No | Enlace para donar a *tu* instalación (Cafecito, Mercado Pago, Ko-fi…), que activa la página pública de donaciones (ver [Donaciones](#donaciones)). Debe empezar con `http://` o `https://`. Sin valor o inválida: no hay página ni enlace para donar. |
 
-Los valores `NEXT_PUBLIC_*` se incluyen al compilar: vuelve a compilar o publicar después de
+Los valores `NEXT_PUBLIC_*` se incluyen al compilar: volvé a compilar o publicar después de
 cambiarlos. Los dos valores de Supabase pueden estar en el navegador porque la seguridad por fila
 controla el acceso. La aplicación nunca usa una clave secreta ni de servicio; no agregues ninguna.
 
@@ -219,7 +219,7 @@ edición de la mascota, en **Ver historial de cambios** (los últimos 200 cambio
 El modo se guarda en la base de datos (`public.app_settings`, migraciones `0007`, `0008`, `0009`, `0018` y
 `0019`). Las instalaciones nuevas empiezan en `invite_only`. Supabase Auth lo
 hace cumplir con el hook de Postgres `public.hook_before_user_created` ("before user created"),
-así que las llamadas directas a la API de Auth no pueden saltarlo. Cámbialo con SQL (editor SQL
+así que las llamadas directas a la API de Auth no pueden saltarlo. Cambialo con SQL (editor SQL
 de Supabase, o `psql` en local):
 
 ```sql
@@ -241,10 +241,10 @@ como siempre.
   `invite_only`). La fila no se puede borrar.
 - **Usuarios creados por la persona administradora** (`auth.admin.createUser`, o "Add user" en el
   panel de Supabase) también pasan por el hook: en `invite_only`, incluye `invite_token` (de una
-  invitación válida) en los metadatos del usuario, o cambia el modo a `open` mientras los creas y
-  vuelve a `invite_only` después.
+  invitación válida) en los metadatos del usuario, o cambiá el modo a `open` mientras los creás y
+  volvé a `invite_only` después.
 - Las variables `NEXT_PUBLIC_*` relacionadas (`NEXT_PUBLIC_SITE_URL` para los enlaces de
-  invitación, `NEXT_PUBLIC_APP_TIME_ZONE`) se aplican al compilar: vuelve a compilar o publicar
+  invitación, `NEXT_PUBLIC_APP_TIME_ZONE`) se aplican al compilar: volvé a compilar o publicar
   después de cambiarlas. El modo de registro, en cambio, se lee de la base y cambia al instante.
 
 **Correo de confirmación.** El enlace del correo lleva a la ruta `/autenticacion/confirmar` de la app, que
@@ -256,19 +256,19 @@ enlace no lo gasta: los antivirus de correo y las vistas previas también abren 
   `supabase/config.jsonc` (`auth.email.template.confirmation`). Las URL de la app en
   `additional_redirect_urls` deben coincidir con el puerto que uses. El límite local de correos es
   30 por hora (`auth.rate_limit.email_sent`).
-- **Supabase en la nube:** en Authentication → Emails → *Confirm signup*, reemplaza el enlace por
+- **Supabase en la nube:** en Authentication → Emails → *Confirm signup*, reemplazá el enlace por
   `{{ .SiteURL }}/autenticacion/confirmar?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}` (o
-  copia la plantilla), y agrega `https://tu-dominio/**` a las Redirect URLs. El enlace se arma con
+  copiá la plantilla), y agregá `https://tu-dominio/**` a las Redirect URLs. El enlace se arma con
   la *Site URL*, así que funciona aunque Supabase rechace la redirección; `next` solo indica a qué
   página ir después. El límite de correos de la nube se
   configura en el panel (con tu SMTP propio).
 
-**Activa el hook:**
+**Activá el hook:**
 
 - **Local:** ya está activado en `supabase/config.jsonc` (`auth.hook.before_user_created`).
   Reinicia el entorno (`pnpm db:stop && pnpm db:start`) si lo iniciaste antes de este cambio.
-- **Supabase en la nube:** después de aplicar las migraciones, ve a Authentication → Hooks,
-  agrega un hook *Before User Created*, elige *Postgres* y selecciona la función
+- **Supabase en la nube:** después de aplicar las migraciones, andá a Authentication → Hooks,
+  agregá un hook *Before User Created*, elegí *Postgres* y seleccioná la función
   `public.hook_before_user_created`. Sin el hook, el registro queda abierto diga lo que diga el
   modo.
 
@@ -277,12 +277,12 @@ enlace no lo gasta: los antivirus de correo y las vistas previas también abren 
 Si configuras `NEXT_PUBLIC_DONATE_URL`, la instalación tiene una página pública `/donar` (enlazada
 desde Acerca de): explica a dónde va el dinero, lleva al enlace para donar y muestra quiénes
 donaron. Las donaciones llegan a *tu* cuenta; el reparto que muestra la página (70 % para un
-refugio, rescatista o animalito que necesite una cirugía, 30 % para mantener el proyecto) lo haces
-tú por fuera de la app. Sin esa variable, la página no existe.
+refugio, rescatista o animalito que necesite una cirugía, 30 % para mantener el proyecto) lo hacés
+vos por fuera de la app. Sin esa variable, la página no existe.
 
 La lista de donantes se carga a mano. Solo la escriben los **administradores de la plataforma**
 (migraciones `0014` y `0015`), desde **Mi cuenta → Administrar donaciones** (`/administracion/donaciones`);
-cualquiera puede leerla, incluso sin iniciar sesión. Deja el nombre vacío salvo que la persona
+cualquiera puede leerla, incluso sin iniciar sesión. Dejá el nombre vacío salvo que la persona
 haya aceptado mostrarlo: aparece como "Anónimo". La lista pública no muestra quién cargó cada
 entrada.
 
@@ -300,45 +300,45 @@ delete from public.platform_admins
 
 ## Publicación (Supabase + Vercel)
 
-### 1. Crea el proyecto de Supabase
+### 1. Creá el proyecto de Supabase
 
-Crea un proyecto en [supabase.com](https://supabase.com) y anota su URL y su clave publicable.
+Creá un proyecto en [supabase.com](https://supabase.com) y anotá su URL y su clave publicable.
 
-### 2. Aplica las migraciones
+### 2. Aplicá las migraciones
 
-Elige una opción:
+Elegí una opción:
 
 | Opción | Cómo |
 | --- | --- |
 | **CLI (recomendada)** | `npx supabase link --project-ref <tu-project-ref>` y luego `npx supabase db push` |
-| **Editor SQL** | Ejecuta cada archivo de `supabase/migrations/` en el orden de su número (faltan algunos números: es intencional). |
+| **Editor SQL** | Ejecutá cada archivo de `supabase/migrations/` en el orden de su número (faltan algunos números: es intencional). |
 
 Las migraciones crean las tablas, las políticas de RLS, el bucket privado `documents` y la
 configuración del modo de registro con la función de su hook.
 
-### 3. Configura Auth
+### 3. Configurá Auth
 
 En Authentication → URL Configuration:
 
 - **Site URL:** tu URL de producción, por ejemplo `https://tu-app.vercel.app`. Los correos de
   confirmación llevan a esa dirección.
-- **Redirect URLs:** agrega `https://tu-dominio/**` (y lo mismo para las URL de vista previa, si
-  las usas). Cambia también la plantilla *Confirm signup* (ver
+- **Redirect URLs:** agregá `https://tu-dominio/**` (y lo mismo para las URL de vista previa, si
+  las usás). Cambiá también la plantilla *Confirm signup* (ver
   [Modos de registro](#modos-de-registro)).
 
 **Decide si el registro queda abierto.** En el modo `open`, *cualquier persona que
 llegue a tu URL puede crear una cuenta*. Solo verá las mascotas que cree o a las que la inviten,
-pero usará tu base de datos y tu almacenamiento. Para una instalación privada, cambia a
-`invite_only` y activa el hook antes de crear tu cuenta: la primera cuenta puede registrarse sin
+pero usará tu base de datos y tu almacenamiento. Para una instalación privada, cambiá a
+`invite_only` y activá el hook antes de crear tu cuenta: la primera cuenta puede registrarse sin
 invitación (ver [Modos de registro](#modos-de-registro)): las
 personas que invites podrán registrarse desde su enlace. Para cerrar el registro por completo,
-desactiva el registro de usuarios nuevos en la configuración de Auth de Supabase.
+desactivá el registro de usuarios nuevos en la configuración de Auth de Supabase.
 
 En la nube, Supabase pide confirmar el correo por defecto: cada persona nueva debe abrir el enlace
 del correo antes de iniciar sesión.
 
 **Lista de seguridad de Auth para producción.** `supabase/config.jsonc` solo aplica al stack
-local; en un proyecto en la nube revisa esto a mano (Authentication → Providers → Email,
+local; en un proyecto en la nube revisá esto a mano (Authentication → Providers → Email,
 Policies/Attack Protection y URL Configuration):
 
 - [ ] **Contraseñas:** mínimo 10 caracteres con minúsculas, mayúsculas y números (igual que el
@@ -361,31 +361,31 @@ Policies/Attack Protection y URL Configuration):
       producción: sin ella, los enlaces de invitación y de confirmación dependen de los encabezados
       del pedido).
 - [ ] **Modo de registro:** las instalaciones nuevas empiezan en `invite_only`. Si lo abriste para
-      crear cuentas, ciérralo en el editor SQL:
+      crear cuentas, cerralo en el editor SQL:
       `update public.app_settings set signup_mode = 'invite_only';`
 - [ ] **Plantilla *Confirm signup*** con el enlace basado en `{{ .SiteURL }}` (ver
       [Modos de registro](#modos-de-registro)).
 - [ ] **Plantilla *Reset password*** con el enlace
       `{{ .SiteURL }}/autenticacion/confirmar?token_hash={{ .TokenHash }}&type=recovery&next=/nueva-contrasena`
-      (o copia `supabase/templates/recovery.html`), y plantilla *Reauthentication* con el código
-      `{{ .Token }}` (o copia `supabase/templates/reauthentication.html`).
+      (o copiá `supabase/templates/recovery.html`), y plantilla *Reauthentication* con el código
+      `{{ .Token }}` (o copiá `supabase/templates/reauthentication.html`).
 - [ ] Rotación de *refresh tokens* activada (viene así por defecto).
-- [ ] Configura un SMTP propio: el correo integrado de Supabase tiene un límite muy bajo de envíos
+- [ ] Configurá un SMTP propio: el correo integrado de Supabase tiene un límite muy bajo de envíos
       por hora.
 
-### 4. Publica en Vercel
+### 4. Publicá en Vercel
 
-1. Importa el repositorio en [Vercel](https://vercel.com/new). La configuración por defecto de
+1. Importá el repositorio en [Vercel](https://vercel.com/new). La configuración por defecto de
    Next.js funciona tal cual.
-2. Agrega `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, además de
-   `NEXT_PUBLIC_SITE_URL` (obligatoria en producción) y, si quieres, `NEXT_PUBLIC_APP_LOCALE`,
+2. Agregá `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, además de
+   `NEXT_PUBLIC_SITE_URL` (obligatoria en producción) y, si querés, `NEXT_PUBLIC_APP_LOCALE`,
    `NEXT_PUBLIC_APP_TIME_ZONE` y `NEXT_PUBLIC_SOURCE_URL`.
-3. Publica.
+3. Publicá.
 
 ### 5. Primer inicio de sesión
 
-Abre tu URL, crea una cuenta, confirma el correo, inicia sesión y agrega tu primera mascota. Para
-compartirla, abre la página de edición de la mascota y crea un enlace de invitación.
+Abrí tu URL, creá una cuenta, confirmá el correo, iniciá sesión y agregá tu primera mascota. Para
+compartirla, abrí la página de edición de la mascota y creá un enlace de invitación.
 
 ## Scripts y pruebas
 
@@ -485,8 +485,8 @@ where user_id = (select id from auth.users where email = 'persona@ejemplo.com');
 ## Licencia y copias
 
 Huellita Sanitaria se publica bajo la **GNU Affero General Public License v3.0 o posterior**
-([`LICENSE`](LICENSE)). En pocas palabras: puedes usarla, copiarla, modificarla e instalarla en un
-servidor, pero si la distribuyes o dejas que otras personas la usen por la red, tienes que ofrecer
+([`LICENSE`](LICENSE)). En pocas palabras: podés usarla, copiarla, modificarla e instalarla en un
+servidor, pero si la distribuís o dejás que otras personas la usen por la red, tenés que ofrecer
 tu código fuente con la misma licencia.
 
 [`NOTICE.md`](NOTICE.md) agrega términos permitidos por la sección 7 de la AGPL:
@@ -497,11 +497,11 @@ tu código fuente con la misma licencia.
 | 7(c) Cambios marcados | Marcar las versiones modificadas como cambiadas y no presentarlas como la original. |
 | 7(e) Nombre y logo | No usar el nombre "Huellita Sanitaria" ni el logo del caniche como nombre o marca de una versión modificada, salvo para indicar su origen. |
 
-### Si haces tu propia copia o la instalas
+### Si hacés tu propia copia o la instalás
 
-- [ ] Mantén la atribución y el enlace al proyecto original en la página Acerca de y en el README.
-- [ ] Publica tu código fuente y pon su dirección en `NEXT_PUBLIC_SOURCE_URL`.
-- [ ] Usa otro nombre y otro logo.
+- [ ] Mantené la atribución y el enlace al proyecto original en la página Acerca de y en el README.
+- [ ] Publicá tu código fuente y poné su dirección en `NEXT_PUBLIC_SOURCE_URL`.
+- [ ] Usá otro nombre y otro logo.
 - [ ] Marca tu versión como modificada (por ejemplo, en el README y en la página Acerca de).
 - [ ] Conserva los archivos `LICENSE` y `NOTICE.md`.
 
@@ -512,10 +512,10 @@ tu código fuente con la misma licencia.
 
 Los issues y pull requests son bienvenidos.
 
-1. Para cambios grandes, abre primero un issue para conversarlos.
-2. Mantén los textos de la interfaz en `src/lib/i18n/`, en `es` y en `en`.
-3. Ejecuta `pnpm test`, `pnpm db:test`, `pnpm lint` y `pnpm build`.
-4. Usa [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, `docs:` …).
+1. Para cambios grandes, abrí primero un issue para conversarlos.
+2. Mantené los textos de la interfaz en `src/lib/i18n/`, en `es` y en `en`.
+3. Ejecutá `pnpm test`, `pnpm db:test`, `pnpm lint` y `pnpm build`.
+4. Usá [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, `docs:` …).
 
 Las contribuciones se aceptan bajo AGPL-3.0-or-later.
 
