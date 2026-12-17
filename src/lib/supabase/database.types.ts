@@ -70,6 +70,24 @@ export type Database = {
         Update: never;
         Relationships: [];
       };
+      // Read by the team (RLS). No client writes: set_organization_profile,
+      // set_organization_profile_published and set_organization_banner.
+      organization_profiles: {
+        Row: {
+          organization_id: string;
+          slug: string | null;
+          description: string | null;
+          whatsapp: string | null;
+          instagram: string | null;
+          address: string | null;
+          banner_path: string | null;
+          published: boolean;
+          updated_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
       // Admins only (RLS); written through create/revoke/accept_organization_invite.
       organization_invites: {
         Row: {
@@ -773,6 +791,39 @@ export type Database = {
       set_organization_donation_link: {
         Args: { p_org: string; p_link: string | null };
         Returns: undefined;
+      };
+      set_organization_profile: {
+        Args: {
+          p_org: string;
+          p_slug: string;
+          p_description: string | null;
+          p_whatsapp: string | null;
+          p_instagram: string | null;
+          p_address: string | null;
+        };
+        Returns: undefined;
+      };
+      set_organization_profile_published: {
+        Args: { p_org: string; p_published: boolean };
+        Returns: undefined;
+      };
+      // Returns the path of the banner it replaces, if any.
+      set_organization_banner: {
+        Args: { p_org: string; p_path: string | null };
+        Returns: string | null;
+      };
+      // Public (anon too): only a published page of an approved organization.
+      get_organization_profile: {
+        Args: { p_slug: string };
+        Returns: {
+          name: string;
+          description: string | null;
+          whatsapp: string | null;
+          instagram: string | null;
+          address: string | null;
+          donation_link: string | null;
+          banner_path: string | null;
+        }[];
       };
       set_organization_storage_limit: {
         Args: { p_org: string; p_bytes: number };
