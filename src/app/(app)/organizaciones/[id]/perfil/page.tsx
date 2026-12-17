@@ -8,10 +8,9 @@ import {
   MAX_ADDRESS_LENGTH,
   MAX_DESCRIPTION_LENGTH,
   MAX_SLUG_LENGTH,
-  publicDonationPath,
-  publicProfilePath,
   suggestSlug,
 } from "@/lib/organizations/profile";
+import { displayAddress, donationAddress, profileAddress } from "@/lib/organizations/public-address";
 import { MAX_DONATION_LINK_LENGTH } from "@/lib/organizations/team";
 import { errorSummary } from "@/lib/security/log";
 import { createClient } from "@/lib/supabase/server";
@@ -154,23 +153,23 @@ async function ProfileSettings({ params }: Pick<PageProps<"/organizaciones/[id]/
         {profile?.slug && profile.published ? (
           <>
             <p className="text-foreground">
-              {p.publishedAt} <span className="font-mono break-all">{publicProfilePath(profile.slug)}</span>
+              {p.publishedAt} <span className="font-mono break-all">{displayAddress(profileAddress(profile.slug))}</span>
             </p>
             <div className="flex flex-wrap items-start gap-2">
-              <Link href={publicProfilePath(profile.slug)} className={`${secondaryButtonClass} min-h-11`}>
+              <Link href={profileAddress(profile.slug)} className={`${secondaryButtonClass} min-h-11`}>
                 {p.status.open}
               </Link>
               <CopyButton
                 label={p.status.copyPage}
                 copied={t.shelterPage.linkCopied}
-                path={publicProfilePath(profile.slug)}
+                address={profileAddress(profile.slug)}
                 className={`${secondaryButtonClass} min-h-11`}
               />
               {org.donation_link && (
                 <CopyButton
                   label={p.status.copyDonation}
                   copied={t.shelterPage.linkCopied}
-                  path={publicDonationPath(profile.slug)}
+                  address={donationAddress(profile.slug)}
                   className={`${secondaryButtonClass} min-h-11`}
                 />
               )}

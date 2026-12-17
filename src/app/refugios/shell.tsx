@@ -6,6 +6,7 @@ import { Suspense, type ReactNode } from "react";
 import { t } from "@/lib/i18n";
 import { fill } from "@/lib/medications/text";
 import { BANNER_HEIGHT, BANNER_WIDTH } from "@/lib/organizations/profile";
+import { platformAddress } from "@/lib/organizations/public-address";
 import type { PublicProfile } from "@/lib/organizations/public-profile";
 import { inviteOrigin } from "@/lib/pets/invites";
 import { bannerSource } from "./banner";
@@ -23,7 +24,7 @@ export function ShelterShell({ children }: { children: ReactNode }) {
         <div className="mx-auto flex max-w-content flex-wrap items-center gap-x-4 gap-y-1 px-4 py-5 text-sm text-muted">
           <Image src="/ico.png" alt="" width={36} height={36} className="rounded-lg" />
           <p>{fill(s.madeWith, { app: t.appName })}</p>
-          <Link href="/acerca-de" className="inline-flex min-h-11 items-center font-medium text-accent hover:underline">
+          <Link href={platformAddress("/acerca-de")} className="inline-flex min-h-11 items-center font-medium text-accent hover:underline">
             {fill(s.about, { app: t.appName })}
           </Link>
         </div>
@@ -44,7 +45,7 @@ export function ShelterMessage({ title, children }: { title?: string; children: 
 /** Title, description and image of the preview that WhatsApp or Instagram show for a shared link. */
 export async function shelterMetadata(
   profile: PublicProfile | null | "error",
-  path: string,
+  address: string,
   title: (name: string) => string,
 ): Promise<Metadata> {
   // A failure to load says nothing about the page: it must not be remembered as missing.
@@ -57,10 +58,12 @@ export async function shelterMetadata(
     description,
     ...(origin && {
       metadataBase: new URL(origin),
+      // The same page also answers at /refugios/<slug> when shelters have subdomains.
+      alternates: { canonical: address },
       openGraph: {
         title: title(profile.name),
         description,
-        url: path,
+        url: address,
         siteName: t.appName,
         images: [{ url: bannerSource(profile.banner_path), width: BANNER_WIDTH, height: BANNER_HEIGHT }],
       },

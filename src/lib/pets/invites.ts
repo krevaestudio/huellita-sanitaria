@@ -28,12 +28,17 @@ function first(value: string | null): string | null {
   return head || null;
 }
 
+/** Host the visitor asked for (behind a proxy, from the forwarded header). */
+export function requestHost(headers: Headers): string | null {
+  return first(headers.get("x-forwarded-host")) ?? first(headers.get("host"));
+}
+
 /**
  * Public origin of the current request (behind a proxy, from the forwarded headers).
  * Only a fallback: headers can be spoofed, so prefer a configured site URL (see `inviteOrigin`).
  */
 export function requestOrigin(headers: Headers): string | null {
-  const host = first(headers.get("x-forwarded-host")) ?? first(headers.get("host"));
+  const host = requestHost(headers);
   if (!host) return null;
   const isLocal = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host);
   const forwarded = first(headers.get("x-forwarded-proto"))?.toLowerCase();

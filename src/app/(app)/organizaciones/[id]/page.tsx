@@ -7,7 +7,7 @@ import { locale, t } from "@/lib/i18n";
 import { fill } from "@/lib/medications/text";
 import { animalListPath } from "@/lib/organizations/animals";
 import { describeDonationLink } from "@/lib/organizations/donation-link";
-import { publicProfilePath } from "@/lib/organizations/profile";
+import { displayAddress, profileAddress } from "@/lib/organizations/public-address";
 import { formatBytes, storageUsagePercent } from "@/lib/organizations/storage";
 import { isOrganizationRole, isOrganizationStatus, memberLabels } from "@/lib/organizations/team";
 import { errorSummary } from "@/lib/security/log";
@@ -193,12 +193,12 @@ async function PublicPage({ orgId, approved, supabase }: { orgId: string; approv
   }
   if (!profile?.slug || !profile.published) return <p className="text-sm text-muted">{o.profile.unpublished}</p>;
   if (!approved) return <p className="text-sm text-muted">{o.profile.hidden}</p>;
-  const path = publicProfilePath(profile.slug);
+  const address = profileAddress(profile.slug);
   return (
     <p className="text-foreground">
       {o.profile.publishedAt}{" "}
-      <Link href={path} className="inline-flex min-h-11 items-center font-medium break-all text-accent hover:underline">
-        {path}
+      <Link href={address} className="inline-flex min-h-11 items-center font-medium break-all text-accent hover:underline">
+        {displayAddress(address)}
       </Link>
     </p>
   );

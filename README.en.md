@@ -164,6 +164,28 @@ Each approved shelter can have its own page, open to people without an account:
 - The page does not show the animals, the team or any email.
 - If a platform admin rejects the organization, its page is no longer shown.
 
+#### A subdomain for each shelter (optional)
+
+With your own domain, each shelter can have its address, `theshelter.yourdomain.org`, and
+`theshelter.yourdomain.org/donar` to ask for donations. The `/refugios/…` ones keep working.
+
+1. **Add the domains in Vercel** (Settings → Domains): `yourdomain.org` and `*.yourdomain.org`. The
+   second one needs the domain to use
+   [Vercel's nameservers](https://vercel.com/docs/platforms/multi-tenant-platforms/quickstart). If
+   you already use it for email, copy its DNS records first.
+2. **Set the variables** `NEXT_PUBLIC_SITE_URL=https://yourdomain.org` and
+   `NEXT_PUBLIC_SHELTERS_DOMAIN=yourdomain.org`, and deploy the app again.
+
+From then on, each shelter has its subdomain as soon as it publishes its page, with nothing else to
+set up. Only those two pages live there: the team always signs in on the main domain.
+
+**To try it without a domain**, on your computer:
+
+```bash
+NEXT_PUBLIC_SHELTERS_DOMAIN=localhost:3000 pnpm dev
+# then open http://theshelter.localhost:3000
+```
+
 ### Adoptions
 
 1. An admin opens the animal's edit page and creates a link under **Give in adoption**. It works
@@ -257,6 +279,7 @@ the migrations (local data is deleted).
 | `NEXT_PUBLIC_APP_LOCALE` | No | UI language: `es` or `en`. Default: `es`. |
 | `NEXT_PUBLIC_SOURCE_URL` | No | Public URL of the source code of *your* installation, linked from the About page. Must start with `http://` or `https://`. Default: the original repository. Set it if you run a modified version. |
 | `NEXT_PUBLIC_SITE_URL` | Yes, in production | Public origin of your app, for example `https://your-app.vercel.app`, used to build invite links. Must be a bare `http(s)` origin (no path); a trailing slash is ignored. Unset or invalid: links use the request's `Host`/`X-Forwarded-*` headers. |
+| `NEXT_PUBLIC_SHELTERS_DOMAIN` | No | Domain of the shelters' subdomains, without `https://`, for example `yourdomain.org` (see [A subdomain for each shelter](#a-subdomain-for-each-shelter-optional)). Unset or invalid: the pages live only at `/refugios/<address>`. |
 | `NEXT_PUBLIC_APP_TIME_ZONE` | No | IANA time zone for "today" (current regimens, dates), for example `Europe/Madrid`. Unset or invalid: `America/Argentina/Buenos_Aires`. |
 | `NEXT_PUBLIC_DONATE_URL` | No | Donate link for *your* installation (Cafecito, Mercado Pago, Ko-fi…), which turns on the public donations page (see [Donations](#donations)). Must start with `http://` or `https://`. Unset or invalid: no donations page or link. |
 

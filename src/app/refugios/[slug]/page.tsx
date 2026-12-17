@@ -4,7 +4,8 @@ import { Heart, MessageCircle } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { fill } from "@/lib/medications/text";
 import { describeDonationLink } from "@/lib/organizations/donation-link";
-import { instagramUrl, publicProfilePath, whatsappUrl } from "@/lib/organizations/profile";
+import { instagramUrl, whatsappUrl } from "@/lib/organizations/profile";
+import { profileAddress } from "@/lib/organizations/public-address";
 import { loadPublicProfile } from "@/lib/organizations/public-profile";
 import { accentOutlineButtonClass, primaryButtonClass } from "../../(app)/styles";
 import { OrganizationBanner } from "../banner";
@@ -19,7 +20,7 @@ type Props = PageProps<"/refugios/[slug]">;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  return shelterMetadata(await loadPublicProfile(slug), publicProfilePath(slug), (name) => name);
+  return shelterMetadata(await loadPublicProfile(slug), profileAddress(slug), (name) => name);
 }
 
 /** Public page of a shelter or rescuer (see PUBLIC_PATHS in the proxy). Its admins publish it. */

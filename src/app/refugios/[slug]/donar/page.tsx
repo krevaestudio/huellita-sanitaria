@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { t } from "@/lib/i18n";
 import { fill } from "@/lib/medications/text";
 import { describeDonationLink } from "@/lib/organizations/donation-link";
-import { publicDonationPath, publicProfilePath } from "@/lib/organizations/profile";
+import { donationAddress, profileAddress } from "@/lib/organizations/public-address";
 import { loadPublicProfile } from "@/lib/organizations/public-profile";
 import { OrganizationBanner } from "../../banner";
 import { DonationCard } from "../../donation-card";
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const shelter = await loadPublicProfile(slug);
   // Without a donation link this page does not exist.
   const shown = shelter === "error" || shelter?.donation_link ? shelter : null;
-  return shelterMetadata(shown, publicDonationPath(slug), (name) => fill(s.donateTitle, { name }));
+  return shelterMetadata(shown, donationAddress(slug), (name) => fill(s.donateTitle, { name }));
 }
 
 /** The donation link of one shelter or rescuer: a short page to share. */
@@ -46,7 +46,7 @@ async function Donation({ params }: Pick<Props, "params">) {
       </h1>
       <p className="text-base leading-relaxed text-muted">{fill(s.donateBody, { name: shelter.name, app: t.appName })}</p>
       <DonationCard donation={donation} slug={slug} />
-      <Link href={publicProfilePath(slug)} className="inline-flex min-h-11 items-center font-medium text-accent hover:underline">
+      <Link href={profileAddress(slug)} className="inline-flex min-h-11 items-center font-medium text-accent hover:underline">
         {fill(s.more, { name: shelter.name })}
       </Link>
     </article>

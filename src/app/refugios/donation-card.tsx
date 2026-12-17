@@ -2,7 +2,7 @@ import { ExternalLink } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { fill } from "@/lib/medications/text";
 import type { DonationLinkView } from "@/lib/organizations/donation-link";
-import { publicDonationPath } from "@/lib/organizations/profile";
+import { donationAddress } from "@/lib/organizations/public-address";
 import { primaryButtonClass, secondaryButtonClass } from "../(app)/styles";
 import { CopyButton } from "./copy-button";
 
@@ -30,7 +30,7 @@ export function DonationCard({ donation, slug }: { donation: DonationLinkView; s
           <CopyButton label={s.copyAlias} copied={s.aliasCopied} text={donation.text} className={`${primaryButtonClass} min-h-11`} />
         </div>
       )}
-      <CopyButton label={s.share} copied={s.linkCopied} path={publicDonationPath(slug)} className={`${secondaryButtonClass} min-h-11`} />
+      <CopyButton label={s.share} copied={s.linkCopied} address={donationAddress(slug)} className={`${secondaryButtonClass} min-h-11`} />
     </div>
   );
 }

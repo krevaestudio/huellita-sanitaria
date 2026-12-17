@@ -77,15 +77,6 @@ export function parseProfileInput(
   return { ok: true, value: { slug, description, whatsapp, instagram, address } };
 }
 
-export function publicProfilePath(slug: string): string {
-  return `/refugios/${slug}`;
-}
-
-/** The short page to share when asking for donations. */
-export function publicDonationPath(slug: string): string {
-  return `${publicProfilePath(slug)}/donar`;
-}
-
 export function whatsappUrl(number: string): string {
   return `https://wa.me/${digits(number)}`;
 }

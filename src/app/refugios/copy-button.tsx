@@ -7,15 +7,15 @@ type Props = {
   label: string;
   copied: string;
   className: string;
-} & ({ text: string } | { path: string });
+} & ({ text: string } | { address: string });
 
-/** Copies a text, or the full address of a page of this installation. */
+/** Copies a text, or an address completed with this site when it is only a path. */
 export function CopyButton({ label, copied, className, ...target }: Props) {
   const [message, setMessage] = useTransientMessage();
 
   async function handleCopy() {
     try {
-      await navigator.clipboard.writeText("path" in target ? new URL(target.path, window.location.origin).href : target.text);
+      await navigator.clipboard.writeText("address" in target ? new URL(target.address, window.location.origin).href : target.text);
       setMessage({ tone: "status", text: copied });
     } catch {
       setMessage({ tone: "error", text: t.shelterPage.copyFailed });

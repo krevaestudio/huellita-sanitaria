@@ -166,6 +166,28 @@ Cada refugio aprobado puede tener su página, que se ve sin cuenta:
 - La página no muestra los animales, el equipo ni ningún correo.
 - Si la administración de la plataforma rechaza la organización, su página deja de verse.
 
+#### Un subdominio por refugio (opcional)
+
+Con un dominio propio, cada refugio puede tener su dirección, `elrefugio.tudominio.org`, y
+`elrefugio.tudominio.org/donar` para pedir donaciones. Las de `/refugios/…` siguen funcionando.
+
+1. **Agregá los dominios en Vercel** (Settings → Domains): `tudominio.org` y `*.tudominio.org`. El
+   segundo pide que el dominio use los
+   [servidores de nombres de Vercel](https://vercel.com/docs/platforms/multi-tenant-platforms/quickstart).
+   Si ya lo usás para correo, copiá antes sus registros DNS.
+2. **Configurá las variables** `NEXT_PUBLIC_SITE_URL=https://tudominio.org` y
+   `NEXT_PUBLIC_SHELTERS_DOMAIN=tudominio.org`, y volvé a publicar la app.
+
+Desde entonces, cada refugio tiene su subdominio apenas publica su página, sin configurar nada más. En
+el subdominio solo están esas dos páginas: el equipo inicia sesión siempre en el dominio principal.
+
+**Para probarlo sin tener un dominio**, en tu computadora:
+
+```bash
+NEXT_PUBLIC_SHELTERS_DOMAIN=localhost:3000 pnpm dev
+# y abrí http://elrefugio.localhost:3000
+```
+
 ### Adopciones
 
 1. Un administrador abre la página de edición del animal y, en **Dar en adopción**, crea un enlace.
@@ -260,6 +282,7 @@ migraciones (se borran los datos locales).
 | `NEXT_PUBLIC_APP_LOCALE` | No | Idioma de la interfaz: `es` o `en`. Por defecto: `es`. |
 | `NEXT_PUBLIC_SOURCE_URL` | No | URL pública del código fuente de *tu* instalación, enlazada desde la página Acerca de. Debe empezar con `http://` o `https://`. Por defecto: el repositorio original. Configurala si usás una versión modificada. |
 | `NEXT_PUBLIC_SITE_URL` | En producción, sí | Origen público de tu app, por ejemplo `https://tu-app.vercel.app`, con el que se arman los enlaces de invitación. Debe ser un origen `http(s)` sin ruta; la barra final se ignora. Sin valor o inválida: los enlaces usan los encabezados `Host`/`X-Forwarded-*` del pedido. |
+| `NEXT_PUBLIC_SHELTERS_DOMAIN` | No | Dominio de los subdominios de los refugios, sin `https://`, por ejemplo `tudominio.org` (ver [Un subdominio por refugio](#un-subdominio-por-refugio-opcional)). Sin valor o inválida: las páginas están solo en `/refugios/<dirección>`. |
 | `NEXT_PUBLIC_APP_TIME_ZONE` | No | Zona horaria IANA para "hoy" (tratamientos vigentes, fechas), por ejemplo `America/Mexico_City`. Sin valor o inválida: `America/Argentina/Buenos_Aires`. |
 | `NEXT_PUBLIC_DONATE_URL` | No | Enlace para donar a *tu* instalación (Cafecito, Mercado Pago, Ko-fi…), que activa la página pública de donaciones (ver [Donaciones](#donaciones)). Debe empezar con `http://` o `https://`. Sin valor o inválida: no hay página ni enlace para donar. |
 

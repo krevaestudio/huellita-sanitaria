@@ -6,8 +6,6 @@ import {
   instagramUrl,
   isBannerPath,
   parseProfileInput,
-  publicDonationPath,
-  publicProfilePath,
   suggestSlug,
   unusedBanners,
   whatsappUrl,
@@ -82,9 +80,7 @@ describe("parseProfileInput", () => {
 });
 
 describe("links", () => {
-  it("builds the public addresses", () => {
-    expect(publicProfilePath("el-refugio")).toBe("/refugios/el-refugio");
-    expect(publicDonationPath("el-refugio")).toBe("/refugios/el-refugio/donar");
+  it("builds the contact addresses", () => {
     expect(whatsappUrl("+54 9 (341) 555-0142")).toBe("https://wa.me/5493415550142");
     expect(instagramUrl("elrefugio.rosario")).toBe("https://www.instagram.com/elrefugio.rosario/");
   });
