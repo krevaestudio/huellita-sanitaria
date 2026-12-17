@@ -60,7 +60,7 @@ The code comes in two editions, each on its own branch. Pick the one to copy bas
 | Edition | Branch | For whom | What it includes |
 | --- | --- | --- | --- |
 | **Individuals** | `main` | People and families caring for their pets. | Everything in [Features](#features). |
-| **Shelters and rescuers** | `shelters` | One installation shared by shelters, rescuers and individuals. | Everything in `main`, plus organizations with their team, a list for many animals, adoptions and each shelter's own donate link. *In progress.* |
+| **Shelters and rescuers** | `shelters` | One installation shared by shelters, rescuers and individuals. | Everything in `main`, plus organizations with their team, a list for many animals, adoptions and each shelter's own donate link ([guide](https://github.com/krevaestudio/huellita-sanitaria/blob/shelters/README.en.md#shelters-and-rescuers)). |
 
 The shelters edition **adds** features and does not replace personal accounts. On the same
 installation a shelter can sign up with its whole team, and so can a person who cares for their

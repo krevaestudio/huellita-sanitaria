@@ -61,7 +61,7 @@ El código tiene dos ediciones, cada una en su propia rama. Elige cuál copiar s
 | Edición | Rama | Para quién | Qué trae |
 | --- | --- | --- | --- |
 | **Personas** | `main` | Personas y familias que cuidan a sus mascotas. | Todo lo de [Funcionalidades](#funcionalidades). |
-| **Refugios y rescatistas** | `shelters` | Una instalación compartida por refugios, rescatistas y personas. | Todo lo de `main`, más organizaciones con su equipo, listado de muchos animales, adopciones y un enlace para donar propio de cada refugio. *En desarrollo.* |
+| **Refugios y rescatistas** | `shelters` | Una instalación compartida por refugios, rescatistas y personas. | Todo lo de `main`, más organizaciones con su equipo, listado de muchos animales, adopciones y un enlace para donar propio de cada refugio ([guía](https://github.com/krevaestudio/huellita-sanitaria/blob/shelters/README.md#refugios-y-rescatistas)). |
 
 La edición para refugios **suma** funciones y no reemplaza a las cuentas personales. En la misma
 instalación se puede registrar un refugio con todo su equipo y también una persona que cuida a su
