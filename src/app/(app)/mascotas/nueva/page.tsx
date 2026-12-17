@@ -27,7 +27,11 @@ async function NewPet() {
   if (!claims?.claims) redirect("/iniciar-sesion");
 
   // First pet: show the onboarding copy and no way back to an empty dashboard.
-  const { data: existing, error } = await supabase.from("pets").select("id").limit(1);
+  const { data: existing, error } = await supabase
+    .from("pet_members")
+    .select("pet_id")
+    .eq("user_id", claims.claims.sub)
+    .limit(1);
   if (error) console.error("Failed to check existing pets", errorSummary(error));
   const onboarding = !error && existing.length === 0;
   // No visible pet may also mean the second factor is still pending (RLS hides them at aal1).

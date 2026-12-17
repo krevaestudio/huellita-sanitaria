@@ -27,25 +27,7 @@ export type PetChoices = {
   email: string | null;
 };
 
-const PET_COLUMNS = "id, name, species, breed, weight_kg, notes";
-
-/**
- * Loads the user's pets (RLS returns only pets they belong to) and picks the current one
- * from the `current_pet_id` cookie. Memoized per request: the layout pet menu and the page share it.
- */
-const loadPets = cache(async () => {
-  const supabase = await createClient();
-  const cookieStore = await cookies();
-  const { data, error } = await fetchAllRows((from, to) =>
-    supabase.from("pets").select(PET_COLUMNS, { count: "exact" }).order("created_at").order("id").range(from, to),
-  );
-  if (error) {
-    console.error("Failed to load pets", errorSummary(error));
-    return { supabase, pets: [] as CurrentPet[], current: null, error: true };
-  }
-  const current = selectCurrentPet(data, cookieStore.get(CURRENT_PET_COOKIE)?.value);
-  return { supabase, pets: data, current, error: false };
-});
+const PET_COLUMNS = "id, name, species, breed, weight_kg, notes" as const;
 
 /**
  * Verified session claims (`null` without a session). Memoized per request so the layout menu
@@ -55,6 +37,35 @@ const loadClaims = cache(async () => {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   return data?.claims ?? null;
+});
+
+/**
+ * Loads the user's pets and picks the current one from the `current_pet_id` cookie. It goes
+ * through their memberships: asking `pets` directly would make RLS check every pet of the
+ * installation on every page. Memoized per request: the layout pet menu and the page share it.
+ */
+const loadPets = cache(async () => {
+  const supabase = await createClient();
+  const [cookieStore, claims] = await Promise.all([cookies(), loadClaims()]);
+  if (!claims) return { supabase, pets: [] as CurrentPet[], current: null, error: false };
+
+  const { data, error } = await fetchAllRows((from, to) =>
+    supabase
+      .from("pet_members")
+      // `created_at` is selected because the API only sorts by embedded columns that it returns.
+      .select(`pets!inner(${PET_COLUMNS}, created_at)`, { count: "exact" })
+      .eq("user_id", claims.sub)
+      .order("pets(created_at)")
+      .order("pet_id")
+      .range(from, to),
+  );
+  if (error) {
+    console.error("Failed to load pets", errorSummary(error));
+    return { supabase, pets: [] as CurrentPet[], current: null, error: true };
+  }
+  const pets = data.map((membership) => membership.pets);
+  const current = selectCurrentPet(pets, cookieStore.get(CURRENT_PET_COOKIE)?.value);
+  return { supabase, pets, current, error: false };
 });
 
 /**
