@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { t } from "@/lib/i18n";
 import { fill } from "@/lib/medications/text";
 import { getCurrentPet } from "@/lib/pet";
+import { fetchAllRows } from "@/lib/supabase/all-rows";
 import { PetUnavailable } from "../../../pet-status";
 import { backLinkClass } from "../../../styles";
 import { RESULT_COLUMNS } from "../../data";
@@ -34,13 +35,17 @@ async function AnalyteHistory({ params }: Pick<PageProps<"/estudios/historial/[c
   const { supabase, pet, error: petError } = await getCurrentPet();
   if (!pet) return <PetUnavailable error={petError} />;
 
-  const { data: rows, error } = await supabase
-    .from("lab_results")
-    .select(RESULT_COLUMNS)
-    .eq("pet_id", pet.id)
-    .eq("analyte_code", code)
-    .order("sampled_on", { ascending: false })
-    .order("created_at", { ascending: false });
+  const { data: rows, error } = await fetchAllRows((from, to) =>
+    supabase
+      .from("lab_results")
+      .select(RESULT_COLUMNS, { count: "exact" })
+      .eq("pet_id", pet.id)
+      .eq("analyte_code", code)
+      .order("sampled_on", { ascending: false })
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(from, to),
+  );
   if (error) {
     console.error("Failed to load analyte history", code, errorSummary(error));
     return (

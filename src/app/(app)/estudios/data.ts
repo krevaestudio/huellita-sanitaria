@@ -1,6 +1,7 @@
 import type { PetContext } from "@/lib/pet";
 import type { Tables } from "@/lib/supabase/database.types";
 import { errorSummary } from "@/lib/security/log";
+import { fetchAllRows } from "@/lib/supabase/all-rows";
 
 type Supabase = PetContext["supabase"];
 
@@ -47,13 +48,17 @@ export type DocumentOption = Pick<Tables<"documents">, "id" | "title" | "documen
 
 /** Results in entry order: newest sample first, then panel, then as typed. */
 export async function loadResults(supabase: Supabase, petId: string): Promise<LabResult[] | null> {
-  const { data, error } = await supabase
-    .from("lab_results")
-    .select(RESULT_COLUMNS)
-    .eq("pet_id", petId)
-    .order("sampled_on", { ascending: false })
-    .order("panel", { ascending: true, nullsFirst: true })
-    .order("created_at", { ascending: true });
+  const { data, error } = await fetchAllRows((from, to) =>
+    supabase
+      .from("lab_results")
+      .select(RESULT_COLUMNS, { count: "exact" })
+      .eq("pet_id", petId)
+      .order("sampled_on", { ascending: false })
+      .order("panel", { ascending: true, nullsFirst: true })
+      .order("created_at", { ascending: true })
+      .order("id")
+      .range(from, to),
+  );
   if (error) {
     console.error("Failed to load lab results", errorSummary(error));
     return null;
