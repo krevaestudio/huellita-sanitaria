@@ -179,6 +179,27 @@ export type Database = {
           },
         ];
       };
+      // Written by accept_adoption; the animal's owner may delete it (ends the organization's access).
+      adoptions: {
+        Row: {
+          pet_id: string;
+          organization_id: string;
+          organization_name: string;
+          intake_date: string | null;
+          adopted_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [
+          {
+            foreignKeyName: "adoptions_pet_id_fkey";
+            columns: ["pet_id"];
+            isOneToOne: true;
+            referencedRelation: "pets";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       pet_invites: {
         Row: {
           id: string;
@@ -190,6 +211,7 @@ export type Database = {
           accepted_by: string | null;
           accepted_at: string | null;
           revoked_at: string | null;
+          adoption: boolean;
         };
         Insert: {
           id?: string;
@@ -201,6 +223,7 @@ export type Database = {
           accepted_by?: string | null;
           accepted_at?: string | null;
           revoked_at?: string | null;
+          adoption?: boolean;
         };
         Update: {
           id?: string;
@@ -212,6 +235,7 @@ export type Database = {
           accepted_by?: string | null;
           accepted_at?: string | null;
           revoked_at?: string | null;
+          adoption?: boolean;
         };
         Relationships: [
           {
@@ -805,6 +829,18 @@ export type Database = {
       require_mfa: {
         Args: Record<PropertyKey, never>;
         Returns: undefined;
+      };
+      create_adoption_invite: {
+        Args: { p_pet: string };
+        Returns: string;
+      };
+      get_adoption_invite: {
+        Args: { p_token: string };
+        Returns: { pet_name: string; species: string; organization_name: string }[];
+      };
+      accept_adoption: {
+        Args: { p_token: string };
+        Returns: string;
       };
       revoke_pet_invite: {
         Args: { p_invite_id: string };
