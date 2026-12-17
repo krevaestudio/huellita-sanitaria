@@ -216,8 +216,8 @@ edición de la mascota, en **Ver historial de cambios** (los últimos 200 cambio
 | `open` | Cualquier persona que llegue a tu URL. |
 | `invite_only` | Solo quien abre un enlace de invitación válido (sin usar, sin revocar y sin vencer) y se registra desde él. **Excepción:** mientras la instalación no tenga ninguna cuenta, la primera persona puede registrarse sin invitación (para crear tu propia cuenta). |
 
-El modo se guarda en la base de datos (`public.app_settings`, migraciones `0007`, `0008` y `0009`). Las
-instalaciones nuevas empiezan en `invite_only`. Supabase Auth lo
+El modo se guarda en la base de datos (`public.app_settings`, migraciones `0007`, `0008`, `0009` y
+`0018`). Las instalaciones nuevas empiezan en `invite_only`. Supabase Auth lo
 hace cumplir con el hook de Postgres `public.hook_before_user_created` ("before user created"),
 así que las llamadas directas a la API de Auth no pueden saltarlo. Cámbialo con SQL (editor SQL
 de Supabase, o `psql` en local):
@@ -309,7 +309,7 @@ Elige una opción:
 | Opción | Cómo |
 | --- | --- |
 | **CLI (recomendada)** | `npx supabase link --project-ref <tu-project-ref>` y luego `npx supabase db push` |
-| **Editor SQL** | Ejecuta cada archivo de `supabase/migrations/` en orden (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`, `0011`, `0012`, `0013`; la `0003` no existe). |
+| **Editor SQL** | Ejecuta cada archivo de `supabase/migrations/` en orden (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`, `0011`, `0012`, `0013`, `0014`, `0015`, `0018`; la `0003` no existe, y la `0016` y la `0017` son de la versión para refugios). |
 
 Las migraciones crean las tablas, las políticas de RLS, el bucket privado `documents` y la
 configuración del modo de registro con la función de su hook.

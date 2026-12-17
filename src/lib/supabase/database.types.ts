@@ -11,14 +11,17 @@ export type Database = {
     Tables: {
       app_settings: {
         Row: {
+          bootstrap_claimed_at: string | null;
           id: boolean;
           signup_mode: string;
         };
         Insert: {
+          bootstrap_claimed_at?: string | null;
           id?: boolean;
           signup_mode?: string;
         };
         Update: {
+          bootstrap_claimed_at?: string | null;
           id?: boolean;
           signup_mode?: string;
         };
