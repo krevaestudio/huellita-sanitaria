@@ -9,7 +9,7 @@ import { getSupabaseEnv } from "./env";
 // carry the token back; accepting still requires a session. `/acerca-de` and `/donar` are open to everyone.
 // `/autenticacion/confirmar` verifies email links before any session exists; `/recuperar-contrasena` asks for one.
 // `/iniciar-sesion/verificacion` (under `/iniciar-sesion`) is for a signed-in session that still owes the second factor.
-const PUBLIC_PATHS = ["/iniciar-sesion", "/crear-cuenta", "/invitacion", "/invitacion-organizacion", "/acerca-de", "/donar", "/autenticacion/confirmar", "/recuperar-contrasena"];
+const PUBLIC_PATHS = ["/iniciar-sesion", "/crear-cuenta", "/invitacion", "/invitacion-organizacion", "/adopcion", "/acerca-de", "/donar", "/autenticacion/confirmar", "/recuperar-contrasena"];
 
 export async function updateSession(request: NextRequest) {
   const { url, publishableKey } = getSupabaseEnv();

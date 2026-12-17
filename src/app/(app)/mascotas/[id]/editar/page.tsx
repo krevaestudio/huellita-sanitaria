@@ -7,8 +7,17 @@ import { isPetRole, memberDisplay } from "@/lib/pets/members";
 import { requireMfaSatisfied } from "@/lib/auth/mfa-server";
 import { t } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
+import { ReadOnlyNotice } from "../../../pet-status";
 import { backLinkClass } from "../../../styles";
-import { deletePet, leavePet, removeMember, revokeInvite, transferOwnership, updatePet } from "../../actions";
+import {
+  deletePet,
+  endShelterAccess,
+  leavePet,
+  removeMember,
+  revokeInvite,
+  transferOwnership,
+  updatePet,
+} from "../../actions";
 import { PetForm } from "../../pet-form";
 import { ConfirmAction } from "./confirm-action";
 import { InvitePanel } from "./invite-panel";
@@ -40,12 +49,16 @@ async function EditPet({ params }: Pick<PageProps<"/mascotas/[id]/editar">, "par
   const { data: claims } = await supabase.auth.getClaims();
   if (!claims?.claims) redirect("/iniciar-sesion");
 
-  // RLS returns only pets the user is a member of.
-  const { data: pet, error } = await supabase
-    .from("pets")
-    .select("id, name, species, breed, sex, birth_date, weight_kg, notes, organization_id, shelter_status, intake_date, microchip")
-    .eq("id", id)
-    .maybeSingle();
+  // RLS returns the user's pets and the animals adopted from their organization, which they only read.
+  const [{ data: pet, error: petError }, { data: isMember, error: memberError }] = await Promise.all([
+    supabase
+      .from("pets")
+      .select("id, name, species, breed, sex, birth_date, weight_kg, notes, organization_id, shelter_status, intake_date, microchip")
+      .eq("id", id)
+      .maybeSingle(),
+    supabase.rpc("is_pet_member", { target_pet: id }),
+  ]);
+  const error = petError ?? memberError;
   if (error) {
     console.error("Failed to load pet", id, errorSummary(error));
     return (
@@ -63,6 +76,7 @@ async function EditPet({ params }: Pick<PageProps<"/mascotas/[id]/editar">, "par
       </p>
     );
   }
+  if (!isMember) return <ReadOnlyNotice />;
 
   return (
     <div className="space-y-6">
@@ -116,8 +130,65 @@ async function OrganizationPet({
           {p.organization.open}
         </Link>
       </section>
-      {isOwner && <OwnerSections petId={petId} />}
+      {isOwner && (
+        <>
+          <section aria-labelledby="pet-adoption-title" className="space-y-3 rounded-xl border border-border bg-surface p-4">
+            <h2 id="pet-adoption-title" className="text-lg font-semibold text-foreground">
+              {p.adoption.title}
+            </h2>
+            <p className="text-sm text-muted">{p.adoption.help}</p>
+            <PendingInvites petId={petId} supabase={supabase} text={p.adoption} />
+            <InvitePanel petId={petId} adoption />
+          </section>
+          <OwnerSections petId={petId} />
+        </>
+      )}
     </>
+  );
+}
+
+/** Adopted animal: the shelter it came from still reads its history until the owner ends that. */
+async function ShelterAccess({
+  petId,
+  isOwner,
+  supabase,
+}: {
+  petId: string;
+  isOwner: boolean;
+  supabase: Awaited<ReturnType<typeof createClient>>;
+}) {
+  const { data: adoption, error } = await supabase
+    .from("adoptions")
+    .select("organization_name")
+    .eq("pet_id", petId)
+    .maybeSingle();
+  if (error) console.error("Failed to load the adoption", petId, errorSummary(error));
+  if (!error && !adoption) return null;
+
+  return (
+    <section aria-labelledby="pet-shelter-title" className="space-y-3 rounded-xl border border-border bg-surface p-4">
+      <h2 id="pet-shelter-title" className="text-lg font-semibold text-foreground">
+        {p.adoption.accessTitle}
+      </h2>
+      {adoption ? (
+        <>
+          <p className="text-sm break-words text-muted">{fill(p.adoption.access, { name: adoption.organization_name })}</p>
+          {isOwner && (
+            <ConfirmAction
+              label={p.adoption.endAccess}
+              question={fill(p.adoption.endAccessConfirm, { name: adoption.organization_name })}
+              pendingLabel={p.adoption.endingAccess}
+              action={endShelterAccess.bind(null, petId)}
+              variant="button"
+            />
+          )}
+        </>
+      ) : (
+        <p role="alert" className="text-sm text-danger">
+          {p.adoption.accessError}
+        </p>
+      )}
+    </section>
   );
 }
 
@@ -193,7 +264,7 @@ async function Members({
         )}
         {isOwner ? (
           <>
-            <PendingInvites petId={petId} supabase={supabase} />
+            <PendingInvites petId={petId} supabase={supabase} text={m} />
             <InvitePanel petId={petId} />
           </>
         ) : (
@@ -211,6 +282,7 @@ async function Members({
           )
         )}
       </section>
+      <ShelterAccess petId={petId} isOwner={isOwner} supabase={supabase} />
       {isOwner && <OwnerSections petId={petId} />}
     </>
   );
@@ -250,9 +322,11 @@ function OwnerSections({ petId }: { petId: string }) {
 async function PendingInvites({
   petId,
   supabase,
+  text,
 }: {
   petId: string;
   supabase: Awaited<ReturnType<typeof createClient>>;
+  text: { pendingInvites: string; noPendingInvites: string };
 }) {
   // Only the owner can read invites (RLS). Request-time clock: this component is dynamic.
   const { data: invites, error } = await supabase
@@ -267,13 +341,14 @@ async function PendingInvites({
 
   return (
     <div className="space-y-2">
-      <h3 className="text-sm font-semibold text-foreground">{m.pendingInvites}</h3>
+      <h3 className="text-sm font-semibold text-foreground">{text.pendingInvites}</h3>
       {error || !invites ? (
         <p role="alert" className="text-sm text-danger">
           {m.loadError}
         </p>
       ) : (
         <PendingInviteList
+          empty={text.noPendingInvites}
           invites={invites.map((invite) => ({
             ...invite,
             revoke: revokeInvite.bind(null, petId, invite.id),

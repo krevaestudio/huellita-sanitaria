@@ -87,45 +87,49 @@ async function MedicationDetail({ params }: Pick<PageProps<"/medicacion/[id]">, 
         )}
       </section>
 
-      <details className={detailsClass}>
-        <summary className={summaryClass}>{m.changeDose}</summary>
-        <div className={`${detailsBodyClass} space-y-3`}>
-          <p className="text-sm text-muted">{m.changeDoseHint}</p>
-          <ActionForm
-            action={changeDose.bind(null, medication.id)}
-            submitLabel={m.changeDoseSubmit}
-            pendingLabel={m.saving}
-            resetOnSuccess
-          >
-            <RegimenFields
-              defaults={{
-                dose: pick?.regimen.dose,
-                frequency_hours: pick?.regimen.frequency_hours,
-                instructions: pick?.regimen.instructions,
-                starts_on: today,
-              }}
-            />
-          </ActionForm>
-        </div>
-      </details>
+      {!pet.readOnly && (
+        <>
+          <details className={detailsClass}>
+            <summary className={summaryClass}>{m.changeDose}</summary>
+            <div className={`${detailsBodyClass} space-y-3`}>
+              <p className="text-sm text-muted">{m.changeDoseHint}</p>
+              <ActionForm
+                action={changeDose.bind(null, medication.id)}
+                submitLabel={m.changeDoseSubmit}
+                pendingLabel={m.saving}
+                resetOnSuccess
+              >
+                <RegimenFields
+                  defaults={{
+                    dose: pick?.regimen.dose,
+                    frequency_hours: pick?.regimen.frequency_hours,
+                    instructions: pick?.regimen.instructions,
+                    starts_on: today,
+                  }}
+                />
+              </ActionForm>
+            </div>
+          </details>
 
-      <details className={detailsClass}>
-        <summary className={summaryClass}>{m.changeStatus}</summary>
-        <div className={detailsBodyClass}>
-          <ActionForm action={setMedicationStatus.bind(null, medication.id)} submitLabel={m.save} pendingLabel={m.saving}>
-            <label className={labelClass}>
-              {m.statusLabel}
-              <select name="status" defaultValue={medication.status} className={inputClass}>
-                {MEDICATION_STATUSES.map((status) => (
-                  <option key={status} value={status}>
-                    {m.statuses[status]}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </ActionForm>
-        </div>
-      </details>
+          <details className={detailsClass}>
+            <summary className={summaryClass}>{m.changeStatus}</summary>
+            <div className={detailsBodyClass}>
+              <ActionForm action={setMedicationStatus.bind(null, medication.id)} submitLabel={m.save} pendingLabel={m.saving}>
+                <label className={labelClass}>
+                  {m.statusLabel}
+                  <select name="status" defaultValue={medication.status} className={inputClass}>
+                    {MEDICATION_STATUSES.map((status) => (
+                      <option key={status} value={status}>
+                        {m.statuses[status]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </ActionForm>
+            </div>
+          </details>
+        </>
+      )}
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold text-foreground">{m.regimenHistory}</h2>
@@ -149,25 +153,29 @@ async function MedicationDetail({ params }: Pick<PageProps<"/medicacion/[id]">, 
         </ol>
       </section>
 
-      <details className={detailsClass}>
-        <summary className={summaryClass}>{m.edit}</summary>
-        <div className={detailsBodyClass}>
-          <ActionForm action={updateMedication.bind(null, medication.id)} submitLabel={m.save} pendingLabel={m.saving}>
-            <InfoFields
-              defaults={{
-                name: medication.name,
-                purpose: medication.purpose,
-                active_ingredient: medication.active_ingredient,
-                strength: medication.strength,
-                prescriber: medication.prescriber,
-                notes: medication.notes,
-              }}
-            />
-          </ActionForm>
-        </div>
-      </details>
+      {!pet.readOnly && (
+        <>
+          <details className={detailsClass}>
+            <summary className={summaryClass}>{m.edit}</summary>
+            <div className={detailsBodyClass}>
+              <ActionForm action={updateMedication.bind(null, medication.id)} submitLabel={m.save} pendingLabel={m.saving}>
+                <InfoFields
+                  defaults={{
+                    name: medication.name,
+                    purpose: medication.purpose,
+                    active_ingredient: medication.active_ingredient,
+                    strength: medication.strength,
+                    prescriber: medication.prescriber,
+                    notes: medication.notes,
+                  }}
+                />
+              </ActionForm>
+            </div>
+          </details>
 
-      <DeleteMedicationButton id={medication.id} />
+          <DeleteMedicationButton id={medication.id} />
+        </>
+      )}
     </div>
   );
 }

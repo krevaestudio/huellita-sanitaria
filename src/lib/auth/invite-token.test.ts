@@ -11,6 +11,11 @@ describe("inviteTokenFromNext", () => {
     expect(inviteTokenFromNext(`/invitacion/${token}?from=mail`)).toBe(token);
     expect(inviteTokenFromNext(`/invitacion/${token}#top`)).toBe(token);
   });
+  it("also reads an adoption link", () => {
+    expect(inviteTokenFromNext(`/adopcion/${token}`)).toBe(token);
+    expect(inviteTokenFromNext(`/adopcion/${token}/extra`)).toBeNull();
+    expect(inviteTokenFromNext(`/invitacion-organizacion/${token}`)).toBeNull();
+  });
   it("returns null for anything that is not an invite path", () => {
     expect(inviteTokenFromNext(undefined)).toBeNull();
     expect(inviteTokenFromNext(null)).toBeNull();

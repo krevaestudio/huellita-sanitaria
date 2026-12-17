@@ -4,7 +4,7 @@ import { t } from "@/lib/i18n";
 import { kindLabel } from "@/lib/documents/kinds";
 import { DOCUMENT_KINDS, formatDocumentDate, isDocumentKind, type DocumentKind } from "@/lib/documents/metadata";
 import { getCurrentPet } from "@/lib/pet";
-import { PetUnavailable } from "../pet-status";
+import { EditorsOnly, PetUnavailable } from "../pet-status";
 import { primaryButtonClass } from "../styles";
 import { errorSummary } from "@/lib/security/log";
 
@@ -13,9 +13,11 @@ export default function DocumentsPage({ searchParams }: PageProps<"/documentos">
     <section className="space-y-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold text-foreground">{t.documents.title}</h1>
-        <Link href="/documentos/nuevo" className={primaryButtonClass}>
-          {t.documents.upload}
-        </Link>
+        <EditorsOnly>
+          <Link href="/documentos/nuevo" className={primaryButtonClass}>
+            {t.documents.upload}
+          </Link>
+        </EditorsOnly>
       </header>
       <Suspense fallback={<p className="text-muted">{t.documents.loading}</p>}>
         <DocumentList searchParams={searchParams} />

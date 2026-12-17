@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { t } from "@/lib/i18n";
 import { isUuid } from "@/lib/documents/metadata";
 import { getCurrentPet } from "@/lib/pet";
-import { PetUnavailable } from "../../../pet-status";
+import { PetUnavailable, ReadOnlyNotice } from "../../../pet-status";
 import { backLinkClass, primaryButtonClass } from "../../../styles";
 import { loadDocumentOptions } from "../../data";
 import { ResultsEntryForm } from "./results-entry-form";
@@ -28,6 +28,7 @@ async function NewResults({ searchParams }: Pick<PageProps<"/estudios/resultados
   const { document } = await searchParams;
   const { supabase, pet, error: petError } = await getCurrentPet();
   if (!pet) return <PetUnavailable error={petError} />;
+  if (pet.readOnly) return <ReadOnlyNotice />;
 
   const documents = await loadDocumentOptions(supabase, pet.id);
   if (!documents) {

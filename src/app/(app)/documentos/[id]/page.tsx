@@ -117,45 +117,55 @@ async function DocumentDetail({ params }: Pick<PageProps<"/documentos/[id]">, "p
         )}
       </section>
 
-      <DocumentResults supabase={supabase} petId={pet.id} documentId={doc.id} isLabResult={doc.kind === "lab_result"} />
+      <DocumentResults
+        supabase={supabase}
+        petId={pet.id}
+        documentId={doc.id}
+        isLabResult={doc.kind === "lab_result"}
+        readOnly={pet.readOnly}
+      />
 
-      {/* Open by default only for lab reports; other kinds can still use it on demand. */}
-      <details className={detailsClass} open={doc.kind === "lab_result"}>
-        <summary className={summaryClass}>{t.extraction.title}</summary>
-        <div className={detailsBodyClass}>
-          <ExtractionPanel
-            key={doc.id}
-            documentId={doc.id}
-            isPdf={doc.mime_type === "application/pdf"}
-            prompt={buildExtractionPrompt({
-              title: doc.title,
-              documentDate: doc.document_date,
-              issuer: doc.issuer,
-              species: pet.species,
-            })}
-            documentDate={doc.document_date}
-            existingCount={existing.count ?? 0}
-          />
-        </div>
-      </details>
+      {!pet.readOnly && (
+        <>
+          {/* Open by default only for lab reports; other kinds can still use it on demand. */}
+          <details className={detailsClass} open={doc.kind === "lab_result"}>
+            <summary className={summaryClass}>{t.extraction.title}</summary>
+            <div className={detailsBodyClass}>
+              <ExtractionPanel
+                key={doc.id}
+                documentId={doc.id}
+                isPdf={doc.mime_type === "application/pdf"}
+                prompt={buildExtractionPrompt({
+                  title: doc.title,
+                  documentDate: doc.document_date,
+                  issuer: doc.issuer,
+                  species: pet.species,
+                })}
+                documentDate={doc.document_date}
+                existingCount={existing.count ?? 0}
+              />
+            </div>
+          </details>
 
-      <details className={detailsClass}>
-        <summary className={summaryClass}>{t.documents.edit}</summary>
-        <div className={detailsBodyClass}>
-          <EditForm
-            id={doc.id}
-            defaults={{
-              kind: doc.kind,
-              title: doc.title,
-              document_date: doc.document_date,
-              issuer: doc.issuer,
-              notes: doc.notes,
-            }}
-          />
-        </div>
-      </details>
+          <details className={detailsClass}>
+            <summary className={summaryClass}>{t.documents.edit}</summary>
+            <div className={detailsBodyClass}>
+              <EditForm
+                id={doc.id}
+                defaults={{
+                  kind: doc.kind,
+                  title: doc.title,
+                  document_date: doc.document_date,
+                  issuer: doc.issuer,
+                  notes: doc.notes,
+                }}
+              />
+            </div>
+          </details>
 
-      <DeleteButton id={doc.id} />
+          <DeleteButton id={doc.id} />
+        </>
+      )}
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { isUuid } from "@/lib/documents/metadata";
 import { t } from "@/lib/i18n";
 import { formatDate } from "@/lib/medications/dates";
 import { fill } from "@/lib/medications/text";
+import { adoptedAnimals } from "@/lib/organizations/adoptions";
 import {
   MAX_QUERY_LENGTH,
   SHELTER_STATUSES,
@@ -51,7 +52,12 @@ async function Animals({ params, searchParams }: Props) {
   await requireMfaSatisfied(supabase, animalListPath(id, filter));
 
   // Platform admins can read any organization, so membership is checked on its own.
-  const [{ data: org, error: orgError }, { data: member, error: memberError }, { data: animals, error }] = await Promise.all([
+  const [
+    { data: org, error: orgError },
+    { data: member, error: memberError },
+    { data: current, error: animalsError },
+    { data: adoptions, error: adoptionsError },
+  ] = await Promise.all([
     supabase.from("organizations").select("name, status").eq("id", id).maybeSingle(),
     supabase
       .from("organization_members")
@@ -69,9 +75,20 @@ async function Animals({ params, searchParams }: Props) {
         .order("id")
         .range(from, to),
     ),
+    // Adopted by link: they left the organization, whose team reads them until the owner ends it.
+    fetchAllRows((from, to) =>
+      supabase
+        .from("adoptions")
+        .select("adopted_at, intake_date, pets(id, name, species, breed, microchip)", { count: "exact" })
+        .eq("organization_id", id)
+        .order("adopted_at", { ascending: false })
+        .order("pet_id")
+        .range(from, to),
+    ),
   ]);
-  if (orgError || memberError || error) {
-    console.error("Failed to load organization animals", id, errorSummary(orgError ?? memberError ?? error));
+  const error = orgError ?? memberError ?? animalsError ?? adoptionsError;
+  if (error || !current || !adoptions) {
+    console.error("Failed to load organization animals", id, errorSummary(error));
     return (
       <p role="alert" className="text-danger">
         {a.loadError}
@@ -86,6 +103,7 @@ async function Animals({ params, searchParams }: Props) {
     );
   }
 
+  const animals: Animal[] = [...current.map((animal) => ({ ...animal, adopted_on: null })), ...adoptedAnimals(adoptions)];
   const { rows, page, pages, counts } = listAnimals(animals, filter);
 
   return (
@@ -199,14 +217,20 @@ type Animal = {
   shelter_status: string | null;
   intake_date: string | null;
   microchip: string | null;
+  /** Day it moved to the adopter's account; null while it belongs to the organization. */
+  adopted_on: string | null;
 };
 
-/** The row opens the animal as the current one (its dashboard); editing is a separate link. */
+/**
+ * The row opens the animal as the current one (its dashboard); editing is a separate link, and
+ * only while the animal belongs to the organization.
+ */
 function AnimalRow({ animal }: { animal: Animal }) {
   const details = [
     [speciesLabel(animal.species, t.pets.species), animal.breed].filter(Boolean).join(" · "),
     [
       animal.intake_date && fill(a.intake, { date: formatDate(animal.intake_date) }),
+      animal.adopted_on && fill(a.adoptedOn, { date: formatDate(animal.adopted_on) }),
       animal.microchip && fill(a.microchip, { code: animal.microchip }),
     ]
       .filter(Boolean)
@@ -234,13 +258,15 @@ function AnimalRow({ animal }: { animal: Animal }) {
           </span>
         </button>
       </form>
-      <Link
-        href={`/mascotas/${animal.id}/editar`}
-        aria-label={fill(a.editNamed, { name: animal.name })}
-        className="inline-flex min-h-11 shrink-0 items-center px-2 text-sm font-medium text-accent hover:underline focus-visible:outline-2 focus-visible:outline-ring"
-      >
-        {t.pets.edit}
-      </Link>
+      {!animal.adopted_on && (
+        <Link
+          href={`/mascotas/${animal.id}/editar`}
+          aria-label={fill(a.editNamed, { name: animal.name })}
+          className="inline-flex min-h-11 shrink-0 items-center px-2 text-sm font-medium text-accent hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          {t.pets.edit}
+        </Link>
+      )}
     </li>
   );
 }

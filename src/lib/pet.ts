@@ -1,18 +1,21 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
-import { CURRENT_PET_COOKIE, CURRENT_PET_COOKIE_MAX_AGE, selectCurrentPet } from "@/lib/pets/current";
+import { CURRENT_PET_COOKIE, CURRENT_PET_COOKIE_MAX_AGE, resolveCurrentPet } from "@/lib/pets/current";
 import { requireMfaSatisfied } from "@/lib/auth/mfa-server";
-import { isUuid } from "@/lib/documents/metadata";
 import { fetchAllRows } from "@/lib/supabase/all-rows";
 import { createClient } from "@/lib/supabase/server";
 import type { Tables } from "@/lib/supabase/database.types";
 import { errorSummary } from "@/lib/security/log";
 
-export type CurrentPet = Pick<
-  Tables<"pets">,
-  "id" | "name" | "species" | "breed" | "weight_kg" | "notes" | "organization_id"
->;
+type PetRow = Pick<Tables<"pets">, "id" | "name" | "species" | "breed" | "weight_kg" | "notes">;
+
+export type CurrentPet = PetRow & {
+  /** Organization whose list the pet is reached from; `null` for a personal pet. */
+  organizationId: string | null;
+  /** Adopted from that organization: its team reads the history but cannot change it (0022). */
+  readOnly: boolean;
+};
 
 export type PetContext = {
   supabase: Awaited<ReturnType<typeof createClient>>;
@@ -31,7 +34,7 @@ export type PetChoices = {
   email: string | null;
 };
 
-const PET_COLUMNS = "id, name, species, breed, weight_kg, notes, organization_id" as const;
+const PET_COLUMNS = "id, name, species, breed, weight_kg, notes" as const;
 
 /**
  * Verified session claims (`null` without a session). Memoized per request so the layout menu
@@ -70,52 +73,55 @@ const loadPets = cache(async () => {
     console.error("Failed to load pets", errorSummary(error));
     return { supabase, pets: [] as CurrentPet[], current: null, error: true };
   }
-  const personal = data.map((membership) => membership.pets);
-  const chosenId = cookieStore.get(CURRENT_PET_COOKIE)?.value;
-  const { data: animal, error: animalError } = await loadOrganizationAnimal(supabase, claims.sub, personal, chosenId);
-  if (animalError) {
-    console.error("Failed to load the organization's animal", errorSummary(animalError));
-    return { supabase, pets: personal, current: null, error: true };
-  }
-  const pets = animal ? [...personal, animal] : personal;
-  return { supabase, pets, current: selectCurrentPet(pets, chosenId), error: false };
+  const personal = data.map(({ pets }): CurrentPet => ({ ...pets, organizationId: null, readOnly: false }));
+  const resolved = await resolveCurrentPet(personal, cookieStore.get(CURRENT_PET_COOKIE)?.value, {
+    byId: (id) => loadAnimal(supabase, id),
+    first: () => loadFirstAnimal(supabase, claims.sub),
+  });
+  if (resolved.error) console.error("Failed to load an organization's animal", errorSummary(resolved.error));
+  return { supabase, pets: resolved.pets, current: resolved.current, error: resolved.error !== null };
 });
 
-/**
- * The organization's animal to show: the chosen one or, for someone without personal pets, the
- * first of their organizations. `null` when a personal pet is shown instead.
- */
-async function loadOrganizationAnimal(
-  supabase: PetContext["supabase"],
-  userId: string,
-  personal: readonly CurrentPet[],
-  chosenId: string | undefined,
-) {
-  const none = { data: null, error: null };
-  if (personal.some((pet) => pet.id === chosenId)) return none;
-  if (chosenId && isUuid(chosenId)) {
-    // RLS returns it only to the organization's members.
-    const chosen = await supabase.from("pets").select(PET_COLUMNS).eq("id", chosenId).maybeSingle();
-    if (chosen.error || chosen.data) return chosen;
-  }
-  if (personal.length > 0) return none;
+/** An organization's animal, or one adopted from it. RLS returns it only to the organization's members. */
+async function loadAnimal(supabase: PetContext["supabase"], id: string) {
+  const { data, error } = await supabase
+    .from("pets")
+    .select(`${PET_COLUMNS}, organization_id, adoptions(organization_id)`)
+    .eq("id", id)
+    .maybeSingle();
+  if (!data) return { data: null, error };
+  const { organization_id, adoptions, ...pet } = data;
+  const animal: CurrentPet = {
+    ...pet,
+    organizationId: organization_id ?? adoptions?.organization_id ?? null,
+    // Not a personal pet and no longer the organization's: it was adopted.
+    readOnly: organization_id === null,
+  };
+  return { data: animal, error: null };
+}
 
-  const { data: memberships, error } = await supabase
+async function loadFirstAnimal(supabase: PetContext["supabase"], userId: string) {
+  const { data: memberships, error: membershipError } = await supabase
     .from("organization_members")
     .select("organization_id")
     .eq("user_id", userId);
-  if (error) return { data: null, error };
-  if (memberships.length === 0) return none;
-  return supabase
+  if (membershipError) return { data: null, error: membershipError };
+  if (memberships.length === 0) return { data: null, error: null };
+  const { data, error } = await supabase
     .from("pets")
-    .select(PET_COLUMNS)
+    .select(`${PET_COLUMNS}, organization_id`)
     .in(
       "organization_id",
       memberships.map((membership) => membership.organization_id),
     )
     .order("created_at")
+    .order("id")
     .limit(1)
     .maybeSingle();
+  if (!data) return { data: null, error };
+  const { organization_id, ...pet } = data;
+  const animal: CurrentPet = { ...pet, organizationId: organization_id, readOnly: false };
+  return { data: animal, error: null };
 }
 
 /**

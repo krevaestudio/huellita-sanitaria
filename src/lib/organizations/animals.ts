@@ -29,6 +29,15 @@ function text(data: FormData, key: string): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
+/** The microchip of the pet form. A personal pet keeps the one it had when it was adopted. */
+export function parseMicrochip(
+  data: FormData,
+): { ok: true; value: Pick<AnimalFields, "microchip"> } | { ok: false; error: "invalidMicrochip" } {
+  const microchip = normalizeMicrochip(text(data, "microchip"));
+  if (microchip && !MICROCHIP_RE.test(microchip)) return { ok: false, error: "invalidMicrochip" };
+  return { ok: true, value: { microchip: microchip || null } };
+}
+
 /** The shelter fields of the pet form, only for an organization's animal. */
 export function parseAnimalFields(
   data: FormData,
@@ -39,10 +48,10 @@ export function parseAnimalFields(
   const intakeDate = text(data, "intake_date");
   if (intakeDate && !isValidIsoDate(intakeDate)) return { ok: false, error: "invalidIntakeDate" };
 
-  const microchip = normalizeMicrochip(text(data, "microchip"));
-  if (microchip && !MICROCHIP_RE.test(microchip)) return { ok: false, error: "invalidMicrochip" };
+  const microchip = parseMicrochip(data);
+  if (!microchip.ok) return microchip;
 
-  return { ok: true, value: { shelter_status: status, intake_date: intakeDate || null, microchip: microchip || null } };
+  return { ok: true, value: { shelter_status: status, intake_date: intakeDate || null, ...microchip.value } };
 }
 
 /** What the list shows: `page` starts at 1 and a null `status` means all of them. */

@@ -8,7 +8,7 @@ import { PANELS } from "@/lib/studies/panels";
 import { MAX_RESULT_TEXT } from "@/lib/studies/results-form";
 import { getCurrentPet } from "@/lib/pet";
 import { ActionForm } from "../../../../medicacion/action-form";
-import { PetUnavailable } from "../../../../pet-status";
+import { PetUnavailable, ReadOnlyNotice } from "../../../../pet-status";
 import { backLinkClass, inputClass, labelClass } from "../../../../styles";
 import { updateResult } from "../../../actions";
 import { RESULT_COLUMNS, type LabResult } from "../../../data";
@@ -38,6 +38,7 @@ async function EditResult({ params }: Pick<PageProps<"/estudios/resultados/[id]/
 
   const { supabase, pet, error: petError } = await getCurrentPet();
   if (!pet) return <PetUnavailable error={petError} />;
+  if (pet.readOnly) return <ReadOnlyNotice />;
 
   const { data: row, error } = await supabase
     .from("lab_results")

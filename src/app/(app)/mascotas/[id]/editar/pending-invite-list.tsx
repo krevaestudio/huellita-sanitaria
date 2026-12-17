@@ -16,8 +16,8 @@ type PendingInvite = {
 };
 
 /** Pending invites with a revoke button each. Dates use the browser's time zone. */
-export function PendingInviteList({ invites }: { invites: PendingInvite[] }) {
-  if (invites.length === 0) return <p className="text-sm text-muted">{m.noPendingInvites}</p>;
+export function PendingInviteList({ invites, empty }: { invites: PendingInvite[]; empty: string }) {
+  if (invites.length === 0) return <p className="text-sm text-muted">{empty}</p>;
   return (
     <ul className="divide-y divide-border">
       {invites.map((invite) => (

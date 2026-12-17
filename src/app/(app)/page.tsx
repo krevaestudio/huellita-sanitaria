@@ -9,7 +9,7 @@ import { getCurrentPet, type PetContext } from "@/lib/pet";
 import { speciesLabel } from "@/lib/pets/species";
 import { loadMedications } from "./medicacion/data";
 import { MedicationCompactList } from "./medicacion/medication-list";
-import { PetUnavailable } from "./pet-status";
+import { PetUnavailable, ReadOnlyNotice } from "./pet-status";
 import { RESULT_COLUMNS, type LabResult } from "./estudios/data";
 import { FlagBadge, flagValueClass } from "./estudios/flag-badge";
 import { analyteHref } from "./estudios/results-table";
@@ -43,12 +43,15 @@ async function Dashboard() {
       <header>
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-3xl font-semibold text-foreground">{pet.name}</h1>
-          <Link href={`/mascotas/${pet.id}/editar`} aria-label={t.pets.editTitle} className={panelLinkClass}>
-            {t.pets.edit}
-          </Link>
+          {!pet.readOnly && (
+            <Link href={`/mascotas/${pet.id}/editar`} aria-label={t.pets.editTitle} className={panelLinkClass}>
+              {t.pets.edit}
+            </Link>
+          )}
         </div>
         {details.length > 0 && <p className="mt-1 text-muted">{details.join(" · ")}</p>}
       </header>
+      {pet.readOnly && <ReadOnlyNotice />}
 
       <MedicationsPanel supabase={supabase} petId={pet.id} />
 

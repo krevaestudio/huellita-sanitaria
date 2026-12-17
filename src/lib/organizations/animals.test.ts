@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { animalListPath, listAnimals, parseAnimalFields, parseAnimalFilter, type ListedAnimal } from "./animals";
+import { animalListPath, listAnimals, parseAnimalFields, parseAnimalFilter, parseMicrochip, type ListedAnimal } from "./animals";
 
 const ORG = "11111111-1111-4111-8111-111111111111";
 
@@ -37,6 +37,17 @@ describe("parseAnimalFields", () => {
     for (const microchip of ["12345678", "1234567890123456", "98511200012345ñ"]) {
       expect(parseAnimalFields(form({ shelter_status: "available", microchip }))).toEqual({ ok: false, error: "invalidMicrochip" });
     }
+  });
+});
+
+describe("parseMicrochip", () => {
+  it("reads only the microchip, for an adopted pet", () => {
+    expect(parseMicrochip(form({ microchip: "985-112", shelter_status: "foster" }))).toEqual({ ok: false, error: "invalidMicrochip" });
+    expect(parseMicrochip(form({ microchip: "985 112 000 123 456", shelter_status: "foster" }))).toEqual({
+      ok: true,
+      value: { microchip: "985112000123456" },
+    });
+    expect(parseMicrochip(form({ microchip: "" }))).toEqual({ ok: true, value: { microchip: null } });
   });
 });
 

@@ -15,11 +15,13 @@ export async function DocumentResults({
   petId,
   documentId,
   isLabResult,
+  readOnly,
 }: {
   supabase: PetContext["supabase"];
   petId: string;
   documentId: string;
   isLabResult: boolean;
+  readOnly: boolean;
 }) {
   const { data: rows, error } = await supabase
     .from("lab_results")
@@ -36,7 +38,7 @@ export async function DocumentResults({
     <section className="min-w-0 space-y-3 rounded-xl border border-border bg-surface p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-medium text-foreground">{s.documentResults}</h2>
-        {isLabResult && (
+        {isLabResult && !readOnly && (
           <Link href={`/estudios/resultados/nuevo?document=${documentId}`} className={secondaryButtonClass}>
             {s.addResults}
           </Link>
@@ -49,7 +51,7 @@ export async function DocumentResults({
       ) : rows.length === 0 ? (
         <p className="text-sm text-muted">{s.documentResultsEmpty}</p>
       ) : (
-        <ResultsTable rows={rows} variant="document" previous={previous} />
+        <ResultsTable rows={rows} variant={readOnly ? "latest" : "document"} previous={previous} />
       )}
     </section>
   );

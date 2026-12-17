@@ -9,7 +9,7 @@ import { MessageText, useTransientMessage } from "../medicacion/use-transient-me
 import { inputClass, labelClass, primaryButtonClass } from "../styles";
 import { resetOnHide } from "../../reset-on-hide";
 import type { PetActionResult } from "./actions";
-import { AnimalFields, type AnimalDefaults } from "./animal-fields";
+import { AnimalFields, MicrochipField, type AnimalDefaults } from "./animal-fields";
 import { errorSummary } from "@/lib/security/log";
 
 const p = t.pets;
@@ -156,6 +156,7 @@ export function PetForm({
           </label>
         </div>
         {defaults?.organization_id ? <AnimalFields defaults={defaults} /> : owner !== "me" && <AnimalFields today={today} />}
+        {defaults && !defaults.organization_id && defaults.microchip && <MicrochipField defaultValue={defaults.microchip} />}
         <label className={labelClass}>
           {f.notes}
           <textarea name="notes" rows={3} maxLength={MAX_NOTES_LENGTH} defaultValue={defaults?.notes ?? ""} className={inputClass} />

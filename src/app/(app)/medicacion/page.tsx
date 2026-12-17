@@ -4,7 +4,7 @@ import { t } from "@/lib/i18n";
 import { todayIn } from "@/lib/medications/dates";
 import { isCurrentStatus } from "@/lib/medications/status";
 import { getCurrentPet } from "@/lib/pet";
-import { PetUnavailable } from "../pet-status";
+import { EditorsOnly, PetUnavailable } from "../pet-status";
 import { detailsBodyClass, detailsClass, primaryButtonClass, summaryClass } from "../styles";
 import { loadMedications } from "./data";
 import { MedicationList } from "./medication-list";
@@ -16,9 +16,11 @@ export default function MedicationsPage() {
     <section className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold text-foreground">{m.title}</h1>
-        <Link href="/medicacion/nuevo" className={primaryButtonClass}>
-          {m.add}
-        </Link>
+        <EditorsOnly>
+          <Link href="/medicacion/nuevo" className={primaryButtonClass}>
+            {m.add}
+          </Link>
+        </EditorsOnly>
       </header>
       <Suspense fallback={<p className="text-muted">{m.loading}</p>}>
         <MedicationsContent />

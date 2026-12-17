@@ -28,20 +28,27 @@ export function AnimalFields({ defaults, today }: { defaults?: AnimalDefaults; t
         {f.intakeDate}
         <input name="intake_date" type="date" defaultValue={(defaults ? defaults.intake_date : today) ?? ""} className={inputClass} />
       </label>
-      <label className={labelClass}>
-        {f.microchip}
-        <input
-          name="microchip"
-          maxLength={30}
-          autoComplete="off"
-          defaultValue={defaults?.microchip ?? ""}
-          className={inputClass}
-          aria-describedby="microchip-hint"
-        />
-        <span id="microchip-hint" className="text-xs font-normal text-muted">
-          {f.microchipHint}
-        </span>
-      </label>
+      <MicrochipField defaultValue={defaults?.microchip} />
     </div>
+  );
+}
+
+/** On its own for an adopted pet, which keeps its microchip but not the shelter fields. */
+export function MicrochipField({ defaultValue }: { defaultValue?: string | null }) {
+  return (
+    <label className={labelClass}>
+      {f.microchip}
+      <input
+        name="microchip"
+        maxLength={30}
+        autoComplete="off"
+        defaultValue={defaultValue ?? ""}
+        className={inputClass}
+        aria-describedby="microchip-hint"
+      />
+      <span id="microchip-hint" className="text-xs font-normal text-muted">
+        {f.microchipHint}
+      </span>
+    </label>
   );
 }

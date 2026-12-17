@@ -8,7 +8,7 @@ import { latestPerPanel } from "@/lib/studies/latest";
 import { panelLabel } from "@/lib/studies/panels";
 import { getCurrentPet } from "@/lib/pet";
 import { ActionForm } from "../medicacion/action-form";
-import { PetUnavailable } from "../pet-status";
+import { EditorsOnly, PetUnavailable } from "../pet-status";
 import { detailsBodyClass, detailsClass, primaryButtonClass, summaryClass } from "../styles";
 import { createStudyOrder } from "./actions";
 import { loadDocumentOptions, loadOrders, loadResults, type DocumentOption, type LabResult, type StudyOrder } from "./data";
@@ -24,9 +24,11 @@ export default function StudiesPage({ searchParams }: PageProps<"/estudios">) {
     <section className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold text-foreground">{s.title}</h1>
-        <Link href="/estudios/resultados/nuevo" className={primaryButtonClass}>
-          {s.addResults}
-        </Link>
+        <EditorsOnly>
+          <Link href="/estudios/resultados/nuevo" className={primaryButtonClass}>
+            {s.addResults}
+          </Link>
+        </EditorsOnly>
       </header>
       <Suspense fallback={<p className="text-muted">{s.loading}</p>}>
         <StudiesContent searchParams={searchParams} />
@@ -58,13 +60,21 @@ async function StudiesContent({ searchParams }: Pick<PageProps<"/estudios">, "se
 
   return (
     <div className="space-y-8">
-      {orders && documents ? <OrdersSection orders={orders} documents={documents} /> : <LoadError />}
+      {orders && documents ? <OrdersSection orders={orders} documents={documents} readOnly={pet.readOnly} /> : <LoadError />}
       {results ? <ResultsSection results={results} onlyOutOfRange={onlyOutOfRange} /> : <LoadError />}
     </div>
   );
 }
 
-function OrdersSection({ orders, documents }: { orders: StudyOrder[]; documents: DocumentOption[] }) {
+function OrdersSection({
+  orders,
+  documents,
+  readOnly,
+}: {
+  orders: StudyOrder[];
+  documents: DocumentOption[];
+  readOnly: boolean;
+}) {
   const pending = orders.filter((order) => order.status === "pending");
   const closed = orders.filter((order) => order.status !== "pending");
   return (
@@ -75,19 +85,21 @@ function OrdersSection({ orders, documents }: { orders: StudyOrder[]; documents:
       ) : (
         <ul className="space-y-3">
           {pending.map((order) => (
-            <PendingOrderCard key={order.id} order={order} documents={documents} />
+            <PendingOrderCard key={order.id} order={order} documents={documents} readOnly={readOnly} />
           ))}
         </ul>
       )}
 
-      <details className={detailsClass}>
-        <summary className={summaryClass}>{s.newOrder}</summary>
-        <div className={detailsBodyClass}>
-          <ActionForm action={createStudyOrder} submitLabel={s.createOrder} pendingLabel={s.saving} resetOnSuccess>
-            <OrderFields documents={documents} />
-          </ActionForm>
-        </div>
-      </details>
+      {!readOnly && (
+        <details className={detailsClass}>
+          <summary className={summaryClass}>{s.newOrder}</summary>
+          <div className={detailsBodyClass}>
+            <ActionForm action={createStudyOrder} submitLabel={s.createOrder} pendingLabel={s.saving} resetOnSuccess>
+              <OrderFields documents={documents} />
+            </ActionForm>
+          </div>
+        </details>
+      )}
 
       <details className={detailsClass}>
         <summary className={summaryClass}>

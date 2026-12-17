@@ -6,7 +6,8 @@ import { redirect } from "next/navigation";
 import { isUuid } from "@/lib/documents/metadata";
 import { t } from "@/lib/i18n";
 import { setCurrentPetCookie } from "@/lib/pet";
-import { parseAnimalFields } from "@/lib/organizations/animals";
+import { adoptionPath } from "@/lib/organizations/adoptions";
+import { parseAnimalFields, parseMicrochip } from "@/lib/organizations/animals";
 import { organizationErrorKey } from "@/lib/organizations/errors";
 import { parseOwnerChoice } from "@/lib/organizations/team";
 import { parsePetForm } from "@/lib/pets/form";
@@ -84,7 +85,11 @@ export async function updatePet(id: string, formData: FormData): Promise<PetActi
   // A free-text sex stored before the form existed stays valid if left unchanged.
   const parsed = parsePetForm(formData, { legacySex: current.sex });
   if (!parsed.ok) return { ok: false, error: errors[parsed.error] };
-  const animal = current.organization_id ? parseAnimalFields(formData) : null;
+  const animal = current.organization_id
+    ? parseAnimalFields(formData)
+    : formData.has("microchip") // only offered for a pet that has one
+      ? parseMicrochip(formData)
+      : null;
   if (animal && !animal.ok) return { ok: false, error: errors[animal.error] };
 
   const { data, error } = await supabase
@@ -122,7 +127,33 @@ export type InviteResult = { ok: true; url: string; expiresAt: string } | { ok: 
 
 /** Creates a single-use invite link for a pet the caller belongs to (the RPC checks membership). */
 export async function createInvite(petId: string): Promise<InviteResult> {
-  const failed = { ok: false, error: t.pets.members.inviteFailed } as const;
+  return createLink(
+    petId,
+    (supabase) => supabase.rpc("create_pet_invite", { p_pet_id: petId }),
+    inviteUrl,
+    t.pets.members.inviteFailed,
+  );
+}
+
+/** Creates a single-use adoption link for an organization's animal (the RPC requires an organization admin). */
+export async function createAdoptionInvite(petId: string): Promise<InviteResult> {
+  return createLink(
+    petId,
+    (supabase) => supabase.rpc("create_adoption_invite", { p_pet: petId }),
+    (origin, token) => `${origin}${adoptionPath(token)}`,
+    t.pets.adoption.inviteFailed,
+  );
+}
+
+async function createLink(
+  petId: string,
+  create: (
+    supabase: Awaited<ReturnType<typeof createClient>>,
+  ) => PromiseLike<{ data: string | null; error: { message?: string } | null }>,
+  url: (origin: string, token: string) => string,
+  failure: string,
+): Promise<InviteResult> {
+  const failed = { ok: false, error: failure } as const;
   if (!isUuid(petId)) return failed;
 
   const origin = inviteOrigin(process.env.NEXT_PUBLIC_SITE_URL, await headers());
@@ -132,7 +163,7 @@ export async function createInvite(petId: string): Promise<InviteResult> {
   }
 
   const supabase = await createClient();
-  const { data: token, error } = await supabase.rpc("create_pet_invite", { p_pet_id: petId });
+  const { data: token, error } = await create(supabase);
   if (error || !token) {
     console.error("Failed to create invite", petId, errorSummary(error));
     return failed;
@@ -147,7 +178,7 @@ export async function createInvite(petId: string): Promise<InviteResult> {
     return failed;
   }
 
-  return { ok: true, url: inviteUrl(origin, token), expiresAt: invite.expires_at };
+  return { ok: true, url: url(origin, token), expiresAt: invite.expires_at };
 }
 
 export type MemberActionResult = { ok: true } | { ok: false; error: string };
@@ -191,6 +222,16 @@ export async function revokeInvite(petId: string, inviteId: string): Promise<Mem
   const supabase = await createClient();
   const { error } = await supabase.rpc("revoke_pet_invite", { p_invite_id: inviteId });
   if (error) return memberFailure("Failed to revoke invite", petId, error);
+  revalidatePet(petId);
+  return { ok: true };
+}
+
+/** The owner of an adopted animal ends the shelter's read access (RLS allows only the owner). */
+export async function endShelterAccess(petId: string): Promise<MemberActionResult> {
+  if (!isUuid(petId)) return { ok: false, error: memberErrors.failed };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("adoptions").delete().eq("pet_id", petId).select("pet_id").maybeSingle();
+  if (error || !data) return memberFailure("Failed to end the shelter's access", petId, error);
   revalidatePet(petId);
   return { ok: true };
 }

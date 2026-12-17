@@ -65,7 +65,22 @@ function CheckIcon() {
   );
 }
 
-export function PendingOrderCard({ order, documents }: { order: StudyOrder; documents: readonly DocumentOption[] }) {
+export function PendingOrderCard({
+  order,
+  documents,
+  readOnly,
+}: {
+  order: StudyOrder;
+  documents: readonly DocumentOption[];
+  readOnly: boolean;
+}) {
+  if (readOnly) {
+    return (
+      <li className="rounded-xl border border-border bg-surface p-4">
+        <OrderDetails order={order} />
+      </li>
+    );
+  }
   return (
     <li className="space-y-4 rounded-xl border border-border bg-surface p-4">
       <OrderDetails order={order} />

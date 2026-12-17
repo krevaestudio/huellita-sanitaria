@@ -102,14 +102,16 @@ async function PetMenuContent() {
         </IconSlot>
         {m.add}
       </Link>
-      <Link href={`/mascotas/${current.id}/editar`} className={itemClass}>
-        <IconSlot>
-          <PencilIcon />
-        </IconSlot>
-        {m.edit}
-      </Link>
-      {current.organization_id && (
-        <Link href={animalListPath(current.organization_id)} className={itemClass}>
+      {!current.readOnly && (
+        <Link href={`/mascotas/${current.id}/editar`} className={itemClass}>
+          <IconSlot>
+            <PencilIcon />
+          </IconSlot>
+          {m.edit}
+        </Link>
+      )}
+      {current.organizationId && (
+        <Link href={animalListPath(current.organizationId)} className={itemClass}>
           <IconSlot>
             <PawPrint aria-hidden focusable="false" size={18} strokeWidth={2} />
           </IconSlot>

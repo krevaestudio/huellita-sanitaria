@@ -6,15 +6,16 @@ import { formatLocalDateTime } from "@/lib/i18n/intl";
 import { fill } from "@/lib/medications/text";
 import { MessageText, useTransientMessage } from "../../../medicacion/use-transient-message";
 import { inputClass, labelClass, secondaryButtonClass } from "../../../styles";
-import { createInvite } from "../../actions";
+import { createAdoptionInvite, createInvite } from "../../actions";
 import { errorSummary } from "@/lib/security/log";
 
 const m = t.pets.members;
 
 type Invite = { url: string; expiresAt: string };
 
-/** Creates a single-use invite link on demand and offers it for copying. */
-export function InvitePanel({ petId }: { petId: string }) {
+/** Creates a single-use link on demand, for a caregiver or an adopter, and offers it for copying. */
+export function InvitePanel({ petId, adoption = false }: { petId: string; adoption?: boolean }) {
+  const text = adoption ? t.pets.adoption : m;
   const [pending, startTransition] = useTransition();
   const [invite, setInvite] = useState<Invite | null>(null);
   const [message, setMessage] = useTransientMessage();
@@ -25,7 +26,7 @@ export function InvitePanel({ petId }: { petId: string }) {
     setMessage(null);
     startTransition(async () => {
       try {
-        const result = await createInvite(petId);
+        const result = await (adoption ? createAdoptionInvite : createInvite)(petId);
         if (!result.ok) {
           setMessage({ tone: "error", text: result.error });
           return;
@@ -33,7 +34,7 @@ export function InvitePanel({ petId }: { petId: string }) {
         setInvite({ url: result.url, expiresAt: result.expiresAt });
       } catch (unexpected) {
         console.error("Unexpected invite error", errorSummary(unexpected));
-        setMessage({ tone: "error", text: m.inviteFailed });
+        setMessage({ tone: "error", text: text.inviteFailed });
       }
     });
   }
@@ -60,12 +61,12 @@ export function InvitePanel({ petId }: { petId: string }) {
         aria-busy={pending}
         className={`${secondaryButtonClass} min-h-11 self-start`}
       >
-        {pending ? m.creating : m.createInvite}
+        {pending ? m.creating : text.createInvite}
       </button>
       {invite && (
         <div className="flex flex-col gap-2">
           <label className={labelClass}>
-            {m.inviteLabel}
+            {text.inviteLabel}
             <input
               readOnly
               value={invite.url}
@@ -73,7 +74,7 @@ export function InvitePanel({ petId }: { petId: string }) {
               className={`${inputClass} font-mono text-sm`}
             />
           </label>
-          <p className="text-sm text-muted">{fill(m.inviteHelp, { date: expiry ?? "" })}</p>
+          <p className="text-sm text-muted">{fill(text.inviteHelp, { date: expiry ?? "" })}</p>
           <button type="button" onClick={handleCopy} className={`${secondaryButtonClass} min-h-11 self-start`}>
             {m.copy}
           </button>
