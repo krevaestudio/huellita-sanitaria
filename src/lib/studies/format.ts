@@ -1,4 +1,6 @@
-const numberFormatter = new Intl.NumberFormat("es-AR", { useGrouping: false, maximumFractionDigits: 6 });
+import { intlLocale } from "@/lib/i18n/intl";
+
+const numberFormatter = new Intl.NumberFormat(intlLocale, { useGrouping: false, maximumFractionDigits: 6 });
 
 export function formatNumber(value: number): string {
   return numberFormatter.format(value);

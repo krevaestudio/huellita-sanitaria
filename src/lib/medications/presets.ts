@@ -1,5 +1,7 @@
 // Quantity and frequency presets for a regimen, and the "1/4 cada 12 h" summary.
 
+import { intlLocale } from "@/lib/i18n/intl";
+
 export const OTHER = "other";
 export const AS_NEEDED = "as_needed";
 
@@ -68,7 +70,7 @@ export function frequencyChoice(hours: number | null | undefined): Choice {
 
 export type FrequencyLabels = { every: string; asNeeded: string; weekly: string };
 
-const hoursFormatter = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 2 });
+const hoursFormatter = new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 2 });
 
 /** "cada 12 h" style label; `labels.every` contains a `{hours}` placeholder. */
 export function frequencyLabel(hours: number | null, labels: FrequencyLabels): string {

@@ -1,3 +1,4 @@
+import { INTL_LOCALES } from "@/lib/i18n/intl";
 import type { Locale } from "@/lib/i18n/locale";
 
 // One entry of the public donor list (supabase/migrations/0015_donations.sql), as entered by a
@@ -52,9 +53,6 @@ export function parseDonation(data: FormData): { ok: true; value: Donation } | {
 
   return { ok: true, value: { donorName: name || null, amount, currency, donatedOn } };
 }
-
-// Same regional conventions as the rest of the app (src/lib/studies/format.ts uses es-AR).
-const INTL_LOCALES: Record<Locale, string> = { es: "es-AR", en: "en-US" };
 
 /** Amount with its currency code, e.g. "ARS 5.000,00" (es) or "USD 10.50" (en). */
 export function formatDonationAmount(amount: number, currency: string, locale: Locale): string {

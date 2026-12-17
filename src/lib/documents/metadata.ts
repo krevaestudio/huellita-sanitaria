@@ -1,3 +1,4 @@
+import { intlLocale } from "@/lib/i18n/intl";
 import type { Enums } from "@/lib/supabase/database.types";
 import { todayIn } from "@/lib/medications/dates";
 
@@ -65,7 +66,7 @@ export function parseMetadata(
   };
 }
 
-const dateFormatter = new Intl.DateTimeFormat("es-AR", {
+const dateFormatter = new Intl.DateTimeFormat(intlLocale, {
   day: "2-digit",
   month: "2-digit",
   year: "numeric",
