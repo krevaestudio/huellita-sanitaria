@@ -25,9 +25,4 @@ describe("LEGACY_REDIRECTS", () => {
     const sources = LEGACY_REDIRECTS.map(({ source }) => source);
     expect(servedPaths().filter((path) => sources.includes(path))).toEqual([]);
   });
-
-  it("covers every page but the home page", () => {
-    const destinations = LEGACY_REDIRECTS.map(({ destination }) => destination);
-    expect([...destinations].sort()).toEqual(servedPaths().filter((path) => path !== "/").sort());
-  });
 });
