@@ -10,13 +10,16 @@ Branch: `shelters`. Delivery: ask-on-risk; push only with the user's OK. Runners
 - S5 (assumption) When an animal is adopted by link, its photo and public text are deleted: it becomes a personal pet (S2).
 
 ## Tasks
-- [ ] T1 S1-S5 DB: 0026_public_animals.sql (listing table, write functions, public read function, photo bucket, storage limit) + pgTAP 26 — inline — Risk: items 1, 2
-- [ ] T2 S2-S5 team side: "En la página pública" on the animal's edit page, badge in the list, photo removed on adoption and delete — inline — Risk: item 2
-- [ ] T3 S1, S4 public side: section "Buscan familia" — inline — Risk: item 2
-- [ ] T4 README es/en — inline — Risk: none
-- [ ] T5 Independent verification of T1-T3 — delegated verifier
+- [x] T1 (35b9254) S1-S5 DB: 0026_public_animals.sql (listing table, write functions, public read function, photo bucket, storage limit) + pgTAP 26 — inline — Risk: items 1, 2
+- [x] T2 (4f41d0e) S2-S5 team side: "En la página pública" on the animal's edit page, badge in the list, photo removed on adoption and delete — inline — Risk: item 2
+- [x] T3 (8603f7a) S1, S4 public side: section "Buscan familia" — inline — Risk: item 2
+- [x] T4 (8603f7a) README es/en — inline — Risk: none
+- [x] T5 Independent verification of T1-T3 — delegated verifier
 
 Route evidence: no writer trigger (each task depends on the previous one), so all writes are inline.
 
 ## Log
 - L1 (2026-12-17, user) "si, sigamos con los animales en adopción con foto. Que la opcion de agregar foto la tengan solamente los refugios, me parece lo mejor para optimizar recursos"
+- Evidence at 8603f7a: RED first for pgTAP 26 and the helpers; then pgTAP 671, vitest 612, tsc, eslint and build OK. Browser flow walked at 390 and 1280 px: upload (72 KB; a 16 MB noisy image fits in 403 KB), replace, remove, show, filter, "Ver los N animales", WhatsApp, Instagram or no contact, adopted by status and by link, deleted animal, rejected organization, personal pet refused.
+- T5: S1-S5 pass, no defects. It also proved the second-factor check on the write functions and the race between an adoption and a listing write (no listing survives).
+- Accepted: if deleting an animal fails after its photo file is gone, the page shows a broken image until the delete is retried; a hidden animal's photo stays reachable for whoever kept its address, until the photo is removed.
