@@ -214,7 +214,7 @@ edición de la mascota, en **Ver historial de cambios** (los últimos 200 cambio
 | Modo | Quién puede crear una cuenta |
 | --- | --- |
 | `open` | Cualquier persona que llegue a tu URL. |
-| `invite_only` | Solo quien abre un enlace de invitación válido (sin usar, sin revocar y sin vencer) y se registra desde él. **Excepción:** mientras la instalación no tenga ninguna cuenta, la primera persona puede registrarse sin invitación (para crear tu propia cuenta). |
+| `invite_only` | Solo quien abre un enlace de invitación válido (sin usar, sin revocar y sin vencer) y se registra desde él. **Excepción:** mientras la instalación no tenga ninguna cuenta, la primera persona puede registrarse sin invitación (para crear tu propia cuenta). Si ese registro falla (por ejemplo, porque no se pudo enviar el correo), espera un minuto antes de reintentarlo: hasta entonces se rechaza como si faltara la invitación. |
 
 El modo se guarda en la base de datos (`public.app_settings`, migraciones `0007`, `0008`, `0009` y
 `0018`). Las instalaciones nuevas empiezan en `invite_only`. Supabase Auth lo
