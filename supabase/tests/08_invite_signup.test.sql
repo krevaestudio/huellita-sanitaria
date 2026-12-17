@@ -1,9 +1,10 @@
--- Invite tokens consumed at signup and the invite-only bootstrap (0009_access_and_integrity.sql).
+-- Invite tokens consumed at signup and the invite-only bootstrap (0009_access_and_integrity.sql),
+-- and their retry after a failed signup (0019_invite_signup_retry.sql).
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(15);
+select plan(23);
 
 create function pg_temp.signup_event(meta jsonb) returns jsonb language sql as $$
   select jsonb_build_object(
@@ -61,6 +62,37 @@ select results_eq($$select token, user_id from public.pet_invite_signups where t
 -- No auth.users row carries the token (as after editing user metadata): still rejected.
 select is(public.hook_before_user_created(pg_temp.signup_event(jsonb_build_object('invite_token', repeat('7', 64)))),
   pg_temp.rejected(), 'a consumed token cannot sign up a second account');
+
+-- The signup can fail after the hook (e.g. the email could not be sent): the link works again
+-- after a minute, unless an account came out of it.
+update public.pet_invite_signups set created_at = now() - interval '59 seconds' where token = repeat('7', 64);
+select is(public.hook_before_user_created(pg_temp.signup_event(jsonb_build_object('invite_token', repeat('7', 64)))),
+  pg_temp.rejected(), 'a signup holds its token for a minute');
+update public.pet_invite_signups set created_at = now() - interval '61 seconds' where token = repeat('7', 64);
+select is(public.hook_before_user_created(pg_temp.signup_event(jsonb_build_object('invite_token', repeat('7', 64)))),
+  '{}'::jsonb, 'after a minute without an account, the token can be used again');
+select is(public.hook_before_user_created(pg_temp.signup_event(jsonb_build_object('invite_token', repeat('7', 64)))),
+  pg_temp.rejected(), 'the retry holds the token again');
+
+insert into auth.users (id, email) values ('99999999-9999-9999-9999-999999999999', 'new@example.test');
+update public.pet_invite_signups set created_at = now() - interval '1 day' where token = repeat('7', 64);
+select is(public.hook_before_user_created(pg_temp.signup_event(jsonb_build_object('invite_token', repeat('7', 64)))),
+  pg_temp.rejected(), 'once its account exists, the token stays consumed');
+update public.pet_invite_signups set user_id = null where token = repeat('7', 64);
+select is(public.hook_before_user_created(pg_temp.signup_event(jsonb_build_object('invite_token', repeat('7', 64)))),
+  pg_temp.rejected(), 'a token recorded without a user id stays consumed');
+
+select ok(has_column_privilege('supabase_auth_admin', 'public.pet_invite_signups', 'user_id', 'update')
+  and has_column_privilege('supabase_auth_admin', 'public.pet_invite_signups', 'created_at', 'update'),
+  'Supabase Auth can record a retry');
+select ok(not has_column_privilege('supabase_auth_admin', 'public.pet_invite_signups', 'token', 'update'),
+  'Supabase Auth cannot move a record to another token');
+-- The test role cannot switch to supabase_auth_admin, so check the policies that let it through RLS.
+select set_eq(
+  $$ select cmd from pg_policies where schemaname = 'public' and tablename = 'pet_invite_signups'
+     and roles = '{supabase_auth_admin}' $$,
+  array['SELECT', 'INSERT', 'UPDATE'],
+  'row level security lets Supabase Auth read, record and retry');
 
 update public.app_settings set signup_mode = 'open';
 select is(public.hook_before_user_created(pg_temp.signup_event(jsonb_build_object('invite_token', repeat('7', 64)))),

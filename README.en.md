@@ -215,8 +215,8 @@ page, under **View change history** (the latest 200 changes).
 | `open` | Anyone who reaches your URL. |
 | `invite_only` | Only people who open a valid invite link (not used, not revoked, not expired) and sign up from it. **Exception:** while the install has no accounts at all, the first person can sign up without an invite (to create your own account). If that sign-up fails (for example, the email could not be sent), wait a minute before trying again: until then it is rejected as if the invite were missing. |
 
-The mode lives in the database (`public.app_settings`, migrations `0007`, `0008`, `0009` and
-`0018`). New installations start as `invite_only`. Supabase Auth enforces
+The mode lives in the database (`public.app_settings`, migrations `0007`, `0008`, `0009`, `0018` and
+`0019`). New installations start as `invite_only`. Supabase Auth enforces
 it with the Postgres auth hook `public.hook_before_user_created` ("before user created"), so
 calls straight to the Auth API cannot skip it. Switch it with SQL (Supabase SQL editor, or
 `psql` locally):
@@ -233,7 +233,7 @@ invite link. The invite is accepted after the new user signs in, as usual.
 - **Each invite link allows one new account.** The hook records the link in
   `public.pet_invite_signups` when the account is created, so a second sign-up with the same link
   is rejected (even if the invite was not accepted yet, and even if the account edits its
-  metadata).
+  metadata). If that sign-up fails and no account is created, the link works again after a minute.
 - **A missing settings row closes sign-up** (it behaves as `invite_only`). The row cannot be
   deleted.
 - **Users created by an admin** (`auth.admin.createUser`, or "Add user" in the Supabase
@@ -305,7 +305,7 @@ Pick one:
 | Option | How |
 | --- | --- |
 | **CLI (recommended)** | `npx supabase link --project-ref <your-project-ref>`, then `npx supabase db push` |
-| **SQL editor** | Run each file in `supabase/migrations/` in filename order (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`, `0011`, `0012`, `0013`, `0014`, `0015`, `0018`; there is no `0003`, and `0016` and `0017` belong to the shelters edition). |
+| **SQL editor** | Run each file in `supabase/migrations/` in filename order (some numbers are skipped on purpose). |
 
 The migrations create the tables, the RLS policies, the private `documents` storage bucket and
 the signup mode setting with its auth hook function.
