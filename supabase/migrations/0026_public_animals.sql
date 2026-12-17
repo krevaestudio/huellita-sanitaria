@@ -213,8 +213,9 @@ $$;
 -- ---------------------------------------------------------------------------
 -- What anyone can read
 -- ---------------------------------------------------------------------------
--- Only these columns leave the database: no id, notes, microchip, dates or health history. The last
--- 200 animals added to the page, newest first.
+-- Only these columns leave the database: no notes, microchip, dates or health history. The address of
+-- a photo carries the animal's id, which opens nothing without being on its team. The last 200
+-- animals added to the page, newest first.
 create or replace function public.get_organization_animals(p_slug text)
 returns table (
   name text,

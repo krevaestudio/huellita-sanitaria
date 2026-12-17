@@ -8,7 +8,7 @@ import type { createClient } from "@/lib/supabase/server";
 import { AnimalPhoto } from "../../../../refugios/animal-photo";
 import { ActionForm } from "../../../medicacion/action-form";
 import { inputClass, labelClass } from "../../../styles";
-import { saveListing, setAnimalPhoto } from "../../public-page-actions";
+import { removeAnimalPhoto, saveListing } from "../../public-page-actions";
 import { ConfirmAction } from "./confirm-action";
 import { PhotoForm } from "./photo-form";
 
@@ -63,7 +63,7 @@ export async function PublicListing({ pet, organizationId, supabase }: Props) {
                 label={p.photo.remove}
                 question={p.photo.removeConfirm}
                 pendingLabel={p.photo.removing}
-                action={setAnimalPhoto.bind(null, pet.id, null)}
+                action={removeAnimalPhoto.bind(null, pet.id)}
               />
             </div>
           )}

@@ -44,7 +44,8 @@ describe("describeAnimal", () => {
   it("joins what the shelter loaded, in its language", () => {
     expect(describeAnimal(kira, es.shelterPage.animals, "es-AR")).toBe("Perra · Mestiza · 2 años · 18 kg");
     expect(describeAnimal(kira, en.shelterPage.animals, "en-US")).toBe("Female dog · Mestiza · 2 years · 18 kg");
-    expect(describeAnimal({ ...kira, sex: "male", weight_kg: 3.85 }, es.shelterPage.animals, "es-AR")).toBe("Perro · Mestiza · 2 años · 3,9 kg");
+    expect(describeAnimal({ ...kira, sex: "male", weight_kg: 3.85 }, es.shelterPage.animals, "es-AR")).toBe("Perro · Mestiza · 2 años · 3,85 kg");
+    expect(describeAnimal({ ...kira, species: "bird", breed: null, weight_kg: 0.04 }, es.shelterPage.animals, "es-AR")).toBe("Ave hembra · 2 años · 0,04 kg");
   });
 
   it("leaves out what is missing", () => {

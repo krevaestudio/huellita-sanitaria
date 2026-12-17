@@ -274,6 +274,7 @@ export const es = {
         remove: "Quitar la foto",
         removeConfirm: "¿Quitar la foto? No se puede deshacer.",
         removing: "Quitando…",
+        removeFailed: "No se pudo quitar la foto. Intentá nuevamente.",
         required: "Elegí una foto.",
         unreadable: "No se pudo leer la foto. Usá un archivo JPG, PNG o WEBP.",
         failed: "No se pudo subir la foto. Intentá nuevamente.",

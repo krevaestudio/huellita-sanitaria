@@ -59,9 +59,10 @@ describe("deletePet", () => {
   });
 
   it("keeps the pet while its photo cannot be deleted, so it can be tried again", async () => {
-    listPhotos.mockResolvedValueOnce(failure);
+    listPhotos.mockResolvedValue(failure);
     expect(await deletePet(PET)).toEqual({ ok: false, error: errors.deleteIncomplete });
-    removePhotos.mockResolvedValueOnce({ error: { message: "unavailable" } });
+    listPhotos.mockResolvedValue({ data: [{ id: "2", name: "photo.jpg" }], error: null });
+    removePhotos.mockResolvedValue({ error: { message: "unavailable" } });
     expect(await deletePet(PET)).toEqual({ ok: false, error: errors.deleteIncomplete });
     expect(deletePetRow).not.toHaveBeenCalled();
   });

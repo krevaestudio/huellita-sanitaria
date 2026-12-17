@@ -270,6 +270,7 @@ export const en = {
         remove: "Remove the photo",
         removeConfirm: "Remove the photo? This cannot be undone.",
         removing: "Removing…",
+        removeFailed: "The photo could not be removed. Try again.",
         required: "Choose a photo.",
         unreadable: "The photo could not be read. Use a JPG, PNG or WEBP file.",
         failed: "The photo could not be uploaded. Try again.",

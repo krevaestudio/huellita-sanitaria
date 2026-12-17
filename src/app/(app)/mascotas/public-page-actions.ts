@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { isUuid } from "@/lib/documents/metadata";
 import { t } from "@/lib/i18n";
 import { organizationErrorKey } from "@/lib/organizations/errors";
+import { removePhotoFiles } from "@/lib/organizations/photo-files";
 import { PHOTO_BUCKET, parseListing } from "@/lib/organizations/public-animals";
 import { isImagePath } from "@/lib/organizations/public-images";
 import { errorSummary } from "@/lib/security/log";
@@ -33,20 +34,37 @@ export async function saveListing(petId: string, formData: FormData): Promise<Ac
 }
 
 /**
- * Uses a file the browser already uploaded as the photo (null: none), then deletes the one it
- * replaces. After an error the new file stays, as with the banner (see setBanner).
+ * Uses a file the browser already uploaded as the photo, then deletes the one it replaces. After an
+ * error the new file stays, as with the banner (see setBanner).
  */
-export async function setAnimalPhoto(petId: string, path: string | null): Promise<MemberActionResult> {
-  if (!isUuid(petId) || (path !== null && !isImagePath(petId, path))) return { ok: false, error: p.photo.failed };
+export async function setAnimalPhoto(petId: string, path: string): Promise<MemberActionResult> {
+  if (!isUuid(petId) || !isImagePath(petId, path)) return { ok: false, error: p.photo.failed };
   const supabase = await createClient();
   const { data: previous, error } = await supabase.rpc("set_pet_photo", { p_pet: petId, p_path: path });
   if (error) {
     console.error("Failed to set the photo of an animal", petId, errorSummary(error));
-    return { ok: false, error: path ? p.photo.failed : t.pets.errors.saveFailed };
+    return { ok: false, error: p.photo.failed };
   }
   if (previous) {
     const { error: removeError } = await supabase.storage.from(PHOTO_BUCKET).remove([previous]);
     if (removeError) console.error("Failed to delete a replaced photo", petId, errorSummary(removeError));
+  }
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/**
+ * Deletes the photo. The files go first: they are public, so if one cannot be deleted the team has to
+ * know, and the photo stays in place to try again.
+ */
+export async function removeAnimalPhoto(petId: string): Promise<MemberActionResult> {
+  if (!isUuid(petId)) return { ok: false, error: p.photo.removeFailed };
+  const supabase = await createClient();
+  const error =
+    (await removePhotoFiles(supabase, petId)) ?? (await supabase.rpc("set_pet_photo", { p_pet: petId, p_path: null })).error;
+  if (error) {
+    console.error("Failed to remove the photo of an animal", petId, errorSummary(error));
+    return { ok: false, error: p.photo.removeFailed };
   }
   revalidatePath("/", "layout");
   return { ok: true };

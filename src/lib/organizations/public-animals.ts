@@ -59,7 +59,7 @@ export function describeAnimal(
     breed,
     age_months !== null && animalAge(age_months, labels),
     weight_kg !== null &&
-      fill(labels.weight, { weight: new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 1 }).format(weight_kg) }),
+      fill(labels.weight, { weight: new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 2 }).format(weight_kg) }),
   ]
     .filter(Boolean)
     .join(" · ");
