@@ -7,10 +7,6 @@ describe("inviteTokenFromNext", () => {
   it("extracts the token from an invite path", () => {
     expect(inviteTokenFromNext(`/invitacion/${token}`)).toBe(token);
   });
-  it("still reads the old English invite path", () => {
-    expect(inviteTokenFromNext(`/invite/${token}`)).toBe(token);
-  });
-
   it("ignores a query string or fragment after the token", () => {
     expect(inviteTokenFromNext(`/invitacion/${token}?from=mail`)).toBe(token);
     expect(inviteTokenFromNext(`/invitacion/${token}#top`)).toBe(token);

@@ -404,7 +404,6 @@ src/
     supabase/       browser and server clients, env validation, database types
     i18n/           all UI strings (es, en)
     extraction/     PDF reader (pdf/), AI prompt, tolerant parser, result validation
-    routes/         redirects from the previous English URLs
     medications/ studies/ documents/ pets/ auth/
   proxy.ts          refreshes the Supabase session and protects private routes
 supabase/

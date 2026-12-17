@@ -417,7 +417,6 @@ src/
     supabase/       clientes de navegador y servidor, validación de variables, tipos de la base
     i18n/           todos los textos de la interfaz (es, en)
     extraction/     lector de PDF (pdf/), instrucciones para la IA, lectura tolerante de la respuesta, validación
-    routes/         redirecciones de las URLs anteriores, en inglés
     medications/ studies/ documents/ pets/ auth/
   proxy.ts          renueva la sesión de Supabase y protege las rutas privadas
 supabase/
