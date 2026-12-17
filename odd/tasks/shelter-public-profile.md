@@ -15,11 +15,11 @@ Branch: `shelters` (the voseo change goes to `main` first and is merged). Delive
 ## Tasks
 - [x] T1 S7 `main`: voseo in es.ts, README.md and the email templates — inline — Risk: none — 23312c1 (main), f93a1eb (merge)
 - [x] T2 S2-S6 mock-up updated with the changes and the default banner — inline — same artifact, checked at 390 and 1280 px
-- [ ] T3 S1, S3, S4, S8 DB: 0025_organization_profiles.sql (profile table, admin-only write functions, public read function, public banner bucket) + pgTAP 25 — inline — Risk: items 1, 2
-- [ ] T4 S1, S3, S4, S8 admin page `/organizaciones/[id]/perfil` (banner, data, donation, on/off) — inline — Risk: item 2
-- [ ] T5 S1, S2, S5, S6 public pages `/refugios/[slug]` and `/refugios/[slug]/donar` with link previews — inline — Risk: item 2
-- [ ] T6 README es/en of the shelters edition — inline — Risk: none
-- [ ] T7 Independent verification of T3-T5 (Risk item 2) — delegated verifier
+- [x] T3 S1, S3, S4, S8 DB: 0025_organization_profiles.sql (profile table, admin-only write functions, public read function, public banner bucket) + pgTAP 25 — inline — Risk: items 1, 2 — 80cf872 — RED: 25_organization_profiles failed without the migration; GREEN: 58 pass
+- [x] T4 S1, S3, S4, S8 admin page `/organizaciones/[id]/perfil` (banner, data, donation, on/off) — inline — Risk: item 2 — 0803631 — profile.test.ts and errors.test.ts; driven in Firefox
+- [x] T5 S1, S2, S5, S6 public pages `/refugios/[slug]` and `/refugios/[slug]/donar` with link previews — inline — Risk: item 2 — e246206 — driven in Firefox signed out at 390 and 1280 px, no overflow, no browser errors
+- [x] T6 README es/en of the shelters edition — inline — Risk: none — dabd71a
+- [x] T7 Independent verification of T3-T5 (Risk item 2) — delegated verifier — no defect found
 
 Route evidence: no writer trigger (T4 and T5 depend on T3 and share the profile helpers), so all writes are inline.
 
@@ -28,3 +28,6 @@ Route evidence: no writer trigger (T4 and T5 depend on T3 and share the profile 
 - L2 Proposed: profile with description, contact and donation first, animals with photos later; address `/refugios/<slug>`; nothing public until an admin turns it on.
 - L3 (2026-12-17, user) "Me encanta! Acordate de usar el voseo, es en argentina todo. Me gusta. El banner prinicpal lo deberian subir desde cada perfil los refugios, al igual que los datos de contacto. Dejemos: Whatsapp, instagram, direccion, y la donacion. Quitemos los horarios de visita x ahora. El banner por defecto hay que hacer uno, ese esta bien pero no es del estilo. Y recuerda la paleta de colores que usamos"
 - L4 T1 done: 522 unit tests pass on shelters, 453 on main (RED: the test that pins "(tú)" failed until it asked for "(vos)").
+- L5 T3-T6 done. Checks on shelters: 562 unit tests, 611 pgTAP tests, eslint, tsc and build pass. Browser flow with a temporary shelter (removed afterwards): save with invalid and reserved values, publish, public page, donation page, banner upload (PNG and WEBP become a 1500x500 JPEG), replace, remove, unpublish.
+- L6 Choices made while building: the banner goes from the browser straight to a public bucket, redrawn first so the photo loses its hidden data (place, device); the donation form moved from the organization page to the public page settings; reserved addresses answer like taken ones; a rejected organization's page stops showing; banners keep a 3:1 shape on every screen so the default drawing is never cut.
+- L7 T7 done: the verifier ran the tests again and probed the database (second factor, other organizations, pending ones, banners of others, null values, anonymous reads); no defect. Noted, not changed: a banner stays reachable by its random address after unpublishing, two uploads at once can pass the 5-file limit by one, and "already in use" reveals that an address is taken. S6 checked by the parent: no hard-coded colours in the new screens (only the white behind transparent images). Banner checked at 390, 1280 and 1920 px.
