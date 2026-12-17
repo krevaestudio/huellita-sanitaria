@@ -244,9 +244,10 @@ invite link. The invite is accepted after the new user signs in, as usual.
   `NEXT_PUBLIC_APP_TIME_ZONE`) are applied at build time: rebuild or redeploy after changing them.
   The signup mode itself is read from the database and takes effect immediately.
 
-**Confirmation email.** The email link goes to the app's `/autenticacion/confirmar` route, which verifies
-the code on the server (`verifyOtp` with `token_hash`) and then continues where you were going
-(for example, the invite). It works from any browser.
+**Confirmation email.** The email link goes to the app's `/autenticacion/confirmar` route, which shows
+a button. Pressing it verifies the code on the server (`verifyOtp` with `token_hash`) and
+continues where you were going (for example, the invite). It works from any browser, and opening
+the link does not use it up: mail scanners and link previews open links too.
 
 - **Local:** the template is `supabase/templates/confirmation.html`, enabled in
   `supabase/config.jsonc` (`auth.email.template.confirmation`). The app URLs in

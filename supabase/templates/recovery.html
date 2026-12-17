@@ -3,7 +3,7 @@
 <p>Someone asked to reset the password of your Huellita Sanitaria account. Follow this link to choose a new one. If it was not you, ignore this email: your password stays the same.</p>
 <p>Alguien pidió recuperar la contraseña de tu cuenta de Huellita Sanitaria. Abre este enlace para elegir una nueva. Si no fuiste tú, ignora este correo: tu contraseña no cambia.</p>
 <!--
-  Built from SiteURL like templates/confirmation.html. /autenticacion/confirmar verifies the token hash,
-  signs the user in and opens /nueva-contrasena.
+  Built from SiteURL like templates/confirmation.html. /autenticacion/confirmar shows a button
+  that verifies the token hash, signs the user in and opens /nueva-contrasena.
 -->
 <p><a href="{{ .SiteURL }}/autenticacion/confirmar?token_hash={{ .TokenHash }}&type=recovery&next=/nueva-contrasena">Choose a new password / Elegir una contraseña nueva</a></p>

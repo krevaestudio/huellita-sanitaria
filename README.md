@@ -247,8 +247,9 @@ como siempre.
   después de cambiarlas. El modo de registro, en cambio, se lee de la base y cambia al instante.
 
 **Correo de confirmación.** El enlace del correo lleva a la ruta `/autenticacion/confirmar` de la app, que
-verifica el código (`verifyOtp` con `token_hash`) en el servidor y luego te lleva a donde ibas
-(por ejemplo, a la invitación). Funciona desde cualquier navegador.
+muestra un botón. Al pulsarlo, el servidor verifica el código (`verifyOtp` con `token_hash`) y te
+lleva a donde ibas (por ejemplo, a la invitación). Funciona desde cualquier navegador, y abrir el
+enlace no lo gasta: los antivirus de correo y las vistas previas también abren enlaces.
 
 - **Local:** la plantilla está en `supabase/templates/confirmation.html` y se activa en
   `supabase/config.jsonc` (`auth.email.template.confirmation`). Las URL de la app en
