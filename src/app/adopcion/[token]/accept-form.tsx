@@ -7,7 +7,8 @@ import { acceptAdoption, type AcceptAdoptionState } from "./actions";
 
 const initialState: AcceptAdoptionState = { error: null };
 
-export function AcceptAdoptionForm({ token }: { token: string }) {
+/** `accepted`: the caller already adopted the animal; accepting again only opens it. */
+export function AcceptAdoptionForm({ token, accepted = false }: { token: string; accepted?: boolean }) {
   const [state, formAction, pending] = useActionState(acceptAdoption.bind(null, token), initialState);
 
   return (
@@ -18,7 +19,7 @@ export function AcceptAdoptionForm({ token }: { token: string }) {
         </p>
       )}
       <button type="submit" disabled={pending} aria-busy={pending} className={`${primaryButtonClass} min-h-11`}>
-        {pending ? t.adoption.accepting : t.adoption.accept}
+        {accepted ? t.adoption.open : pending ? t.adoption.accepting : t.adoption.accept}
       </button>
     </form>
   );

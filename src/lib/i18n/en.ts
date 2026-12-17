@@ -333,6 +333,8 @@ export const en = {
     termsEnd: "You can end that access at any time, in “Edit pet and caregivers”.",
     accept: "Accept the adoption",
     accepting: "Accepting…",
+    alreadyYours: "You already accepted this adoption. The animal is in your account.",
+    open: "See its record",
     errors: {
       notFound: "This adoption link is not valid.",
       used: "This adoption link has already been used.",

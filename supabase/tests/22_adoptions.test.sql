@@ -5,7 +5,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(80);
+select plan(85);
 
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'admin@shelter.test'),
@@ -36,6 +36,8 @@ insert into public.study_orders (pet_id, title) values ('bbbbbbbb-0000-0000-0000
 insert into public.lab_results (pet_id, sampled_on, analyte, value_numeric) values
   ('bbbbbbbb-0000-0000-0000-000000000001', '2026-04-01', 'Glucosa', 90);
 insert into public.diagnoses (pet_id, name) values ('bbbbbbbb-0000-0000-0000-000000000001', 'Anemia');
+insert into public.ai_analyses (pet_id, provider, response) values
+  ('bbbbbbbb-0000-0000-0000-000000000001', (enum_range(null::public.ai_provider))[1], 'Sin hallazgos');
 
 -- ---------------------------------------------------------------------------
 -- The link: organization admins only
@@ -115,7 +117,8 @@ select results_eq($$select user_id, role from public.pet_members where pet_id = 
   $$values ('33333333-3333-3333-3333-333333333333'::uuid, 'owner')$$, 'the adopter is its only member and owner');
 select is((select count(*)::int from public.documents) + (select count(*)::int from public.medications)
   + (select count(*)::int from public.medication_regimens) + (select count(*)::int from public.study_orders)
-  + (select count(*)::int from public.lab_results) + (select count(*)::int from public.diagnoses), 6,
+  + (select count(*)::int from public.lab_results) + (select count(*)::int from public.diagnoses)
+  + (select count(*)::int from public.ai_analyses), 7,
   'the adopter has the whole history');
 select is((select count(*)::int from storage.objects), 1, 'and the files');
 select results_eq($$select organization_name, intake_date, adopted_at from public.adoptions$$,
@@ -126,6 +129,8 @@ select cmp_ok((select count(*)::int from public.activity_log where actor_name = 
   'it names the shelter instead');
 select is(public.accept_adoption(current_setting('test.luna')), 'bbbbbbbb-0000-0000-0000-000000000001'::uuid,
   'accepting twice is harmless');
+select isnt_empty($$select 1 from public.pet_invites where token = current_setting('test.luna') and accepted_by = auth.uid()$$,
+  'the adopter who opens the link again is recognized');
 select lives_ok($$update public.pets set notes = 'Duerme en el sofá' where id = 'bbbbbbbb-0000-0000-0000-000000000001'$$,
   'the adopter edits the animal');
 select lives_ok($$insert into public.documents (pet_id, title, storage_path) values
@@ -148,7 +153,8 @@ select results_eq($$select name, notes from public.pets where id = 'bbbbbbbb-000
 select set_eq($$select title from public.documents$$, $$values ('Hemograma'), ('Vacuna')$$, 'its documents, with later ones');
 select is((select count(*)::int from public.medications) + (select count(*)::int from public.medication_regimens)
   + (select count(*)::int from public.study_orders) + (select count(*)::int from public.lab_results)
-  + (select count(*)::int from public.diagnoses), 5, 'and the rest of its history');
+  + (select count(*)::int from public.diagnoses) + (select count(*)::int from public.ai_analyses), 6,
+  'and the rest of its history');
 select is((select count(*)::int from storage.objects), 1, 'and its files');
 select is((select count(*)::int from public.adoptions), 1, 'the team sees the adoption');
 select is_empty($$select 1 from public.pet_members$$, 'but not who adopted');
@@ -220,6 +226,12 @@ select public.set_organization_member_role('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa
 select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', true);
 select throws_ok($$select public.accept_adoption(current_setting('test.demoted'))$$, '22023', 'invite_revoked',
   'the link of a demoted admin stops working');
+reset role;
+select is(public.hook_before_user_created(jsonb_build_object('user', jsonb_build_object(
+    'id', '77777777-7777-7777-7777-777777777777',
+    'user_metadata', jsonb_build_object('invite_token', current_setting('test.demoted'))))) -> 'error' ->> 'message',
+  'signup_requires_invite', 'nor does it allow a signup');
+set local role authenticated;
 select lives_ok($$select public.get_adoption_invite(current_setting('test.kept'))$$, 'the other admins'' links keep working');
 select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
 select public.set_organization_member_role('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '55555555-5555-5555-5555-555555555555', 'admin');
@@ -242,6 +254,16 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', true);
 select throws_ok($$select public.accept_adoption(current_setting('test.deleted'))$$, '22023', 'invite_revoked',
   'nor the link of a deleted account');
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+select is((select count(*)::int from public.pet_invites where revoked_at is not null and token in
+  (current_setting('test.demoted'), current_setting('test.removed'), current_setting('test.deleted'))), 3,
+  'none of them is listed as pending');
+select is((select revoked_at from public.pet_invites where token = current_setting('test.kept')), null,
+  'the links of the remaining admins are');
+reset role;
+select is((select revoked_at from public.pet_invites where token = current_setting('test.caregiver')), null,
+  'and caregiver invites are not touched');
+set local role authenticated;
 
 -- ---------------------------------------------------------------------------
 -- A write of the team that was under way when the animal was adopted

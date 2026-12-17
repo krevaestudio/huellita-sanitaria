@@ -337,6 +337,8 @@ export const es = {
     termsEnd: "Puedes quitarle ese acceso cuando quieras, en «Editar mascota y cuidadores».",
     accept: "Aceptar la adopción",
     accepting: "Aceptando…",
+    alreadyYours: "Ya aceptaste esta adopción. El animal está en tu cuenta.",
+    open: "Ver su ficha",
     errors: {
       notFound: "Este enlace de adopción no es válido.",
       used: "Este enlace de adopción ya fue usado.",

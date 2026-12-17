@@ -37,6 +37,18 @@ function InviteError({ message }: { message: string }) {
   );
 }
 
+/** RLS shows the invite only to the pet's owner. */
+async function isAcceptedBy(supabase: Awaited<ReturnType<typeof createClient>>, token: string, userId: string) {
+  const { data, error } = await supabase
+    .from("pet_invites")
+    .select("id")
+    .eq("token", token)
+    .eq("accepted_by", userId)
+    .maybeSingle();
+  if (error) console.error("Failed to check an accepted adoption", errorSummary(error));
+  return data !== null;
+}
+
 async function Adoption({ params }: Pick<PageProps<"/adopcion/[token]">, "params">) {
   const { token } = await params;
   if (!isInviteToken(token)) return <InviteError message={a.errors.notFound} />;
@@ -65,6 +77,15 @@ async function Adoption({ params }: Pick<PageProps<"/adopcion/[token]">, "params
   const { data: invite, error } = await supabase.rpc("get_adoption_invite", { p_token: token }).maybeSingle();
   if (error || !invite) {
     const key = inviteErrorKey(error?.message);
+    // Opened again after accepting, maybe because the answer never arrived: lead to the pet.
+    if (key === "used" && (await isAcceptedBy(supabase, token, claims.claims.sub))) {
+      return (
+        <div className="flex flex-col gap-4 text-sm">
+          <p className="text-center text-base">{a.alreadyYours}</p>
+          <AcceptAdoptionForm token={token} accepted />
+        </div>
+      );
+    }
     if (key === "failed") console.error("Failed to load adoption invite", errorSummary(error));
     return <InviteError message={a.errors[key]} />;
   }
