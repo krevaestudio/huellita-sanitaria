@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { describeActivity, formatActivityTime } from "@/lib/activity/describe";
+import { requireMfaSatisfied } from "@/lib/auth/mfa-server";
 import { isUuid } from "@/lib/documents/metadata";
 import { t } from "@/lib/i18n";
 import { intlLocale } from "@/lib/i18n/intl";
@@ -36,7 +37,11 @@ async function Activity({ params }: Pick<PageProps<"/mascotas/[id]/historial-de-
   // RLS returns only pets the user is a member of.
   const { data: pet, error: petError } = await supabase.from("pets").select("id, name").eq("id", id).maybeSingle();
   if (petError) console.error("Failed to load pet", id, errorSummary(petError));
-  if (!petError && !pet) notFound();
+  if (!petError && !pet) {
+    // The second factor may still be pending (RLS hides pets at aal1).
+    await requireMfaSatisfied(supabase, `/mascotas/${id}/historial-de-cambios`);
+    notFound();
+  }
 
   const back = (
     <Link href={`/mascotas/${id}/editar`} className={backLinkClass}>

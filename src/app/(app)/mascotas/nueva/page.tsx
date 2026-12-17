@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { requireMfaSatisfied } from "@/lib/auth/mfa-server";
 import { t } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { backLinkClass } from "../../styles";
@@ -29,6 +30,8 @@ async function NewPet() {
   const { data: existing, error } = await supabase.from("pets").select("id").limit(1);
   if (error) console.error("Failed to check existing pets", errorSummary(error));
   const onboarding = !error && existing.length === 0;
+  // No visible pet may also mean the second factor is still pending (RLS hides them at aal1).
+  if (onboarding) await requireMfaSatisfied(supabase, "/mascotas/nueva");
 
   return (
     <>

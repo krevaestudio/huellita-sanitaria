@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { isUuid } from "@/lib/documents/metadata";
 import { isPetRole, memberDisplay } from "@/lib/pets/members";
+import { requireMfaSatisfied } from "@/lib/auth/mfa-server";
 import { t } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { backLinkClass } from "../../../styles";
@@ -53,6 +54,8 @@ async function EditPet({ params }: Pick<PageProps<"/mascotas/[id]/editar">, "par
     );
   }
   if (!pet) {
+    // The second factor may still be pending (RLS hides pets at aal1).
+    await requireMfaSatisfied(supabase, `/mascotas/${id}/editar`);
     return (
       <p role="alert" className="text-danger">
         {p.notFound}
