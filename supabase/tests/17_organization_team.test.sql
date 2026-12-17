@@ -275,10 +275,10 @@ select is((select storage_limit_bytes from public.organizations where id = curre
 
 reset role;
 insert into storage.buckets (id, name) values ('avatars', 'avatars');
-insert into public.pets (id, name, species, organization_id) values
-  ('a1111111-1111-1111-1111-111111111111', 'Firulais', 'dog', current_setting('test.org')::uuid),
-  ('a2222222-2222-2222-2222-222222222222', 'Michi', 'cat', current_setting('test.org')::uuid),
-  ('a3333333-3333-3333-3333-333333333333', 'Personal', 'dog', null);
+insert into public.pets (id, name, species, organization_id, shelter_status) values
+  ('a1111111-1111-1111-1111-111111111111', 'Firulais', 'dog', current_setting('test.org')::uuid, 'available'),
+  ('a2222222-2222-2222-2222-222222222222', 'Michi', 'cat', current_setting('test.org')::uuid, 'available'),
+  ('a3333333-3333-3333-3333-333333333333', 'Personal', 'dog', null, null);
 insert into storage.objects (bucket_id, name, metadata) values
   ('documents', 'a1111111-1111-1111-1111-111111111111/a.pdf', '{"size": 600}');
 select throws_ok($$insert into storage.objects (bucket_id, name, metadata)
@@ -315,8 +315,8 @@ select throws_ok($$select public.organization_storage_used(current_setting('test
 reset role;
 insert into public.organizations (id, name, status, storage_limit_bytes) values
   ('bbbbbbbb-0000-0000-0000-000000000001', 'Case', 'approved', 1000);
-insert into public.pets (id, name, species, organization_id) values
-  ('cccccccc-0000-0000-0000-00000000000a', 'Case pet', 'dog', 'bbbbbbbb-0000-0000-0000-000000000001');
+insert into public.pets (id, name, species, organization_id, shelter_status) values
+  ('cccccccc-0000-0000-0000-00000000000a', 'Case pet', 'dog', 'bbbbbbbb-0000-0000-0000-000000000001', 'available');
 select throws_ok($$insert into storage.objects (bucket_id, name, metadata) values
   ('documents', 'CCCCCCCC-0000-0000-0000-00000000000A/b', '{"size":900}')$$,
   'invalid_storage_path', 'an uppercase uuid folder is refused for an organization animal');

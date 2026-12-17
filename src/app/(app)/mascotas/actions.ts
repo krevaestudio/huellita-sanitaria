@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { isUuid } from "@/lib/documents/metadata";
 import { t } from "@/lib/i18n";
 import { setCurrentPetCookie } from "@/lib/pet";
+import { parseAnimalFields } from "@/lib/organizations/animals";
 import { organizationErrorKey } from "@/lib/organizations/errors";
 import { parseOwnerChoice } from "@/lib/organizations/team";
 import { parsePetForm } from "@/lib/pets/form";
@@ -25,6 +26,8 @@ export async function createPet(formData: FormData): Promise<PetActionResult> {
   const pet = parsed.value;
   const owner = parseOwnerChoice(formData.get("owner"));
   if (!owner.ok) return { ok: false, error: errors.saveFailed };
+  const animal = owner.organizationId ? parseAnimalFields(formData) : null;
+  if (animal && !animal.ok) return { ok: false, error: errors[animal.error] };
 
   const supabase = await createClient();
   const fields = {
@@ -38,9 +41,16 @@ export async function createPet(formData: FormData): Promise<PetActionResult> {
   };
   // Either RPC inserts the pet (and, for a personal pet, the caller's membership) in one
   // transaction; an organization animal is reached through the organization's team (0016).
-  const { data: petId, error } = owner.organizationId
-    ? await supabase.rpc("create_org_pet", { p_org: owner.organizationId, ...fields })
-    : await supabase.rpc("create_pet", fields);
+  const { data: petId, error } =
+    owner.organizationId && animal
+      ? await supabase.rpc("create_org_pet", {
+          p_org: owner.organizationId,
+          ...fields,
+          p_shelter_status: animal.value.shelter_status,
+          p_intake_date: animal.value.intake_date,
+          p_microchip: animal.value.microchip,
+        })
+      : await supabase.rpc("create_pet", fields);
   if (error || !petId) {
     const key = organizationErrorKey(error?.message);
     if (owner.organizationId && key !== "failed") {
@@ -61,7 +71,11 @@ export async function updatePet(id: string, formData: FormData): Promise<PetActi
 
   const supabase = await createClient();
   // RLS limits both queries to pets the caller belongs to; no row means no access.
-  const { data: current, error: loadError } = await supabase.from("pets").select("sex").eq("id", id).maybeSingle();
+  const { data: current, error: loadError } = await supabase
+    .from("pets")
+    .select("sex, organization_id")
+    .eq("id", id)
+    .maybeSingle();
   if (loadError || !current) {
     console.error("Failed to load pet for update", id, errorSummary(loadError));
     return { ok: false, error: errors.saveFailed };
@@ -70,8 +84,15 @@ export async function updatePet(id: string, formData: FormData): Promise<PetActi
   // A free-text sex stored before the form existed stays valid if left unchanged.
   const parsed = parsePetForm(formData, { legacySex: current.sex });
   if (!parsed.ok) return { ok: false, error: errors[parsed.error] };
+  const animal = current.organization_id ? parseAnimalFields(formData) : null;
+  if (animal && !animal.ok) return { ok: false, error: errors[animal.error] };
 
-  const { data, error } = await supabase.from("pets").update(parsed.value).eq("id", id).select("id").maybeSingle();
+  const { data, error } = await supabase
+    .from("pets")
+    .update({ ...parsed.value, ...animal?.value })
+    .eq("id", id)
+    .select("id")
+    .maybeSingle();
   if (error || !data) {
     console.error("Failed to update pet", id, errorSummary(error));
     return { ok: false, error: errors.saveFailed };

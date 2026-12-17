@@ -43,7 +43,7 @@ async function EditPet({ params }: Pick<PageProps<"/mascotas/[id]/editar">, "par
   // RLS returns only pets the user is a member of.
   const { data: pet, error } = await supabase
     .from("pets")
-    .select("id, name, species, breed, sex, birth_date, weight_kg, notes, organization_id")
+    .select("id, name, species, breed, sex, birth_date, weight_kg, notes, organization_id, shelter_status, intake_date, microchip")
     .eq("id", id)
     .maybeSingle();
   if (error) {

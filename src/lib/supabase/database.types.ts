@@ -111,6 +111,9 @@ export type Database = {
           notes: string | null;
           created_at: string;
           organization_id: string | null;
+          shelter_status: string | null;
+          intake_date: string | null;
+          microchip: string | null;
         };
         Insert: {
           id?: string;
@@ -123,6 +126,9 @@ export type Database = {
           notes?: string | null;
           created_at?: string;
           organization_id?: string | null;
+          shelter_status?: string | null;
+          intake_date?: string | null;
+          microchip?: string | null;
         };
         Update: {
           id?: string;
@@ -135,6 +141,9 @@ export type Database = {
           notes?: string | null;
           created_at?: string;
           organization_id?: string | null;
+          shelter_status?: string | null;
+          intake_date?: string | null;
+          microchip?: string | null;
         };
         Relationships: [];
       };
@@ -767,6 +776,9 @@ export type Database = {
           p_birth_date?: string | null;
           p_weight_kg?: number | null;
           p_notes?: string | null;
+          p_shelter_status?: string;
+          p_intake_date?: string | null;
+          p_microchip?: string | null;
         };
         Returns: string;
       };

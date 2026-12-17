@@ -5,13 +5,14 @@ import { requireMfaSatisfied } from "@/lib/auth/mfa-server";
 import { isUuid } from "@/lib/documents/metadata";
 import { locale, t } from "@/lib/i18n";
 import { fill } from "@/lib/medications/text";
+import { animalListPath } from "@/lib/organizations/animals";
 import { describeDonationLink } from "@/lib/organizations/donation-link";
 import { formatBytes, storageUsagePercent } from "@/lib/organizations/storage";
 import { isOrganizationRole, isOrganizationStatus, memberLabels } from "@/lib/organizations/team";
 import { errorSummary } from "@/lib/security/log";
 import { createClient } from "@/lib/supabase/server";
 import { ActionForm } from "../../medicacion/action-form";
-import { backLinkClass, inputClass, labelClass } from "../../styles";
+import { backLinkClass, inputClass, labelClass, secondaryButtonClass } from "../../styles";
 import { ConfirmAction } from "../../mascotas/[id]/editar/confirm-action";
 import { leaveOrganization, removeMember, revokeInvite, setDonationLink } from "../actions";
 import { StatusBadge } from "../status-badge";
@@ -91,6 +92,9 @@ async function Organization({ params }: Pick<PageProps<"/organizaciones/[id]">, 
         </div>
         <p className="text-sm text-muted">{o.statusHelp[status]}</p>
         {isOrganizationRole(self.role) && <p className="text-sm text-muted">{o.roleHelp[self.role]}</p>}
+        <Link href={animalListPath(org.id)} className={`${secondaryButtonClass} min-h-11`}>
+          {o.animals.open}
+        </Link>
       </header>
 
       <section aria-labelledby="org-team-title" className={sectionClass}>

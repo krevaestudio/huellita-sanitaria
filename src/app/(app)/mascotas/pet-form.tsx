@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useTransition, type FormEvent } from "react";
+import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { t } from "@/lib/i18n";
 import { MAX_BREED_LENGTH, MAX_NAME_LENGTH, MAX_NOTES_LENGTH, SEXES, isSex } from "@/lib/pets/form";
 import { SPECIES } from "@/lib/pets/species";
@@ -9,6 +9,7 @@ import { MessageText, useTransientMessage } from "../medicacion/use-transient-me
 import { inputClass, labelClass, primaryButtonClass } from "../styles";
 import { resetOnHide } from "../../reset-on-hide";
 import type { PetActionResult } from "./actions";
+import { AnimalFields, type AnimalDefaults } from "./animal-fields";
 import { errorSummary } from "@/lib/security/log";
 
 const p = t.pets;
@@ -22,7 +23,9 @@ export type PetFormDefaults = {
   birth_date: string | null;
   weight_kg: number | null;
   notes: string | null;
-};
+  /** Set for an organization's animal, which also has the shelter fields. */
+  organization_id: string | null;
+} & AnimalDefaults;
 
 type Props = {
   /** A server action (possibly bound to a pet id). */
@@ -32,12 +35,27 @@ type Props = {
   pendingLabel: string;
   /** Approved organizations the user belongs to; with any, a "belongs to" choice is offered. */
   organizations?: { id: string; name: string }[];
+  /** Organization chosen at first in "belongs to"; otherwise a personal pet. */
+  defaultOrganizationId?: string;
+  /** Intake date offered for a new animal. */
+  today?: string;
 };
 
-export function PetForm({ action, defaults, submitLabel, pendingLabel, organizations = [] }: Props) {
+export function PetForm({
+  action,
+  defaults,
+  submitLabel,
+  pendingLabel,
+  organizations = [],
+  defaultOrganizationId = "me",
+  today,
+}: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useTransientMessage();
+  const [owner, setOwner] = useState(defaultOrganizationId);
+  // Follows the form, which is reset when the route is hidden: React fires no `reset` event then.
+  useEffect(() => () => setOwner(defaultOrganizationId), [defaultOrganizationId]);
   // A free-text value stored before this form existed is offered as-is so saving keeps it.
   const legacySex = defaults?.sex && !isSex(defaults.sex) ? defaults.sex : null;
 
@@ -74,7 +92,12 @@ export function PetForm({ action, defaults, submitLabel, pendingLabel, organizat
         {organizations.length > 0 && (
           <label className={labelClass}>
             {f.owner}
-            <select name="owner" defaultValue="me" className={inputClass}>
+            <select
+              name="owner"
+              defaultValue={defaultOrganizationId}
+              onChange={(event) => setOwner(event.currentTarget.value)}
+              className={inputClass}
+            >
               <option value="me">{f.ownerMe}</option>
               {organizations.map((org) => (
                 <option key={org.id} value={org.id}>
@@ -132,6 +155,7 @@ export function PetForm({ action, defaults, submitLabel, pendingLabel, organizat
             />
           </label>
         </div>
+        {defaults?.organization_id ? <AnimalFields defaults={defaults} /> : owner !== "me" && <AnimalFields today={today} />}
         <label className={labelClass}>
           {f.notes}
           <textarea name="notes" rows={3} maxLength={MAX_NOTES_LENGTH} defaultValue={defaults?.notes ?? ""} className={inputClass} />

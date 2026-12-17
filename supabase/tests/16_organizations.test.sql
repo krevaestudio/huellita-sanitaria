@@ -163,8 +163,8 @@ reset role;
 update public.organizations set status = 'approved' where id = current_setting('test.org')::uuid;
 
 -- An organization with animals cannot be deleted (its animals would lose every member).
-insert into public.pets (id, name, species, organization_id) values
-  ('88888888-8888-8888-8888-888888888888', 'Michi', 'cat', current_setting('test.org')::uuid);
+insert into public.pets (id, name, species, organization_id, shelter_status) values
+  ('88888888-8888-8888-8888-888888888888', 'Michi', 'cat', current_setting('test.org')::uuid, 'available');
 select throws_ok($$delete from public.organizations where id = current_setting('test.org')::uuid$$,
   '23503', null, 'an organization with animals cannot be deleted');
 

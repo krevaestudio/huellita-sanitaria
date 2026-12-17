@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { Building2, Info } from "lucide-react";
+import { Building2, Info, PawPrint } from "lucide-react";
 import { Suspense, type ReactNode } from "react";
 import { t } from "@/lib/i18n";
+import { animalListPath } from "@/lib/organizations/animals";
 import { getPetChoices } from "@/lib/pet";
 import { signOut } from "../actions";
 import { MenuDisclosure } from "./menu-disclosure";
@@ -107,6 +108,14 @@ async function PetMenuContent() {
         </IconSlot>
         {m.edit}
       </Link>
+      {current.organization_id && (
+        <Link href={animalListPath(current.organization_id)} className={itemClass}>
+          <IconSlot>
+            <PawPrint aria-hidden focusable="false" size={18} strokeWidth={2} />
+          </IconSlot>
+          {m.animals}
+        </Link>
+      )}
       <Separator />
       <OrganizationsItem />
       <AboutItem />
