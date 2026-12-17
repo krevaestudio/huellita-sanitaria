@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { t } from "@/lib/i18n";
+import { formatLocalDateTime } from "@/lib/i18n/intl";
 import { fill } from "@/lib/medications/text";
 import { MessageText, useTransientMessage } from "../../../medicacion/use-transient-message";
 import { inputClass, labelClass, secondaryButtonClass } from "../../../styles";
@@ -48,9 +49,7 @@ export function InvitePanel({ petId }: { petId: string }) {
   }
 
   // Formatted in the browser so the expiry shows in the user's own time zone.
-  const expiry = invite
-    ? new Date(invite.expiresAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })
-    : null;
+  const expiry = invite ? formatLocalDateTime(invite.expiresAt) : null;
 
   return (
     <div className="flex flex-col gap-3">

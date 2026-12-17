@@ -216,8 +216,8 @@ edición de la mascota, en **Ver historial de cambios** (los últimos 200 cambio
 | `open` | Cualquier persona que llegue a tu URL. |
 | `invite_only` | Solo quien abre un enlace de invitación válido (sin usar, sin revocar y sin vencer) y se registra desde él. **Excepción:** mientras la instalación no tenga ninguna cuenta, la primera persona puede registrarse sin invitación (para crear tu propia cuenta). Si ese registro falla (por ejemplo, porque no se pudo enviar el correo), espera un minuto antes de reintentarlo: hasta entonces se rechaza como si faltara la invitación. |
 
-El modo se guarda en la base de datos (`public.app_settings`, migraciones `0007`, `0008`, `0009` y
-`0018`). Las instalaciones nuevas empiezan en `invite_only`. Supabase Auth lo
+El modo se guarda en la base de datos (`public.app_settings`, migraciones `0007`, `0008`, `0009`, `0018` y
+`0019`). Las instalaciones nuevas empiezan en `invite_only`. Supabase Auth lo
 hace cumplir con el hook de Postgres `public.hook_before_user_created` ("before user created"),
 así que las llamadas directas a la API de Auth no pueden saltarlo. Cámbialo con SQL (editor SQL
 de Supabase, o `psql` en local):
@@ -235,7 +235,8 @@ como siempre.
 - **Cada enlace de invitación permite crear una sola cuenta nueva.** El hook anota el enlace en
   `public.pet_invite_signups` al registrar la cuenta, así que un segundo registro con el mismo
   enlace se rechaza (aunque la invitación todavía no se haya aceptado, y aunque la cuenta cambie
-  sus metadatos).
+  sus metadatos). Si ese registro falla y la cuenta no llega a crearse, el enlace vuelve a servir
+  al cabo de un minuto.
 - **Si falta la fila de configuración, el registro queda cerrado** (se comporta como
   `invite_only`). La fila no se puede borrar.
 - **Usuarios creados por la persona administradora** (`auth.admin.createUser`, o "Add user" en el
@@ -310,7 +311,7 @@ Elige una opción:
 | Opción | Cómo |
 | --- | --- |
 | **CLI (recomendada)** | `npx supabase link --project-ref <tu-project-ref>` y luego `npx supabase db push` |
-| **Editor SQL** | Ejecuta cada archivo de `supabase/migrations/` en orden (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`, `0011`, `0012`, `0013`, `0014`, `0015`, `0016`, `0017`, `0018`; la `0003` no existe). |
+| **Editor SQL** | Ejecuta cada archivo de `supabase/migrations/` en el orden de su número (faltan algunos números: es intencional). |
 
 Las migraciones crean las tablas, las políticas de RLS, el bucket privado `documents` y la
 configuración del modo de registro con la función de su hook.

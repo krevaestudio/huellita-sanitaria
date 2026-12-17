@@ -78,7 +78,7 @@ export async function readDocumentPdf(documentId: string): Promise<ReadPdfResult
     console.error("Failed to download document for PDF reading", documentId, errorSummary(downloadError));
     return { ok: false, error: pdfErrorMessage("unreadable") };
   }
-  // Checked again on the bytes; this avoids buffering a file that is already known to be too large.
+  // Checked again on the bytes; this avoids copying a file that is already known to be too large.
   if (file.size > MAX_FILE_BYTES) return { ok: false, error: pdfErrorMessage("tooLarge") };
   const report = await readReportFromPdf(new Uint8Array(await file.arrayBuffer()), pet.species);
   return report.ok ? report : { ok: false, error: pdfErrorMessage(report.error) };

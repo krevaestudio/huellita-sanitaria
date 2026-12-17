@@ -6,7 +6,12 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(21);
+select plan(22);
+
+-- It runs once per row in every pet policy: plpgsql keeps its plan, a nested sql function does not.
+select is((select l.lanname::text from pg_proc p join pg_language l on l.oid = p.prolang
+           where p.oid = 'public.mfa_satisfied()'::regprocedure), 'plpgsql',
+  'the second factor check keeps its plan between rows');
 
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'mfa@example.test'),
