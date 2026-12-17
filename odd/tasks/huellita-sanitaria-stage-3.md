@@ -39,7 +39,7 @@ and a README that lets anyone understand, install and contribute.
 - [x] T10 Spanish README as default: README.md = Spanish, README.en.md = English (user, 2026-12-12) (route: delegated) — commit `docs(readme): make the Spanish README the default`
 
 ## Decisions for T4-T7 (2026-12-12)
-- Repo stays private; the initial "Duque AI" snapshot stays in history on purpose (user).
+- Repo private until 2026-12-17, when the user asked to make it public; the initial "Duque AI" snapshot stays in history on purpose (user).
 - Signup modes: `open` (default) or `invite_only`, stored in the database
   (`public.app_settings`), enforced server-side by a Postgres `before_user_created` auth hook
   so direct Auth API calls cannot bypass it. In `invite_only`, signup needs a valid, unused,
