@@ -52,7 +52,8 @@ select is_empty($$select 1 from public.organizations$$, 'an outsider does not se
 
 -- Platform admin P sees and approves it.
 select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
-select is((select count(*)::int from public.organizations), 1, 'a platform admin sees pending organizations');
+select is((select status from public.organizations where id = current_setting('test.org')::uuid), 'pending',
+  'a platform admin sees pending organizations');
 select throws_ok($$select public.set_organization_status(current_setting('test.org')::uuid, 'archived')$$,
   'invalid_organization_status', 'the status must be pending, approved or rejected');
 select lives_ok($$select public.set_organization_status(current_setting('test.org')::uuid, 'approved')$$,

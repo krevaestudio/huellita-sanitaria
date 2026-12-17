@@ -305,7 +305,7 @@ Pick one:
 | Option | How |
 | --- | --- |
 | **CLI (recommended)** | `npx supabase link --project-ref <your-project-ref>`, then `npx supabase db push` |
-| **SQL editor** | Run each file in `supabase/migrations/` in filename order (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`, `0011`, `0012`, `0013`, `0014`, `0015`, `0018`; there is no `0003`, and `0016` and `0017` belong to the shelters edition). |
+| **SQL editor** | Run each file in `supabase/migrations/` in filename order (`0001`, `0002`, `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`, `0011`, `0012`, `0013`, `0014`, `0015`, `0016`, `0017`, `0018`; there is no `0003`). |
 
 The migrations create the tables, the RLS policies, the private `documents` storage bucket and
 the signup mode setting with its auth hook function.
