@@ -122,6 +122,7 @@ body {
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 .landing .btn-sm { min-height: 2.75rem; padding: 0 1rem; font-size: 0.9375rem; }
+@media (max-width: 639px) { .landing .btn-sm { padding: 0 0.75rem; } }
 .landing .btn-primary { background: var(--accent); color: var(--on-accent); }
 .landing .btn-primary:hover { background: var(--accent-hover); }
 .landing .btn-ghost { border: 1px solid #334155; color: #e2e8f0; background: rgba(15, 23, 42, 0.6); }

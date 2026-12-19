@@ -4,6 +4,7 @@ import { ArrowRight, CalendarClock, Check, Code, FileCheck2, Heart, Pill, Quote,
 import type { ReactNode } from "react";
 import { t } from "@/lib/i18n";
 import { ORIGINAL_REPO_URL, resolveDonateUrl } from "@/lib/project";
+import { MobileMenu } from "./mobile-menu";
 import { Paw, PawSprite } from "./paw";
 
 const l = t.landing;
@@ -12,6 +13,7 @@ const LOGIN = "/iniciar-sesion";
 const INSTALL_GUIDE_URL = `${ORIGINAL_REPO_URL}#publicación-supabase--vercel`;
 const CLONE_URL = `${ORIGINAL_REPO_URL}.git`;
 const PAW_COUNT = 14;
+const AUTHOR_URL = "https://krevaestudio.com";
 const BENEFIT_ICONS = [FileCheck2, Scale, Pill, Users, ShieldCheck, CalendarClock];
 
 // Literal reference so Next.js inlines the value at build time. `/donar` exists only when it is set.
@@ -22,7 +24,7 @@ export default function LandingPage() {
   return (
     <>
       <PawSprite />
-      <div className="overflow-x-hidden">
+      <div className="overflow-x-clip">
         <Header />
         <main id="inicio">
           <Hero />
@@ -82,12 +84,13 @@ function Header() {
               </a>
             ))}
           </div>
-          <Link className="btn btn-sm btn-ghost" href={LOGIN}>
+          <Link className="btn btn-sm btn-ghost whitespace-nowrap" href={LOGIN}>
             {n.login}
           </Link>
-          <Link className="btn btn-sm btn-primary" href={SIGNUP}>
+          <Link className="btn btn-sm btn-primary whitespace-nowrap" href={SIGNUP}>
             {n.signup}
           </Link>
+          <MobileMenu links={links} openLabel={n.openMenu} closeLabel={n.closeMenu} />
         </div>
       </nav>
     </header>
@@ -98,18 +101,18 @@ function Hero() {
   const h = l.hero;
   return (
     <section className="relative overflow-hidden">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 [--paw-base:1.75rem] lg:[--paw-base:9%]">
         {Array.from({ length: PAW_COUNT }, (_, i) => (
           <span
             key={i}
             className="pawstep absolute"
-            style={{ left: `${3 + 7 * i}%`, bottom: `calc(9% + ${i % 2 === 0 ? -16 : 16}px)`, animationDelay: `${(0.35 * i).toFixed(2)}s` }}
+            style={{ left: `${3 + 7 * i}%`, bottom: `calc(var(--paw-base) + ${i % 2 === 0 ? -16 : 16}px)`, animationDelay: `${(0.35 * i).toFixed(2)}s` }}
           >
             <Paw size={26} className="block" style={{ transform: `rotate(${i % 2 === 0 ? 98 : 82}deg)` }} />
           </span>
         ))}
       </div>
-      <div className="relative mx-auto flex max-w-content flex-wrap items-center gap-14 px-4 pt-16 pb-24 sm:px-6 sm:pt-24 sm:pb-30">
+      <div className="relative mx-auto flex max-w-content flex-wrap items-center gap-14 px-4 pt-16 pb-30 sm:px-6 sm:pt-24 lg:pb-30">
         <div className="rise min-w-0 flex-[1_1_460px]">
           <p className="mb-5 inline-flex items-center gap-2 rounded-md border border-accent/35 bg-accent/10 py-1.5 pr-3.5 pl-2 text-sm font-medium text-accent-hover">
             <span aria-hidden="true" className="h-2 w-2 rounded-full bg-accent" />
@@ -258,16 +261,11 @@ function Steps() {
         </svg>
         <ol className="relative grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-8 p-0">
           {s.items.map((item, i) => {
-            const last = i === s.items.length - 1;
             return (
               <li key={item.title} className="flex flex-col gap-3">
                 <span
                   aria-hidden="true"
-                  className={`flex h-16 w-16 items-center justify-center rounded-full text-2xl font-extrabold ${
-                    last
-                      ? "bg-accent text-on-accent"
-                      : "border-2 border-accent bg-background text-accent"
-                  }`}
+                  className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-accent bg-background text-2xl font-extrabold text-accent"
                 >
                   {i + 1}
                 </span>
@@ -495,7 +493,12 @@ function Footer() {
   return (
     <footer className="border-t border-surface-muted">
       <div className="mx-auto flex max-w-content flex-wrap items-center justify-between gap-4 px-4 py-8 text-sm text-muted sm:px-6">
-        <p>{f.license}</p>
+        <p>
+          {f.license} · {f.madeBy}{" "}
+          <a className="text-accent no-underline hover:text-accent-hover" href={AUTHOR_URL}>
+            krevaestudio.com
+          </a>
+        </p>
         <div className="flex flex-wrap gap-x-5">
           <a className="navlink" href="#devs">
             {f.code}

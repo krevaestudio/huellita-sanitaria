@@ -1157,6 +1157,8 @@ export const es = {
     nav: {
       label: "Principal",
       home: "Huellita Sanitaria, inicio",
+      openMenu: "Abrir el menú",
+      closeMenu: "Cerrar el menú",
       benefits: "Ventajas",
       how: "Cómo funciona",
       shelters: "Refugios",
@@ -1231,7 +1233,7 @@ export const es = {
       titleStart: "Es tuyo: ",
       titleAccent: "copialo, modificalo, instalalo.",
       body: "Huellita Sanitaria es software libre con licencia AGPL-3.0. Podés hacer un fork, adaptarlo a tu clínica o a tu proyecto e instalarlo en tu propio servidor, con tu propia base de datos. La única condición: si lo ofrecés a otras personas, compartís tu código con la misma licencia.",
-      tags: ["Next.js", "Supabase", "Postgres con permisos por fila", "Español e inglés"],
+      tags: ["Next.js", "Supabase", "Postgres + RLS", "Español e inglés"],
       code: "Ver el código",
       guide: "Guía de instalación",
       terminal: "terminal",
@@ -1256,7 +1258,6 @@ export const es = {
       items: [
         { question: "¿Cuánto cuesta?", answer: "Nada. No hay suscripciones ni versión paga. Si te sirve y querés ayudar a pagar los servidores, podés hacer una donación." },
         { question: "¿Quién puede ver los datos de mi mascota?", answer: "Solo vos y las personas que invites a cuidarla. Los archivos se guardan en un almacenamiento privado y no se venden ni se comparten con nadie." },
-        { question: "¿Usa inteligencia artificial?", answer: "No. Los PDF de laboratorio se leen con un programa propio, en el servidor de Huellita. Para fotos o formatos raros hay una opción avanzada: copiás unas instrucciones a la IA que ya uses y pegás la respuesta. Huellita nunca envía nada a una IA por su cuenta." },
         { question: "¿Lee cualquier análisis?", answer: "Lee los PDF con texto de los formatos de laboratorio más comunes. Los PDF escaneados y las fotos no se pueden leer solos: para esos está la opción avanzada o la carga manual. Siempre revisás los valores antes de guardarlos." },
         { question: "¿Reemplaza al veterinario?", answer: "No. Huellita ordena la información y marca los valores fuera de la referencia del laboratorio, pero el diagnóstico y el tratamiento los decide tu veterinario." },
         { question: "¿Puedo instalar mi propia copia?", answer: "Sí. El código es abierto con licencia AGPL-3.0: podés instalarlo en tu servidor con tu propia base de datos. Mirá la sección para devs." },
@@ -1271,6 +1272,7 @@ export const es = {
     },
     footer: {
       license: "Huellita Sanitaria · Software libre (AGPL-3.0)",
+      madeBy: "Hecho por",
       code: "Código",
       faq: "Preguntas",
       donate: "Donar",

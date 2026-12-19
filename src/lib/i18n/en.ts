@@ -1153,6 +1153,8 @@ export const en = {
     nav: {
       label: "Main",
       home: "Huellita Sanitaria, home",
+      openMenu: "Open the menu",
+      closeMenu: "Close the menu",
       benefits: "Benefits",
       how: "How it works",
       shelters: "Shelters",
@@ -1227,7 +1229,7 @@ export const en = {
       titleStart: "It's yours: ",
       titleAccent: "copy it, modify it, install it.",
       body: "Huellita Sanitaria is free software under the AGPL-3.0 license. You can fork it, adapt it to your clinic or your project and install it on your own server, with your own database. The only condition: if you offer it to other people, you share your code under the same license.",
-      tags: ["Next.js", "Supabase", "Postgres with row-level security", "Spanish and English"],
+      tags: ["Next.js", "Supabase", "Postgres + RLS", "Spanish and English"],
       code: "See the code",
       guide: "Installation guide",
       terminal: "terminal",
@@ -1252,7 +1254,6 @@ export const en = {
       items: [
         { question: "How much does it cost?", answer: "Nothing. There are no subscriptions and no paid version. If it helps you and you want to help pay for the servers, you can donate." },
         { question: "Who can see my pet's data?", answer: "Only you and the people you invite to care for it. Files are kept in private storage and are not sold or shared with anyone." },
-        { question: "Does it use artificial intelligence?", answer: "No. Lab PDFs are read by Huellita's own program, on its server. For photos or unusual formats there is an advanced option: you copy some instructions to the AI you already use and paste the answer. Huellita never sends anything to an AI on its own." },
         { question: "Does it read any lab result?", answer: "It reads text PDFs from the most common lab formats. Scanned PDFs and photos cannot be read automatically: for those there is the advanced option or manual entry. You always check the values before saving them." },
         { question: "Does it replace the vet?", answer: "No. Huellita organizes the information and flags values outside the lab's reference, but diagnosis and treatment are decided by your vet." },
         { question: "Can I install my own copy?", answer: "Yes. The code is open under the AGPL-3.0 license: you can install it on your server with your own database. See the section for devs." },
@@ -1267,6 +1268,7 @@ export const en = {
     },
     footer: {
       license: "Huellita Sanitaria · Free software (AGPL-3.0)",
+      madeBy: "Made by",
       code: "Code",
       faq: "Questions",
       donate: "Donate",
