@@ -7,7 +7,7 @@ import { describeDonationLink } from "@/lib/organizations/donation-link";
 import { donationAddress, profileAddress } from "@/lib/organizations/public-address";
 import { loadPublicProfile } from "@/lib/organizations/public-profile";
 import { OrganizationBanner } from "../../banner";
-import { DonationCard } from "../../donation-card";
+import { DonationBlock } from "../../donation-block";
 import { ShelterHeader } from "../../header";
 import { ShelterMessage, ShelterShell, shelterMetadata } from "../../shell";
 
@@ -42,16 +42,14 @@ async function Donation({ params }: Pick<Props, "params">) {
   return (
     <>
       <ShelterHeader name={shelter.name} slug={slug} donateNav="button" onShelterPage={false} />
-      <article className="mx-auto w-full max-w-content space-y-5 px-4 py-6 sm:py-10">
-        <OrganizationBanner path={shelter.banner_path} className="aspect-[3/1] w-full rounded-2xl" />
-        <h1 className="text-3xl font-bold tracking-tight text-balance break-words text-foreground">
-          {fill(s.donateTitle, { name: shelter.name })}
-        </h1>
-        <p className="text-base leading-relaxed text-muted">{fill(s.donateBody, { name: shelter.name, app: t.appName })}</p>
-        <DonationCard donation={donation} slug={slug} />
-        <Link href={profileAddress(slug)} className="inline-flex min-h-11 items-center font-medium text-accent hover:underline">
-          {fill(s.more, { name: shelter.name })}
-        </Link>
+      <article className="mx-auto w-full max-w-content space-y-8 px-4 py-10 sm:px-6 sm:py-16">
+        <OrganizationBanner path={shelter.banner_path} className="aspect-[3/1] w-full rounded-xl border border-border sm:rounded-2xl" />
+        <DonationBlock name={shelter.name} slug={slug} donation={donation} heading="h1" titleId="donate-title" />
+        <p className="text-center">
+          <Link href={profileAddress(slug)} className="btn btn-ghost">
+            {fill(s.more, { name: shelter.name })}
+          </Link>
+        </p>
       </article>
     </>
   );
