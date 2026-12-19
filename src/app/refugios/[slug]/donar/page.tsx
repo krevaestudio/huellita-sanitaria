@@ -41,7 +41,7 @@ async function Donation({ params }: Pick<Props, "params">) {
 
   return (
     <>
-      <ShelterHeader name={shelter.name} slug={slug} />
+      <ShelterHeader name={shelter.name} slug={slug} donateNav="button" onShelterPage={false} />
       <article className="mx-auto w-full max-w-content space-y-5 px-4 py-6 sm:py-10">
         <OrganizationBanner path={shelter.banner_path} className="aspect-[3/1] w-full rounded-2xl" />
         <h1 className="text-3xl font-bold tracking-tight text-balance break-words text-foreground">

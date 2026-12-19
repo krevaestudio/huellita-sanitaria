@@ -9,27 +9,45 @@ import { BANNER_HEIGHT, BANNER_WIDTH } from "@/lib/organizations/profile";
 import { platformAddress } from "@/lib/organizations/public-address";
 import type { PublicProfile } from "@/lib/organizations/public-profile";
 import { inviteOrigin } from "@/lib/pets/invites";
+import { PawSprite } from "@/app/inicio/paw";
 import { bannerSource } from "./banner";
+import { ShelterBand } from "./band";
 
 const s = t.shelterPage;
 
-/** Frame of the public pages of shelters: no session and no menu, only a line about the project. */
+/**
+ * Frame of the public pages of shelters: the landing's dark look, no session and no menu of the
+ * app. Each page renders its own header (it needs the shelter), then the invitation for other
+ * shelters and the footer come here.
+ */
 export function ShelterShell({ children }: { children: ReactNode }) {
   return (
-    <>
+    <div className="shelter-public flex flex-1 flex-col overflow-x-clip">
+      <PawSprite />
       <main className="flex flex-1 flex-col">
         <Suspense fallback={<p className="p-8 text-center text-muted">{t.dashboard.loading}</p>}>{children}</Suspense>
+        <ShelterBand />
       </main>
-      <footer className="border-t border-border">
-        <div className="mx-auto flex max-w-content flex-wrap items-center gap-x-4 gap-y-1 px-4 py-5 text-sm text-muted">
-          <Image src="/ico.png" alt="" width={36} height={36} className="rounded-lg" />
-          <p>{fill(s.madeWith, { app: t.appName })}</p>
-          <Link href={platformAddress("/acerca-de")} className="inline-flex min-h-11 items-center font-medium text-accent hover:underline">
-            {fill(s.about, { app: t.appName })}
-          </Link>
+      <footer className="border-t border-surface-muted">
+        <div className="mx-auto flex max-w-content flex-wrap items-center justify-between gap-x-8 gap-y-4 px-4 py-7 text-sm text-muted sm:px-6">
+          <div className="flex items-center gap-3.5">
+            <Image src="/ico.png" alt="" width={36} height={36} className="rounded-[9px]" />
+            <p>{fill(s.madeWith, { app: t.appName })}</p>
+          </div>
+          <div className="flex flex-wrap gap-x-5">
+            <Link className="navlink" href={platformAddress("/")}>
+              {s.footer.project}
+            </Link>
+            <Link className="navlink" href={platformAddress("/iniciar-sesion")}>
+              {s.footer.login}
+            </Link>
+            <Link className="navlink" href={platformAddress("/crear-cuenta")}>
+              {s.footer.signup}
+            </Link>
+          </div>
         </div>
       </footer>
-    </>
+    </div>
   );
 }
 

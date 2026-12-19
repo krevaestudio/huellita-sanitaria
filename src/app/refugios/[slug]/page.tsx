@@ -1,17 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Heart, MessageCircle } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { fill } from "@/lib/medications/text";
 import { describeDonationLink } from "@/lib/organizations/donation-link";
 import { instagramUrl, whatsappUrl } from "@/lib/organizations/profile";
 import { profileAddress } from "@/lib/organizations/public-address";
 import { loadPublicAnimals, loadPublicProfile } from "@/lib/organizations/public-profile";
-import { shelterSections } from "@/lib/organizations/public-sections";
-import { accentOutlineButtonClass, primaryButtonClass } from "../../(app)/styles";
-import { OrganizationBanner } from "../banner";
+import { shelterPageContent } from "@/lib/organizations/public-sections";
 import { DonationCard } from "../donation-card";
 import { ShelterHeader } from "../header";
+import { ShelterHero } from "../hero";
 import { ShelterMessage, ShelterShell, shelterMetadata } from "../shell";
 import { Animals } from "./animals";
 
@@ -42,40 +40,19 @@ async function Shelter({ params }: Pick<Props, "params">) {
   if (!shelter) notFound();
   const donation = describeDonationLink(shelter.donation_link);
   const { whatsapp, instagram, address } = shelter;
-  const contact = Boolean(whatsapp || instagram || address);
-  const sections = shelterSections({ animals: animals !== "error" && animals.length > 0, donation: Boolean(donation), contact });
+  const content = shelterPageContent({
+    description: shelter.description,
+    whatsapp,
+    instagram,
+    address,
+    hasDonation: Boolean(donation),
+    animals: animals === "error" ? "error" : animals.length,
+  });
 
   return (
     <>
-      <ShelterHeader name={shelter.name} slug={slug} sections={sections} />
-
-      <OrganizationBanner path={shelter.banner_path} className="mx-auto aspect-[3/1] w-full max-w-375 2xl:rounded-b-3xl" />
-
-      <section className="mx-auto flex w-full max-w-content flex-wrap items-center justify-between gap-x-12 gap-y-6 px-4 py-8 sm:py-10">
-        <div className="min-w-0 flex-[1_1_28rem]">
-          <h1 className="text-4xl font-bold tracking-tight text-balance break-words text-foreground sm:text-5xl">{shelter.name}</h1>
-          {shelter.description && (
-            <p className="mt-3 max-w-2xl text-lg leading-relaxed break-words whitespace-pre-line text-muted">{shelter.description}</p>
-          )}
-        </div>
-        {(donation || whatsapp) && (
-          <div className="flex flex-wrap gap-3">
-            {donation && (
-              <a href="#donar" className={`${primaryButtonClass} min-h-12 gap-2 px-6`}>
-                <Heart aria-hidden focusable="false" size={18} />
-                {s.donate}
-              </a>
-            )}
-            {whatsapp && (
-              <a href={whatsappUrl(whatsapp)} {...external} className={`${accentOutlineButtonClass} min-h-12 px-6`}>
-                <MessageCircle aria-hidden focusable="false" size={18} />
-                {s.write}
-                <span className="sr-only">{t.about.links.newTab}</span>
-              </a>
-            )}
-          </div>
-        )}
-      </section>
+      <ShelterHeader name={shelter.name} slug={slug} donateNav={content.donateNav} />
+      <ShelterHero name={shelter.name} description={shelter.description} whatsapp={whatsapp} bannerPath={shelter.banner_path} content={content} />
 
       {animals === "error" ? (
         <ShelterMessage>{s.animals.loadError}</ShelterMessage>
@@ -97,7 +74,7 @@ async function Shelter({ params }: Pick<Props, "params">) {
         </section>
       )}
 
-      {contact && (
+      {Boolean(whatsapp || instagram || address) && (
         <section id="contacto" aria-labelledby="contact-title" className="mx-auto w-full max-w-content px-4 py-10 sm:py-14">
           <h2 id="contact-title" className="text-3xl font-bold text-foreground">
             {s.contactTitle}

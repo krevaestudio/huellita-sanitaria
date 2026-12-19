@@ -82,11 +82,12 @@ body {
 }
 
 /*
- * Landing page (`/inicio`, shown at `/` to visitors without a session). It is designed for the dark
- * theme, so it pins the dark tokens whatever the OS scheme is. Motion is switched off for
+ * Landing page (`/inicio`, shown at `/` to visitors without a session) and the public pages of
+ * shelters (`.shelter-public`), which look the same. They are designed for the dark theme, so they
+ * pin the dark tokens whatever the OS scheme is. Motion is switched off for
  * `prefers-reduced-motion` at the end of this block.
  */
-.landing {
+:is(.landing, .shelter-public) {
   color-scheme: dark;
   --background: #0b1120;
   --surface: #131c2e;
@@ -102,13 +103,13 @@ body {
   color: var(--foreground);
 }
 
-.landing .accent-serif {
+:is(.landing, .shelter-public) .accent-serif {
   font-family: var(--font-accent), Georgia, serif;
   font-style: italic;
   font-weight: 500;
 }
 
-.landing .btn {
+:is(.landing, .shelter-public) .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -121,42 +122,42 @@ body {
   text-decoration: none;
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
-.landing .btn-sm { min-height: 2.75rem; padding: 0 1rem; font-size: 0.9375rem; }
-@media (max-width: 639px) { .landing .btn-sm { padding: 0 0.75rem; } }
-.landing .btn-primary { background: var(--accent); color: var(--on-accent); }
-.landing .btn-primary:hover { background: var(--accent-hover); }
-.landing .btn-ghost { border: 1px solid #334155; color: #e2e8f0; background: rgba(15, 23, 42, 0.6); }
-.landing .btn-ghost:hover { border-color: var(--accent); color: #fff; }
-.landing .navlink { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.25rem; font-size: 0.9375rem; color: #cbd5e1; text-decoration: none; }
-.landing .navlink:hover { color: #fff; }
-.landing a:focus-visible, .landing summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+:is(.landing, .shelter-public) .btn-sm { min-height: 2.75rem; padding: 0 1rem; font-size: 0.9375rem; }
+@media (max-width: 639px) { :is(.landing, .shelter-public) .btn-sm { padding: 0 0.75rem; } }
+:is(.landing, .shelter-public) .btn-primary { background: var(--accent); color: var(--on-accent); }
+:is(.landing, .shelter-public) .btn-primary:hover { background: var(--accent-hover); }
+:is(.landing, .shelter-public) .btn-ghost { border: 1px solid #334155; color: #e2e8f0; background: rgba(15, 23, 42, 0.6); }
+:is(.landing, .shelter-public) .btn-ghost:hover { border-color: var(--accent); color: #fff; }
+:is(.landing, .shelter-public) .navlink { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.25rem; font-size: 0.9375rem; color: #cbd5e1; text-decoration: none; }
+:is(.landing, .shelter-public) .navlink:hover { color: #fff; }
+:is(.landing, .shelter-public) a:focus-visible, :is(.landing, .shelter-public) summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
 
-.landing .card { transition: border-color 0.2s ease; }
-.landing .card:hover { border-color: var(--accent); }
-.landing .card .tile { transition: background 0.3s ease, color 0.3s ease; }
-.landing .card:hover .tile { background: var(--accent); color: var(--on-accent); }
+:is(.landing, .shelter-public) .card { transition: border-color 0.2s ease; }
+:is(.landing, .shelter-public) .card:hover { border-color: var(--accent); }
+:is(.landing, .shelter-public) .card .tile { transition: background 0.3s ease, color 0.3s ease; }
+:is(.landing, .shelter-public) .card:hover .tile { background: var(--accent); color: var(--on-accent); }
 
-.landing details summary { list-style: none; cursor: pointer; }
-.landing details summary::-webkit-details-marker { display: none; }
-.landing details[open] { border-color: var(--accent); }
-.landing details[open] .chev { transform: rotate(45deg); }
-.landing .chev { transition: transform 0.2s ease; }
+:is(.landing, .shelter-public) details summary { list-style: none; cursor: pointer; }
+:is(.landing, .shelter-public) details summary::-webkit-details-marker { display: none; }
+:is(.landing, .shelter-public) details[open] { border-color: var(--accent); }
+:is(.landing, .shelter-public) details[open] .chev { transform: rotate(45deg); }
+:is(.landing, .shelter-public) .chev { transition: transform 0.2s ease; }
 
 /* Paw trail in the hero: 14 paws appear and fade in order, like an animal walking. */
 @keyframes landing-pawstep { 0% { opacity: 0; } 4% { opacity: 0.32; } 45% { opacity: 0.32; } 70% { opacity: 0; } 100% { opacity: 0; } }
 @keyframes landing-dash { to { stroke-dashoffset: -32; } }
 @keyframes landing-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
-.landing .pawstep { opacity: 0; animation: landing-pawstep 7s ease-in-out infinite both; }
-.landing .dash { stroke-dasharray: 6 10; animation: landing-dash 2s linear infinite; }
-.landing .rise { animation: landing-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+:is(.landing, .shelter-public) .pawstep { opacity: 0; animation: landing-pawstep 7s ease-in-out infinite both; }
+:is(.landing, .shelter-public) .dash { stroke-dasharray: 6 10; animation: landing-dash 2s linear infinite; }
+:is(.landing, .shelter-public) .rise { animation: landing-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 
 @media (max-width: 900px) {
-  .landing .steps-line { display: none; }
+  :is(.landing, .shelter-public) .steps-line { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .landing .pawstep { animation: none; opacity: 0.16; }
-  .landing .dash, .landing .rise { animation: none; }
-  .landing .chev { transition: none; }
+  :is(.landing, .shelter-public) .pawstep { animation: none; opacity: 0.16; }
+  :is(.landing, .shelter-public) .dash, :is(.landing, .shelter-public) .rise { animation: none; }
+  :is(.landing, .shelter-public) .chev { transition: none; }
 }
-.landing section[id] { scroll-margin-top: 4.5rem; }
+:is(.landing, .shelter-public) section[id] { scroll-margin-top: 4.5rem; }

@@ -5,12 +5,14 @@ import { useEffect, useId, useState } from "react";
 
 type MobileMenuProps = {
   links: { href: string; label: string }[];
+  /** Secondary links, listed after the section links and set apart from them. */
+  extraLinks?: { href: string; label: string }[];
   openLabel: string;
   closeLabel: string;
 };
 
 /** Section links for screens where the header has no room for them (below `lg`). */
-export function MobileMenu({ links, openLabel, closeLabel }: MobileMenuProps) {
+export function MobileMenu({ links, extraLinks, openLabel, closeLabel }: MobileMenuProps) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
 
@@ -45,6 +47,17 @@ export function MobileMenu({ links, openLabel, closeLabel }: MobileMenuProps) {
             </li>
           ))}
         </ul>
+        {extraLinks && extraLinks.length > 0 && (
+          <ul className="mx-auto flex max-w-content list-none flex-col px-4 pt-1 pb-4 sm:px-6">
+            {extraLinks.map((link) => (
+              <li key={link.href}>
+                <a className="navlink flex min-h-11 items-center" href={link.href} onClick={() => setOpen(false)}>
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );

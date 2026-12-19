@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CalendarClock, Check, Code, FileCheck2, Heart, Pill, Quote, Scale, ShieldCheck, Smartphone, Users } from "lucide-react";
-import type { ReactNode } from "react";
 import { t } from "@/lib/i18n";
 import { cacheLife } from "next/cache";
 import { listDonations } from "@/lib/donations/data";
@@ -10,6 +9,7 @@ import { locale } from "@/lib/i18n";
 import { ORIGINAL_REPO_URL, donationsEnabled, resolveDonateCvu, resolveDonateHolder, resolveDonateUrl } from "@/lib/project";
 import { createPublicClient } from "@/lib/supabase/public";
 import { CopyCvuButton } from "@/app/donar/copy-cvu-button";
+import { Eyebrow, Heading } from "@/app/ui/section";
 import { MobileMenu } from "./mobile-menu";
 import { Paw, PawSprite } from "./paw";
 
@@ -49,24 +49,6 @@ export default function LandingPage() {
         </main>
         <Footer />
       </div>
-    </>
-  );
-}
-
-function Eyebrow({ children }: { children: ReactNode }) {
-  return (
-    <p className="flex items-center gap-2.5 text-sm font-semibold tracking-widest text-accent uppercase">
-      <span aria-hidden="true" className="h-0.5 w-7 bg-accent" />
-      {children}
-    </p>
-  );
-}
-
-function Heading({ start, accent }: { start: string; accent: string }) {
-  return (
-    <>
-      {start}
-      <span className="text-accent">{accent}</span>
     </>
   );
 }
