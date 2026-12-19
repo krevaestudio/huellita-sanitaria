@@ -115,32 +115,25 @@ body {
   gap: 0.5rem;
   min-height: 3rem;
   padding: 0 1.375rem;
-  border-radius: 0.75rem;
+  border-radius: 0.5rem;
   font-weight: 600;
   font-size: 1rem;
   text-decoration: none;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
-.landing .btn:hover { transform: translateY(-2px); }
 .landing .btn-sm { min-height: 2.75rem; padding: 0 1rem; font-size: 0.9375rem; }
-.landing .btn-primary { background: var(--accent); color: var(--on-accent); box-shadow: 0 8px 30px -8px rgba(56, 189, 248, 0.6); }
-.landing .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 14px 40px -10px rgba(56, 189, 248, 0.8); }
+.landing .btn-primary { background: var(--accent); color: var(--on-accent); }
+.landing .btn-primary:hover { background: var(--accent-hover); }
 .landing .btn-ghost { border: 1px solid #334155; color: #e2e8f0; background: rgba(15, 23, 42, 0.6); }
 .landing .btn-ghost:hover { border-color: var(--accent); color: #fff; }
 .landing .navlink { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.25rem; font-size: 0.9375rem; color: #cbd5e1; text-decoration: none; }
 .landing .navlink:hover { color: #fff; }
 .landing a:focus-visible, .landing summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
 
-.landing .card { transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease; }
-.landing .card:hover { transform: translateY(-6px); border-color: var(--accent); box-shadow: 0 24px 60px -24px rgba(56, 189, 248, 0.45); }
+.landing .card { transition: border-color 0.2s ease; }
+.landing .card:hover { border-color: var(--accent); }
 .landing .card .tile { transition: background 0.3s ease, color 0.3s ease; }
 .landing .card:hover .tile { background: var(--accent); color: var(--on-accent); }
-
-.landing .dots { background-image: radial-gradient(rgba(148, 163, 184, 0.22) 1px, transparent 1.5px); background-size: 26px 26px; }
-.landing .grid-lines {
-  background-image: linear-gradient(rgba(56, 189, 248, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(56, 189, 248, 0.07) 1px, transparent 1px);
-  background-size: 56px 56px;
-}
 
 .landing details summary { list-style: none; cursor: pointer; }
 .landing details summary::-webkit-details-marker { display: none; }
@@ -150,12 +143,9 @@ body {
 
 /* Paw trail in the hero: 14 paws appear and fade in order, like an animal walking. */
 @keyframes landing-pawstep { 0% { opacity: 0; } 4% { opacity: 0.32; } 45% { opacity: 0.32; } 70% { opacity: 0; } 100% { opacity: 0; } }
-@keyframes landing-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
 @keyframes landing-dash { to { stroke-dashoffset: -32; } }
 @keyframes landing-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 .landing .pawstep { opacity: 0; animation: landing-pawstep 7s ease-in-out infinite both; }
-.landing .float { animation: landing-float 6s ease-in-out infinite; }
-.landing .float-slow { animation: landing-float 9s ease-in-out infinite; }
 .landing .dash { stroke-dasharray: 6 10; animation: landing-dash 2s linear infinite; }
 .landing .rise { animation: landing-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 
@@ -165,7 +155,6 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .landing .pawstep { animation: none; opacity: 0.16; }
-  .landing .float, .landing .float-slow, .landing .dash, .landing .rise { animation: none; }
-  .landing .card:hover, .landing .btn:hover { transform: none; }
+  .landing .dash, .landing .rise { animation: none; }
   .landing .chev { transition: none; }
 }

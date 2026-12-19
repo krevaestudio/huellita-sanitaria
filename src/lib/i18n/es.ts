@@ -1192,7 +1192,7 @@ export const es = {
     },
     benefits: {
       eyebrow: "Ventajas",
-      titleStart: "Todo lo que te pregunta el veterinario, ",
+      titleStart: "Todo lo que te pregunta el veterinario y lo que tenés que saber de su salud, ",
       titleAccent: "en un solo lugar.",
       items: [
         { title: "Lee tus análisis sin IA", body: "Subís el PDF del laboratorio y Huellita saca cada valor, su unidad y su referencia. Revisás la vista previa y guardás. El archivo no se envía a ningún servicio externo." },
@@ -1264,8 +1264,7 @@ export const es = {
       ],
     },
     final: {
-      titleStart: "Empezá hoy a ordenar ",
-      titleAccent: "su salud.",
+      title: "Empezá hoy a ordenar su salud.",
       body: "Gratis, en tu celular, y con todo listo para la próxima consulta.",
       primary: "Crear mi cuenta",
       secondary: "Tengo un refugio",

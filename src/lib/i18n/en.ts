@@ -1188,7 +1188,7 @@ export const en = {
     },
     benefits: {
       eyebrow: "Benefits",
-      titleStart: "Everything your vet asks, ",
+      titleStart: "Everything your vet asks and everything you need to know about their health, ",
       titleAccent: "in one place.",
       items: [
         { title: "Reads your lab results without AI", body: "Upload the lab PDF and Huellita extracts each value, its unit and its reference. You check the preview and save. The file is not sent to any outside service." },
@@ -1260,8 +1260,7 @@ export const en = {
       ],
     },
     final: {
-      titleStart: "Start organizing ",
-      titleAccent: "their health today.",
+      title: "Start organizing their health today.",
       body: "Free, on your phone, and with everything ready for the next appointment.",
       primary: "Create my account",
       secondary: "I run a shelter",

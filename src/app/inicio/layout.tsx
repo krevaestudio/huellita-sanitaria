@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Fraunces } from "next/font/google";
 import { t } from "@/lib/i18n";
 
-// The italic accent of the headings. Loaded only for the landing, so the rest of the app keeps its fonts.
+// The italic font of the dedication quote (v4 keeps it there only). Loaded only for the landing, so the rest of the app keeps its fonts.
 const accent = Fraunces({ subsets: ["latin"], style: "italic", weight: "500", variable: "--font-accent", display: "swap" });
 
 export const metadata: Metadata = {
