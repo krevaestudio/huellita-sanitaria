@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { MFA_CHALLENGE_PATH } from "@/lib/auth/mfa";
 import { safeNextPath } from "@/lib/auth/next-path";
+import { LANDING_PATH, shouldShowLanding } from "@/lib/landing";
 import type { Database } from "./database.types";
 import { getSupabaseEnv } from "./env";
 
@@ -39,6 +40,11 @@ export async function updateSession(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
+  // `/` shows the landing (same address, no redirect) to a visitor without a session, only on
+  // installations that turned it on. Literal env reference so Next.js inlines it at build time.
+  if (shouldShowLanding({ flag: process.env.NEXT_PUBLIC_SHOW_LANDING, isAuthenticated, pathname })) {
+    return carryCookies(response, NextResponse.rewrite(new URL(LANDING_PATH, request.nextUrl.origin)));
+  }
   if (!isAuthenticated && (!isPublic || pathname === MFA_CHALLENGE_PATH)) {
     return redirectPreservingCookies(request, response, "/iniciar-sesion");
   }
@@ -52,10 +58,13 @@ export async function updateSession(request: NextRequest) {
 
 /** `path` must be a same-origin relative path (it may carry a query string). */
 function redirectPreservingCookies(request: NextRequest, from: NextResponse, path: string) {
-  const target = new URL(path, request.nextUrl.origin);
-  const redirect = NextResponse.redirect(target);
-  from.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+  return carryCookies(from, NextResponse.redirect(new URL(path, request.nextUrl.origin)));
+}
+
+/** Copies the refreshed session cookies and cache headers onto a redirect or rewrite. */
+function carryCookies(from: NextResponse, to: NextResponse) {
+  from.cookies.getAll().forEach((cookie) => to.cookies.set(cookie));
   const cacheControl = from.headers.get("cache-control");
-  if (cacheControl) redirect.headers.set("cache-control", cacheControl);
-  return redirect;
+  if (cacheControl) to.headers.set("cache-control", cacheControl);
+  return to;
 }

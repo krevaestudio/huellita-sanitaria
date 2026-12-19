@@ -304,6 +304,7 @@ the migrations (local data is deleted).
 | `NEXT_PUBLIC_SHELTERS_DOMAIN` | No | Domain of the shelters' subdomains, without `https://`, for example `yourdomain.org` (see [A subdomain for each shelter](#a-subdomain-for-each-shelter-optional)). Unset or invalid: the pages live only at `/refugios/<address>`. |
 | `NEXT_PUBLIC_APP_TIME_ZONE` | No | IANA time zone for "today" (current regimens, dates), for example `Europe/Madrid`. Unset or invalid: `America/Argentina/Buenos_Aires`. |
 | `NEXT_PUBLIC_DONATE_URL` | No | Donate link for *your* installation (Cafecito, Mercado Pago, Ko-fi…), which turns on the public donations page (see [Donations](#donations)). Must start with `http://` or `https://`. Unset or invalid: no donations page or link. |
+| `NEXT_PUBLIC_SHOW_LANDING` | No | Shows a presentation page at `/` to visitors who are not signed in. Only the exact value `true` turns it on. Unset or any other value: installations keep the normal start and `/` leads to sign-in. Signed-in users always see their dashboard. |
 
 `NEXT_PUBLIC_*` values are inlined at build time: rebuild or redeploy after changing them. Both
 Supabase values are safe in the browser because Row Level Security controls access. The app never
