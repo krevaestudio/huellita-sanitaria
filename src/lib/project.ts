@@ -33,3 +33,23 @@ export function resolveSourceUrl(value: string | undefined): string {
 export function resolveDonateUrl(value: string | undefined): string | null {
   return parseHttpUrl(value);
 }
+
+/**
+ * Optional CVU for donations (`NEXT_PUBLIC_DONATE_CVU`): exactly 22 digits, spaces allowed.
+ * Returns the 22 digits, or null when unset or malformed.
+ */
+export function resolveDonateCvu(value: string | undefined): string | null {
+  const digits = value?.replace(/\s+/g, "");
+  return digits && /^\d{22}$/.test(digits) ? digits : null;
+}
+
+/** Optional name of the CVU holder (`NEXT_PUBLIC_DONATE_HOLDER`), trimmed, or null when empty. */
+export function resolveDonateHolder(value: string | undefined): string | null {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : null;
+}
+
+/** Donations are on when there is a valid CVU or a valid donate URL. */
+export function donationsEnabled(cvu: string | undefined, url: string | undefined): boolean {
+  return resolveDonateCvu(cvu) !== null || resolveDonateUrl(url) !== null;
+}

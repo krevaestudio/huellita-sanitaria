@@ -304,6 +304,8 @@ the migrations (local data is deleted).
 | `NEXT_PUBLIC_SHELTERS_DOMAIN` | No | Domain of the shelters' subdomains, without `https://`, for example `yourdomain.org` (see [A subdomain for each shelter](#a-subdomain-for-each-shelter-optional)). Unset or invalid: the pages live only at `/refugios/<address>`. |
 | `NEXT_PUBLIC_APP_TIME_ZONE` | No | IANA time zone for "today" (current regimens, dates), for example `Europe/Madrid`. Unset or invalid: `America/Argentina/Buenos_Aires`. |
 | `NEXT_PUBLIC_DONATE_URL` | No | Donate link for *your* installation (Cafecito, Mercado Pago, Ko-fi…), which turns on the public donations page (see [Donations](#donations)). Must start with `http://` or `https://`. Unset or invalid: no donations page or link. |
+| `NEXT_PUBLIC_DONATE_CVU` | No | CVU of *your* installation (22 digits, spaces allowed). `/donar` shows it with a button to copy it. Either the CVU or `NEXT_PUBLIC_DONATE_URL` turns on the donations page. Unset or invalid: not shown. |
+| `NEXT_PUBLIC_DONATE_HOLDER` | No | Name of the CVU holder, which `/donar` shows next to the number. |
 | `NEXT_PUBLIC_SHOW_LANDING` | No | Shows a presentation page at `/` to visitors who are not signed in. Only the exact value `true` turns it on. Unset or any other value: installations keep the normal start and `/` leads to sign-in. Signed-in users always see their dashboard. |
 
 `NEXT_PUBLIC_*` values are inlined at build time: rebuild or redeploy after changing them. Both
@@ -415,11 +417,14 @@ the link does not use it up: mail scanners and link previews open links too.
 
 ## Donations
 
-If you set `NEXT_PUBLIC_DONATE_URL`, the installation has a public `/donar` page (linked from
-About): it explains where the money goes, links to the donate page and shows who donated.
-Donations reach *your* account; the split the page shows (70% for a shelter, rescuer or animal
-that needs surgery, 30% to keep the project going) is something you do outside the app. Without
-that variable, the page does not exist.
+If you set `NEXT_PUBLIC_DONATE_CVU` (with `NEXT_PUBLIC_DONATE_HOLDER` for the holder's name) or
+`NEXT_PUBLIC_DONATE_URL`, the installation has a public `/donar` page (linked from About): it
+explains where the money goes, shows the CVU and its holder with a copy button, links to the donate
+page if there is one and shows who donated. Either the CVU or the URL is enough. Donations reach
+*your* account; the split the page shows (70% for a shelter or an animal that needs to raise money,
+30% for the development and maintenance of the project) is something you do outside the app.
+Without a CVU or a URL, the page does not exist. Donations are entered by hand: there is no public
+form and no payment integration.
 
 The donor list is entered by hand. Only **platform admins** write it (migrations `0014` and
 `0015`), from **My account → Manage donations** (`/administracion/donaciones`); anyone can read it, even
