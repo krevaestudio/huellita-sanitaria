@@ -299,17 +299,17 @@
       // from any browser. Production: paste the same template in the dashboard (see README).
       "template": {
         "confirmation": {
-          "subject": "Confirm your email",
+          "subject": "Confirm your email / Confirmá tu correo",
           "content_path": "./supabase/templates/confirmation.html"
         },
         // Password reset link: same /autenticacion/confirmar route, then /nueva-contrasena.
         "recovery": {
-          "subject": "Reset your password",
+          "subject": "Reset your password / Recuperá tu contraseña",
           "content_path": "./supabase/templates/recovery.html"
         },
         // Code asked when changing the password of a session older than 24 h (secure_password_change).
         "reauthentication": {
-          "subject": "Your verification code",
+          "subject": "Your verification code / Tu código de verificación",
           "content_path": "./supabase/templates/reauthentication.html"
         }
       },
