@@ -25,7 +25,8 @@ import { fetchAllRows } from "@/lib/supabase/all-rows";
 import { createClient } from "@/lib/supabase/server";
 import { selectPet } from "../../../mascotas/actions";
 import { PetAvatar } from "../../../pet-avatar";
-import { backLinkClass, inputClass, labelClass, primaryButtonClass, secondaryButtonClass } from "../../../styles";
+import { backLinkClass, field, inputClass, pageClass, primaryButtonClass, secondaryButtonClass } from "../../../styles";
+import { PageHeader } from "../../../ui/page-header";
 
 const a = t.organizations.animals;
 
@@ -33,7 +34,7 @@ type Props = PageProps<"/organizaciones/[id]/animales">;
 
 export default function AnimalsPage({ params, searchParams }: Props) {
   return (
-    <section className="space-y-4">
+    <section className={pageClass}>
       <Suspense fallback={<p className="text-muted">{t.dashboard.loading}</p>}>
         <Animals params={params} searchParams={searchParams} />
       </Suspense>
@@ -113,17 +114,17 @@ async function Animals({ params, searchParams }: Props) {
 
   return (
     <>
-      <Link href={`/organizaciones/${id}`} className={backLinkClass}>
-        ← {org.name}
-      </Link>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold text-foreground">{a.title}</h1>
-        {org.status === "approved" && (
-          <Link href={`/mascotas/nueva?organizacion=${id}`} className={`${primaryButtonClass} min-h-11`}>
-            {a.add}
-          </Link>
-        )}
-      </div>
+      <PageHeader
+        title={a.title}
+        back={{ href: `/organizaciones/${id}`, label: org.name }}
+        action={
+          org.status === "approved" ? (
+            <Link href={`/mascotas/nueva?organizacion=${id}`} className={`${primaryButtonClass} min-h-11`}>
+              {a.add}
+            </Link>
+          ) : undefined
+        }
+      />
 
       {animals.length === 0 ? (
         <p className="rounded-xl border border-border bg-surface p-4 text-muted">
@@ -151,8 +152,8 @@ async function Animals({ params, searchParams }: Props) {
 
 function Search({ id, filter }: { id: string; filter: AnimalFilter }) {
   return (
-    <Form action={animalListPath(id)} className="flex flex-wrap items-end gap-2">
-      <label className={`${labelClass} min-w-0 flex-1 basis-60`}>
+    <Form action={animalListPath(id)} className="flex max-w-md flex-wrap items-end">
+      <label className={`${field("full")} min-w-0 flex-1`}>
         {a.search}
         {/* Keyed: clearing the search navigates without remounting the field. */}
         <input
@@ -161,15 +162,15 @@ function Search({ id, filter }: { id: string; filter: AnimalFilter }) {
           type="search"
           maxLength={MAX_QUERY_LENGTH}
           defaultValue={filter.query}
-          className={`${inputClass} min-h-11`}
+          className={`${inputClass} min-h-11 rounded-r-none`}
         />
       </label>
       {filter.status && <input type="hidden" name="estado" value={statusSlug(filter.status)} />}
-      <button type="submit" className={`${secondaryButtonClass} min-h-11`}>
+      <button type="submit" className={`${secondaryButtonClass} min-h-11 -ml-px rounded-l-none`}>
         {a.searchSubmit}
       </button>
       {filter.query && (
-        <Link href={animalListPath(id, { status: filter.status })} className={backLinkClass}>
+        <Link href={animalListPath(id, { status: filter.status })} className={`${backLinkClass} basis-full`}>
           {a.clearSearch}
         </Link>
       )}
@@ -252,7 +253,7 @@ function AnimalRow({ animal }: { animal: Animal }) {
           className="-mx-2 flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-surface-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
         >
           <PetAvatar species={animal.species} />
-          <span className="min-w-0 flex-1">
+          <span className="grid min-w-0 flex-1 gap-x-4 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1.5fr)] md:items-center">
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="font-medium break-words text-foreground">{animal.name}</span>
               {isShelterStatus(animal.shelter_status) && <AnimalStatusBadge status={animal.shelter_status} />}

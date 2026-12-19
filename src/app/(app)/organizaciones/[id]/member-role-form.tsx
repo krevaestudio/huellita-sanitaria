@@ -43,7 +43,7 @@ export function MemberRoleForm({ orgId, userId, role, label }: { orgId: string; 
           value={value}
           disabled={pending}
           onChange={(event) => isOrganizationRole(event.target.value) && setValue(event.target.value)}
-          className={`${inputClass} w-auto`}
+          className={`${inputClass} min-h-11 w-44!`}
         >
           {ORGANIZATION_ROLES.map((r) => (
             <option key={r} value={r}>

@@ -12,7 +12,8 @@ import { formatBytes, storageUsagePercent } from "@/lib/organizations/storage";
 import { isOrganizationRole, isOrganizationStatus, memberLabels } from "@/lib/organizations/team";
 import { errorSummary } from "@/lib/security/log";
 import { createClient } from "@/lib/supabase/server";
-import { backLinkClass, secondaryButtonClass } from "../../styles";
+import { backLinkClass, pageClass, primaryButtonClass, secondaryButtonClass } from "../../styles";
+import { RiskZone, Section } from "../../ui/section";
 import { ConfirmAction } from "../../mascotas/[id]/editar/confirm-action";
 import { leaveOrganization, removeMember, revokeInvite } from "../actions";
 import { StatusBadge } from "../status-badge";
@@ -21,13 +22,12 @@ import { MemberRoleForm } from "./member-role-form";
 import { PendingOrganizationInvites } from "./pending-invites";
 
 const o = t.organizations;
-const sectionClass = "space-y-3 rounded-xl border border-border bg-surface p-4";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
 export default function OrganizationPage({ params }: PageProps<"/organizaciones/[id]">) {
   return (
-    <section className="space-y-4">
+    <section className={pageClass}>
       <Link href="/organizaciones" className={backLinkClass}>
         ← {o.back}
       </Link>
@@ -92,42 +92,76 @@ async function Organization({ params }: Pick<PageProps<"/organizaciones/[id]">, 
         </div>
         <p className="text-sm text-muted">{o.statusHelp[status]}</p>
         {isOrganizationRole(self.role) && <p className="text-sm text-muted">{o.roleHelp[self.role]}</p>}
-        <Link href={animalListPath(org.id)} className={`${secondaryButtonClass} min-h-11`}>
-          {o.animals.open}
-        </Link>
       </header>
 
-      <section aria-labelledby="org-team-title" className={sectionClass}>
-        <h2 id="org-team-title" className="text-lg font-semibold text-foreground">
-          {o.team.title}
-        </h2>
-        <p className="text-sm text-muted">{o.team.description}</p>
-        <ul className="divide-y divide-border">
-          {members.map((member, index) => {
-            const isSelf = member.user_id === userId;
-            return (
-              <li key={member.user_id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-foreground">
-                <span className="min-w-0">
-                  <span className="block">{labels[index]}</span>
-                  {isSelf && <span className="block text-sm text-muted">{isOrganizationRole(member.role) ? o.roles[member.role] : member.role}</span>}
-                </span>
-                {isAdmin && isOrganizationRole(member.role) && (
-                  <span className="flex flex-wrap items-start gap-2">
-                    <MemberRoleForm orgId={org.id} userId={member.user_id} role={member.role} label={labels[index]} />
-                    {!isSelf && (
-                      <ConfirmAction
-                        label={o.team.remove}
-                        question={o.team.removeConfirm}
-                        pendingLabel={o.team.removing}
-                        action={removeMember.bind(null, org.id, member.user_id)}
-                      />
+      {/* Two columns on desktop; on phones the order is Animales, Equipo, Invitaciones, Página pública, storage. */}
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <div className="min-w-0 space-y-6">
+          <Section title={o.animals.title}>
+            <Link href={animalListPath(org.id)} className={`${primaryButtonClass} min-h-11 w-full sm:w-auto`}>
+              {o.animals.open}
+            </Link>
+          </Section>
+
+          <Section title={o.team.title} description={o.team.description}>
+            <ul className="divide-y divide-border">
+              {members.map((member, index) => {
+                const isSelf = member.user_id === userId;
+                return (
+                  <li key={member.user_id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-foreground">
+                    <span className="min-w-0">
+                      <span className="block">{labels[index]}</span>
+                      {isSelf && <span className="block text-sm text-muted">{isOrganizationRole(member.role) ? o.roles[member.role] : member.role}</span>}
+                    </span>
+                    {isAdmin && isOrganizationRole(member.role) && (
+                      <span className="flex flex-wrap items-start gap-2">
+                        <MemberRoleForm orgId={org.id} userId={member.user_id} role={member.role} label={labels[index]} />
+                        {!isSelf && (
+                          <ConfirmAction
+                            label={o.team.remove}
+                            question={o.team.removeConfirm}
+                            pendingLabel={o.team.removing}
+                            action={removeMember.bind(null, org.id, member.user_id)}
+                          />
+                        )}
+                      </span>
                     )}
-                  </span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+                  </li>
+                );
+              })}
+            </ul>
+          </Section>
+        </div>
+
+        <div className="min-w-0 space-y-6">
+          {isAdmin && (
+            <Section title={o.invites.title} description={o.invites.description}>
+              <PendingInvites orgId={org.id} supabase={supabase} />
+              <OrganizationInvitePanel orgId={org.id} />
+            </Section>
+          )}
+
+          <Section title={o.profile.title} description={o.profile.teamIntro}>
+            <PublicPage orgId={org.id} approved={org.status === "approved"} supabase={supabase} />
+            <div>
+              <h3 className="text-sm font-semibold text-foreground">{o.donation.title}</h3>
+              <DonationLink value={org.donation_link} />
+            </div>
+            {isAdmin && (
+              <Link href={`/organizaciones/${org.id}/perfil`} className={`${secondaryButtonClass} min-h-11 w-full sm:w-auto`}>
+                {o.profile.edit}
+              </Link>
+            )}
+          </Section>
+
+          <Section title={o.storage.title}>
+            <Storage orgId={org.id} limit={org.storage_limit_bytes} supabase={supabase} />
+            <p className="text-sm text-muted">{o.storage.help}</p>
+          </Section>
+        </div>
+      </div>
+
+      <RiskZone>
         <ConfirmAction
           label={o.team.leave}
           question={o.team.leaveConfirm}
@@ -135,43 +169,7 @@ async function Organization({ params }: Pick<PageProps<"/organizaciones/[id]">, 
           action={leaveOrganization.bind(null, org.id)}
           variant="button"
         />
-      </section>
-
-      {isAdmin && (
-        <section aria-labelledby="org-invites-title" className={sectionClass}>
-          <h2 id="org-invites-title" className="text-lg font-semibold text-foreground">
-            {o.invites.title}
-          </h2>
-          <p className="text-sm text-muted">{o.invites.description}</p>
-          <PendingInvites orgId={org.id} supabase={supabase} />
-          <OrganizationInvitePanel orgId={org.id} />
-        </section>
-      )}
-
-      <section aria-labelledby="org-profile-title" className={sectionClass}>
-        <h2 id="org-profile-title" className="text-lg font-semibold text-foreground">
-          {o.profile.title}
-        </h2>
-        <p className="text-sm text-muted">{o.profile.teamIntro}</p>
-        <PublicPage orgId={org.id} approved={org.status === "approved"} supabase={supabase} />
-        <div>
-          <h3 className="text-sm font-semibold text-foreground">{o.donation.title}</h3>
-          <DonationLink value={org.donation_link} />
-        </div>
-        {isAdmin && (
-          <Link href={`/organizaciones/${org.id}/perfil`} className={`${secondaryButtonClass} min-h-11`}>
-            {o.profile.edit}
-          </Link>
-        )}
-      </section>
-
-      <section aria-labelledby="org-storage-title" className={sectionClass}>
-        <h2 id="org-storage-title" className="text-lg font-semibold text-foreground">
-          {o.storage.title}
-        </h2>
-        <Storage orgId={org.id} limit={org.storage_limit_bytes} supabase={supabase} />
-        <p className="text-sm text-muted">{o.storage.help}</p>
-      </section>
+      </RiskZone>
     </>
   );
 }

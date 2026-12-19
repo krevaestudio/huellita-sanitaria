@@ -6,7 +6,9 @@ import { t } from "@/lib/i18n";
 import { isOrganizationRole } from "@/lib/organizations/team";
 import { errorSummary } from "@/lib/security/log";
 import { createClient } from "@/lib/supabase/server";
-import { listRowLinkClass, primaryButtonClass } from "../styles";
+import { formatDate } from "@/lib/medications/dates";
+import { listRowLinkClass, pageClass, primaryButtonClass } from "../styles";
+import { PageHeader } from "../ui/page-header";
 import { StatusBadge } from "./status-badge";
 
 const o = t.organizations;
@@ -14,11 +16,16 @@ const o = t.organizations;
 /** The organizations the signed-in user belongs to, with their role and approval status. */
 export default function OrganizationsPage() {
   return (
-    <section className="space-y-4">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold text-foreground">{o.title}</h1>
-        <p className="text-sm text-muted">{o.intro}</p>
-      </header>
+    <section className={pageClass}>
+      <PageHeader
+        title={o.title}
+        description={o.intro}
+        action={
+          <Link href="/organizaciones/nueva" className={`${primaryButtonClass} min-h-11`}>
+            {o.create}
+          </Link>
+        }
+      />
       <Suspense fallback={<p className="text-muted">{t.dashboard.loading}</p>}>
         <Organizations />
       </Suspense>
@@ -70,16 +77,16 @@ async function Organizations() {
                       {o.roleLabel}: {isOrganizationRole(role) ? o.roles[role] : role}
                     </span>
                   </span>
-                  <StatusBadge status={org.status} />
+                  <span className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-4">
+                    <span className="text-sm text-muted">{formatDate(org.created_at.slice(0, 10))}</span>
+                    <StatusBadge status={org.status} />
+                  </span>
                 </Link>
               </li>
             );
           })}
         </ul>
       )}
-      <Link href="/organizaciones/nueva" className={`${primaryButtonClass} min-h-11`}>
-        {o.create}
-      </Link>
     </>
   );
 }

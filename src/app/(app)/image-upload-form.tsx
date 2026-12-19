@@ -7,7 +7,8 @@ import { isOrganizationStorageError } from "@/lib/organizations/upload-error";
 import { errorSummary } from "@/lib/security/log";
 import { createClient } from "@/lib/supabase/client";
 import { MessageText, useTransientMessage } from "./medicacion/use-transient-message";
-import { inputClass, labelClass, primaryButtonClass } from "./styles";
+import { field, fieldStackClass, hintClass, inputClass, secondaryButtonClass } from "./styles";
+import { FormActions } from "./ui/form-actions";
 
 type Supabase = ReturnType<typeof createClient>;
 type Size = { width: number; height: number };
@@ -116,8 +117,8 @@ export function ImageUploadForm(props: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <label className={labelClass}>
+    <form onSubmit={handleSubmit} className={`${fieldStackClass} max-w-xl`}>
+      <label className={field("full")}>
         {text.choose}
         <input
           name="image"
@@ -128,14 +129,16 @@ export function ImageUploadForm(props: Props) {
           aria-describedby={hintId}
           className={`${inputClass} file:mr-3 file:rounded-md file:border-0 file:bg-surface-muted file:px-3 file:py-1 file:text-foreground`}
         />
-        <span id={hintId} className="text-xs font-normal text-muted">
+        <span id={hintId} className={hintClass}>
           {hint}
         </span>
       </label>
       <MessageText message={message} />
-      <button type="submit" disabled={pending} aria-busy={pending} className={primaryButtonClass}>
-        {pending ? text.uploading : text.upload}
-      </button>
+      <FormActions>
+        <button type="submit" disabled={pending} aria-busy={pending} className={`${secondaryButtonClass} min-h-11 w-full sm:w-auto`}>
+          {pending ? text.uploading : text.upload}
+        </button>
+      </FormActions>
     </form>
   );
 }

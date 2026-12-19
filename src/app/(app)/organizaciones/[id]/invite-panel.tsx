@@ -7,7 +7,7 @@ import { fill } from "@/lib/medications/text";
 import { ORGANIZATION_ROLES, isOrganizationRole, type OrganizationRole } from "@/lib/organizations/team";
 import { errorSummary } from "@/lib/security/log";
 import { MessageText, useTransientMessage } from "../../medicacion/use-transient-message";
-import { inputClass, labelClass, secondaryButtonClass } from "../../styles";
+import { field, inputClass, secondaryButtonClass } from "../../styles";
 import { createInvite } from "../actions";
 
 const o = t.organizations;
@@ -58,7 +58,7 @@ export function OrganizationInvitePanel({ orgId }: { orgId: string }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <label className={labelClass}>
+      <label className={field("select")}>
         {m.role}
         <select
           value={role}
@@ -78,13 +78,13 @@ export function OrganizationInvitePanel({ orgId }: { orgId: string }) {
         onClick={handleCreate}
         disabled={pending}
         aria-busy={pending}
-        className={`${secondaryButtonClass} min-h-11 self-start`}
+        className={`${secondaryButtonClass} min-h-11 w-full self-start sm:w-auto`}
       >
         {pending ? m.creating : m.create}
       </button>
       {invite && (
         <div className="flex flex-col gap-2">
-          <label className={labelClass}>
+          <label className={field("full")}>
             {m.linkLabel}
             <input
               readOnly
