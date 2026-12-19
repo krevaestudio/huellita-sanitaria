@@ -9,7 +9,7 @@ const o = t.organizations;
 
 export default function NewOrganizationPage() {
   return (
-    <section className="mx-auto max-w-xl space-y-4">
+    <section className="space-y-4">
       <Link href="/organizaciones" className={backLinkClass}>
         ← {o.back}
       </Link>

@@ -29,7 +29,7 @@ const sectionClass = "space-y-3 rounded-xl border border-border bg-surface p-4";
 
 export default function ProfileSettingsPage({ params }: PageProps<"/organizaciones/[id]/perfil">) {
   return (
-    <section className="mx-auto max-w-xl space-y-4">
+    <section className="space-y-4">
       <Suspense fallback={<p className="text-muted">{t.dashboard.loading}</p>}>
         <ProfileSettings params={params} />
       </Suspense>

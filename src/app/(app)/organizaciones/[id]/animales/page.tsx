@@ -33,7 +33,7 @@ type Props = PageProps<"/organizaciones/[id]/animales">;
 
 export default function AnimalsPage({ params, searchParams }: Props) {
   return (
-    <section className="mx-auto max-w-3xl space-y-4">
+    <section className="space-y-4">
       <Suspense fallback={<p className="text-muted">{t.dashboard.loading}</p>}>
         <Animals params={params} searchParams={searchParams} />
       </Suspense>

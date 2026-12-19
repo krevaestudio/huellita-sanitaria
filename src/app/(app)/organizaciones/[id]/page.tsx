@@ -27,7 +27,7 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 
 export default function OrganizationPage({ params }: PageProps<"/organizaciones/[id]">) {
   return (
-    <section className="mx-auto max-w-xl space-y-4">
+    <section className="space-y-4">
       <Link href="/organizaciones" className={backLinkClass}>
         ← {o.back}
       </Link>

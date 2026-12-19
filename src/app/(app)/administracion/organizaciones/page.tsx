@@ -16,7 +16,7 @@ const a = t.adminOrganizations;
 /** Platform admins approve or reject organizations and set each one's storage limit. */
 export default function AdminOrganizationsPage() {
   return (
-    <section className="mx-auto max-w-xl space-y-4">
+    <section className="space-y-4">
       <Suspense fallback={<p className="text-muted">{t.dashboard.loading}</p>}>
         <AdminOrganizations />
       </Suspense>

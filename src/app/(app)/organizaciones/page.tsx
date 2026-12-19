@@ -14,7 +14,7 @@ const o = t.organizations;
 /** The organizations the signed-in user belongs to, with their role and approval status. */
 export default function OrganizationsPage() {
   return (
-    <section className="mx-auto max-w-xl space-y-4">
+    <section className="space-y-4">
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold text-foreground">{o.title}</h1>
         <p className="text-sm text-muted">{o.intro}</p>
