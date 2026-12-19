@@ -505,9 +505,10 @@ Policies/Attack Protection y URL Configuration):
 - [ ] **Confirmación de correo** (*Confirm email*) activada.
 - [ ] **Protección contra contraseñas filtradas** (*Leaked password protection*, HaveIBeenPwned)
       activada, si tu plan la incluye.
-- [ ] **CAPTCHA** (hCaptcha o Turnstile) muy recomendado: la app llama a Auth desde el servidor,
-      así que los límites de intentos de Supabase *y* el límite propio de la app se cuentan por la
-      IP del servidor, compartida por todas las personas. Sin CAPTCHA, alguien que abuse del
+- [ ] **CAPTCHA: dejalo desactivado.** La app todavía no envía el código del CAPTCHA, así que si lo
+      activás nadie puede registrarse ni iniciar sesión. Tené en cuenta que la app llama a Auth desde
+      el servidor: los límites de intentos de Supabase *y* el límite propio de la app se cuentan por
+      la IP del servidor, compartida por todas las personas, así que alguien que abuse del
       formulario puede agotar el límite para todos.
 - [ ] **Site URL** y **Redirect URLs** con tu dominio real (sin `localhost`).
 - [ ] **`NEXT_PUBLIC_SITE_URL`** configurada en Vercel con ese mismo origen (obligatoria en
@@ -516,6 +517,10 @@ Policies/Attack Protection y URL Configuration):
 - [ ] **Modo de registro:** las instalaciones nuevas empiezan en `invite_only`. Si lo abriste para
       crear cuentas, cerralo en el editor SQL:
       `update public.app_settings set signup_mode = 'invite_only';`
+- [ ] **SMTP propio, antes de invitar a otras personas.** El correo integrado de Supabase solo
+      envía a los miembros del equipo de tu organización en Supabase, con un límite de 2 por hora.
+      Además, los proyectos gratuitos creados desde junio de 2026 no pueden cambiar las plantillas
+      de correo sin un SMTP propio, y la app necesita las suyas.
 - [ ] **Plantilla *Confirm signup*** con el enlace basado en `{{ .SiteURL }}` (ver
       [Modos de registro](#modos-de-registro)).
 - [ ] **Plantilla *Reset password*** con el enlace
@@ -523,8 +528,6 @@ Policies/Attack Protection y URL Configuration):
       (o copiá `supabase/templates/recovery.html`), y plantilla *Reauthentication* con el código
       `{{ .Token }}` (o copiá `supabase/templates/reauthentication.html`).
 - [ ] Rotación de *refresh tokens* activada (viene así por defecto).
-- [ ] Configurá un SMTP propio: el correo integrado de Supabase tiene un límite muy bajo de envíos
-      por hora.
 
 ### 4. Publicá en Vercel
 

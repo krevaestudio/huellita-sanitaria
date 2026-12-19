@@ -491,16 +491,20 @@ Protection and URL Configuration):
       enabled for enrollment and verification.
 - [ ] **Confirm email** on.
 - [ ] **Leaked password protection** (HaveIBeenPwned) on, if your plan includes it.
-- [ ] **CAPTCHA** (hCaptcha or Turnstile) strongly recommended: the app calls Auth from the
-      server, so Supabase's rate limits *and* the app's own rate limit are counted per server IP,
-      shared by every user. Without CAPTCHA, someone abusing the form can exhaust the limit for
-      everyone.
+- [ ] **CAPTCHA: leave it off.** The app does not send the CAPTCHA token yet, so turning it on
+      blocks every signup and sign-in. Keep in mind that the app calls Auth from the server:
+      Supabase's rate limits *and* the app's own rate limit are counted per server IP, shared by
+      every user, so someone abusing the form can exhaust the limit for everyone.
 - [ ] **Site URL** and **Redirect URLs** set to your real domain (no `localhost`).
 - [ ] **`NEXT_PUBLIC_SITE_URL`** set on Vercel to that same origin (required in production:
       without it, invite and confirmation links depend on request headers).
 - [ ] **Signup mode:** new installations start as `invite_only`. If you opened it to create
       accounts, close it in the SQL editor:
       `update public.app_settings set signup_mode = 'invite_only';`
+- [ ] **Your own SMTP, before inviting anyone.** Supabase's built-in email only sends to the
+      members of your Supabase organization's team, at most 2 per hour. Also, free projects created
+      since June 2026 cannot change the email templates without their own SMTP, and the app needs
+      its templates.
 - [ ] ***Confirm signup* template** uses the `{{ .SiteURL }}`-based link (see
       [Signup modes](#signup-modes)).
 - [ ] ***Reset password* template** uses the link
@@ -508,7 +512,6 @@ Protection and URL Configuration):
       (or copy `supabase/templates/recovery.html`), and the *Reauthentication* template shows the
       code `{{ .Token }}` (or copy `supabase/templates/reauthentication.html`).
 - [ ] Refresh token rotation on (the default).
-- [ ] Set up your own SMTP: Supabase's built-in email has a very low hourly sending limit.
 
 ### 4. Deploy on Vercel
 
