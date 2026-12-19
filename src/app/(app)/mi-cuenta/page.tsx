@@ -13,7 +13,7 @@ const sectionClass = "space-y-3 rounded-xl border border-border bg-surface p-4";
 
 export default function AccountPage() {
   return (
-    <section className="mx-auto max-w-xl space-y-4">
+    <section className="space-y-4">
       <h1 className="text-2xl font-semibold text-foreground">{a.title}</h1>
       <Suspense fallback={<p className="text-muted">{t.dashboard.loading}</p>}>
         <Account />

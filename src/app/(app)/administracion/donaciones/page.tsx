@@ -16,7 +16,7 @@ const a = t.adminDonations;
 /** Platform admins enter the donations shown on the public /donar page. */
 export default function AdminDonationsPage() {
   return (
-    <section className="mx-auto max-w-xl space-y-4">
+    <section className="space-y-4">
       <Suspense fallback={<p className="text-muted">{t.dashboard.loading}</p>}>
         <AdminDonations />
       </Suspense>
