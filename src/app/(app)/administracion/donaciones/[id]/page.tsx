@@ -16,7 +16,7 @@ const a = t.adminDonations;
 
 export default function EditDonationPage({ params }: PageProps<"/administracion/donaciones/[id]">) {
   return (
-    <section className="mx-auto max-w-xl space-y-4">
+    <section className="space-y-4">
       <Link href="/administracion/donaciones" className={backLinkClass}>
         ← {a.back}
       </Link>
