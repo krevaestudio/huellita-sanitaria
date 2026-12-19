@@ -1164,6 +1164,7 @@ export const en = {
       benefits: "Benefits",
       how: "How it works",
       shelters: "Shelters",
+      donations: "Donations",
       devs: "For devs",
       faq: "Questions",
       signup: "Create account",
@@ -1271,6 +1272,15 @@ export const en = {
       body: "Free, on your phone, and with everything ready for the next appointment.",
       primary: "Create my account",
       secondary: "I run a shelter",
+    },
+    donations: {
+      eyebrow: "Donations",
+      titleStart: "Help it ",
+      titleAccent: "keep growing.",
+      lead: "Huellita Sanitaria is free. Every donation is split like this:",
+      listTitle: "Latest donations",
+      listNote: "We enter them by hand. Donors who did not ask to show their name appear as Anonymous.",
+      seeAll: "See all donations",
     },
     footer: {
       license: "Huellita Sanitaria · Free software (AGPL-3.0)",

@@ -3,7 +3,13 @@ import Link from "next/link";
 import { ArrowRight, CalendarClock, Check, Code, FileCheck2, Heart, Pill, Quote, Scale, ShieldCheck, Smartphone, Users } from "lucide-react";
 import type { ReactNode } from "react";
 import { t } from "@/lib/i18n";
-import { ORIGINAL_REPO_URL, resolveDonateUrl } from "@/lib/project";
+import { cacheLife } from "next/cache";
+import { listDonations } from "@/lib/donations/data";
+import { formatDonationAmount, formatDonationDate } from "@/lib/donations/donation";
+import { locale } from "@/lib/i18n";
+import { ORIGINAL_REPO_URL, donationsEnabled, resolveDonateCvu, resolveDonateHolder, resolveDonateUrl } from "@/lib/project";
+import { createPublicClient } from "@/lib/supabase/public";
+import { CopyCvuButton } from "@/app/donar/copy-cvu-button";
 import { MobileMenu } from "./mobile-menu";
 import { Paw, PawSprite } from "./paw";
 
@@ -16,8 +22,12 @@ const PAW_COUNT = 14;
 const AUTHOR_URL = "https://krevaestudio.com";
 const BENEFIT_ICONS = [FileCheck2, Scale, Pill, Users, ShieldCheck, CalendarClock];
 
-// Literal reference so Next.js inlines the value at build time. `/donar` exists only when it is set.
-const hasDonations = resolveDonateUrl(process.env.NEXT_PUBLIC_DONATE_URL) !== null;
+// Literal references so Next.js inlines the values at build time. `/donar` exists only with a CVU or a URL.
+const donateUrl = resolveDonateUrl(process.env.NEXT_PUBLIC_DONATE_URL);
+const donateCvu = resolveDonateCvu(process.env.NEXT_PUBLIC_DONATE_CVU);
+const donateHolder = resolveDonateHolder(process.env.NEXT_PUBLIC_DONATE_HOLDER);
+const hasDonations = donationsEnabled(process.env.NEXT_PUBLIC_DONATE_CVU, process.env.NEXT_PUBLIC_DONATE_URL);
+const LATEST_DONATIONS = 5;
 
 /** Landing page, shown at `/` to visitors without a session (see `src/lib/landing`). */
 export default function LandingPage() {
@@ -31,6 +41,7 @@ export default function LandingPage() {
           <Benefits />
           <Steps />
           <Shelters />
+          {hasDonations ? <Donations /> : null}
           <Developers />
           <Story />
           <Faq />
@@ -66,6 +77,7 @@ function Header() {
     { href: "#ventajas", label: n.benefits },
     { href: "#como-funciona", label: n.how },
     { href: "#refugios", label: n.shelters },
+    ...(hasDonations ? [{ href: "#donaciones", label: n.donations }] : []),
     { href: "#devs", label: n.devs },
     { href: "#preguntas", label: n.faq },
   ];
@@ -321,6 +333,98 @@ function Shelters() {
         </div>
       </div>
     </section>
+  );
+}
+
+/** Latest donations, cached and refreshed about every 5 minutes so the landing stays static. */
+async function getLatestDonations() {
+  "use cache";
+  cacheLife({ stale: 300, revalidate: 300, expire: 3600 });
+  return listDonations(createPublicClient(), LATEST_DONATIONS);
+}
+
+function Donations() {
+  const s = l.donations;
+  const d = t.donate;
+  return (
+    <section id="donaciones" className="mx-auto max-w-content px-4 pb-24 sm:px-6">
+      <Eyebrow>{s.eyebrow}</Eyebrow>
+      <h2 className="mt-3.5 text-3xl leading-tight font-bold tracking-tight text-foreground sm:text-[2.625rem]">
+        <Heading start={s.titleStart} accent={s.titleAccent} />
+      </h2>
+      <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-muted">{s.lead}</p>
+      <div className="mt-10 grid gap-8 lg:grid-cols-2">
+        <div className="min-w-0">
+          <ul className="flex list-none flex-col gap-3 p-0">
+            {d.split.map((part) => (
+              <li key={part.percent} className="flex items-start gap-4 rounded-xl border border-accent/15 bg-surface px-5 py-4">
+                <span className="shrink-0 text-2xl font-bold text-accent">{part.percent}</span>
+                <span className="leading-normal text-foreground">{part.text}</span>
+              </li>
+            ))}
+          </ul>
+          {donateCvu ? (
+            <div className="mt-3 rounded-xl border border-accent/15 bg-surface px-5 py-4">
+              <p className="text-sm font-semibold text-muted">{d.cvuTitle}</p>
+              <p className="mt-2 text-sm text-muted">{d.cvuLabel}</p>
+              <p className="font-mono text-lg tracking-wide break-all text-foreground">{donateCvu}</p>
+              {donateHolder ? (
+                <p className="mt-2 text-foreground">
+                  <span className="text-sm text-muted">{d.holderLabel}: </span>
+                  {donateHolder}
+                </p>
+              ) : null}
+              <CopyCvuButton cvu={donateCvu} />
+            </div>
+          ) : null}
+          {donateUrl ? (
+            <a className="btn btn-primary mt-4" href={donateUrl} target="_blank" rel="noopener noreferrer">
+              {d.button}
+              <span className="sr-only">{t.about.links.newTab}</span>
+            </a>
+          ) : null}
+        </div>
+        <div className="min-w-0 rounded-xl border border-accent/15 bg-surface px-5 py-5">
+          <h3 className="text-lg font-semibold text-foreground">{s.listTitle}</h3>
+          <p className="mt-1 text-sm text-muted">{s.listNote}</p>
+          <DonorList />
+          <Link className="navlink mt-4 inline-block" href="/donar">
+            {s.seeAll}
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+async function DonorList() {
+  const d = t.donate;
+  const donations = await getLatestDonations();
+  if (!donations) {
+    return <p className="mt-4 text-danger">{d.loadError}</p>;
+  }
+  if (donations.length === 0) return <p className="mt-4 text-muted">{d.donorsEmpty}</p>;
+  return (
+    <table className="mt-4 w-full text-left text-sm">
+      <thead className="text-muted">
+        <tr>
+          <th scope="col" className="py-2 font-medium">{d.columns.name}</th>
+          <th scope="col" className="py-2 text-right font-medium">{d.columns.amount}</th>
+          <th scope="col" className="py-2 text-right font-medium">{d.columns.date}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {donations.map((donation) => (
+          <tr key={donation.id} className="border-t border-surface-muted">
+            <td className="py-2 break-words text-foreground">{donation.donor_name ?? d.anonymous}</td>
+            <td className="py-2 text-right whitespace-nowrap tabular-nums">
+              {formatDonationAmount(donation.amount, donation.currency, locale)}
+            </td>
+            <td className="py-2 text-right whitespace-nowrap tabular-nums">{formatDonationDate(donation.donated_on, locale)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 

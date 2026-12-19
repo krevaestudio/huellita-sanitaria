@@ -159,3 +159,4 @@ body {
   .landing .dash, .landing .rise { animation: none; }
   .landing .chev { transition: none; }
 }
+.landing section[id] { scroll-margin-top: 4.5rem; }

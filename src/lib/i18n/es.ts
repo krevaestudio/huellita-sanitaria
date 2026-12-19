@@ -1168,6 +1168,7 @@ export const es = {
       benefits: "Ventajas",
       how: "Cómo funciona",
       shelters: "Refugios",
+      donations: "Donaciones",
       devs: "Para devs",
       faq: "Preguntas",
       signup: "Crear cuenta",
@@ -1275,6 +1276,15 @@ export const es = {
       body: "Gratis, en tu celular, y con todo listo para la próxima consulta.",
       primary: "Crear mi cuenta",
       secondary: "Tengo un refugio",
+    },
+    donations: {
+      eyebrow: "Donaciones",
+      titleStart: "Ayudá a que ",
+      titleAccent: "siga creciendo.",
+      lead: "Huellita Sanitaria es libre y gratuita. Cada donación se reparte así:",
+      listTitle: "Últimas donaciones",
+      listNote: "Las cargamos a mano. Quien no pidió mostrar su nombre figura como Anónimo.",
+      seeAll: "Ver todas las donaciones",
     },
     footer: {
       license: "Huellita Sanitaria · Software libre (AGPL-3.0)",
