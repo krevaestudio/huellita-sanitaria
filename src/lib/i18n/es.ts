@@ -1080,9 +1080,8 @@ export const es = {
       inApp: "en {app}",
     },
     hero: {
-      badge: "Adopciones con historia clínica",
       placeholder: "Conocé los animales de {name} y cómo adoptarlos.",
-      whatsapp: "Escribinos por WhatsApp",
+      whatsapp: "Escribirnos",
       adopt: "Cómo adoptar",
     },
     band: {

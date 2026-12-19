@@ -1076,9 +1076,8 @@ export const en = {
       inApp: "on {app}",
     },
     hero: {
-      badge: "Adoptions with a medical history",
       placeholder: "Meet the animals of {name} and how to adopt them.",
-      whatsapp: "Write to us on WhatsApp",
+      whatsapp: "Write to us",
       adopt: "How to adopt",
     },
     band: {
