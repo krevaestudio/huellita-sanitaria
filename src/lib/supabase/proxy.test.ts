@@ -2,9 +2,13 @@ import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const getClaims = vi.fn();
+let cookieOptions: { cookies: { setAll: (c: { name: string; value: string; options: object }[], h: Record<string, string>) => void } };
 
 vi.mock("@supabase/ssr", () => ({
-  createServerClient: () => ({ auth: { getClaims } }),
+  createServerClient: (_url: string, _key: string, options: typeof cookieOptions) => {
+    cookieOptions = options;
+    return { auth: { getClaims } };
+  },
 }));
 
 import { updateSession } from "./proxy";
@@ -90,5 +94,45 @@ describe("updateSession: existing guard", () => {
       const response = await updateSession(request(`${path}?next=/invitacion/abc`));
       expect(locationOf(response)?.pathname, path).toBe("/invitacion/abc");
     }
+  });
+});
+
+describe("updateSession: regression pins", () => {
+  it("keeps refreshed cookies and cache-control on the landing rewrite", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SHOW_LANDING", "true");
+    getClaims.mockImplementation(async () => {
+      cookieOptions.cookies.setAll([{ name: "sb", value: "1", options: {} }], { "cache-control": "private, no-store" });
+      return { data: null };
+    });
+    const response = await updateSession(request("/"));
+    expect(response.headers.get("x-middleware-rewrite")).toMatch(/\/inicio$/);
+    expect(response.cookies.get("sb")?.value).toBe("1");
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+  });
+
+  it("redirects the MFA challenge path without a session", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SHOW_LANDING", "true");
+    signedIn(false);
+    const response = await updateSession(request("/iniciar-sesion/verificacion"));
+    expect(response.status).toBe(307);
+    expect(locationOf(response)?.pathname).toBe("/iniciar-sesion");
+  });
+
+  it("does not expose the landing route directly", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SHOW_LANDING", "true");
+    signedIn(false);
+    for (const path of ["/inicio", "/inicio/x"]) {
+      const response = await updateSession(request(path));
+      expect(response.status, path).toBe(307);
+      expect(locationOf(response)?.pathname, path).toBe("/iniciar-sesion");
+    }
+  });
+
+  it.each(["TRUE", "1"])("redirects `/` to login when the flag is %j", async (flag) => {
+    vi.stubEnv("NEXT_PUBLIC_SHOW_LANDING", flag);
+    signedIn(false);
+    const response = await updateSession(request("/"));
+    expect(response.status).toBe(307);
+    expect(locationOf(response)?.pathname).toBe("/iniciar-sesion");
   });
 });

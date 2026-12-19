@@ -13,8 +13,8 @@ Branch: `shelters` (the deployed edition; the landing describes the shelters fea
 - S8 (assumption) Copy goes through the app's dictionaries (`src/lib/i18n/es.ts` in Argentine voseo, `src/lib/i18n/en.ts` in English), using the app's palette and the existing assets `public/ico.png` and `public/duque.webp`.
 
 ## Tasks
-- [ ] T1 S1-S8 landing route, session guard for `/`, variable, copy, tests, README es/en — delegated writer — Risk: item 2 (changes the session guard in the proxy)
-- [ ] T2 S1-S8 independent verification and browser walk (390 and 1280 px, flag on and off, with and without session) — verifier + parent
+- [x] T1 (5da8123) S1-S8 landing route, session guard for `/`, variable, copy, tests, README es/en — delegated writer — Risk: item 2 (changes the session guard in the proxy)
+- [x] T2 (5da8123 + regression tests) S1-S8 independent verification and browser walk (390 and 1280 px, flag on and off, with and without session) — verifier + parent
 - [ ] T3 S4 deploy: `NEXT_PUBLIC_SHOW_LANDING=true` in Vercel (Production) and push with the user's OK — parent + user
 
 Route evidence: T1 is delegated by the long-session backstop (parent context near 150k after the deployment work); it is one unit, so one writer.
@@ -24,3 +24,5 @@ Route evidence: T1 is delegated by the long-session backstop (parent context nea
 - L2 (2026-12-18) Checked: the landing was never built; on 2026-12-13 the user chose "Solo maqueta primero". `/` is the dashboard in `src/app/(app)/page.tsx`, and `src/lib/supabase/proxy.ts` sends a visitor without a session to `/iniciar-sesion` because `/` is not in PUBLIC_PATHS.
 - L3 (2026-12-18, user) "si, pasala a la app con esa propuesta" (the proposal quoted in S2-S5).
 - L4 (2026-12-18) T1 by a delegated writer: rewrite `/` → `/inicio` in the session guard when `shouldShowLanding` holds (flag exactly `true`, no session, pathname exactly `/`); `/inicio` itself stays private, so it is only reachable through the rewrite. RED first (landing.test.ts missing module; proxy.test.ts rewrite test received null); then vitest 648, lint, tsc and build OK. S7 adjusted: "Donar" shows only with `NEXT_PUBLIC_DONATE_URL`, because `/donar` does not exist otherwise.
+- L5 (2026-12-18) T2 independent verifier on cf273f2..5da8123: S1-S8 pass, no blockers. Separate builds of the base, the change with the flag on, and the change with `TRUE`, probed on 13 paths: only `/` (and `/?x=1`, `/%2e`, which normalize to `/`) shows the landing; `/inicio`, `/inicio/x`, `/%2F`, `/mascotas` and the MFA path still go to `/iniciar-sesion`; with `TRUE` every path matches the base. Left to check on the deployed site: a signed-in user at `/` gets the dashboard (the landing page is served with `s-maxage`; on Vercel the proxy runs before the cache). Browser walk at 1280 px done; 390 px not possible here (the window does not resize and the app refuses frames), so it is checked on a phone after the deploy. The verifier's probes go into proxy.test.ts as regression tests.
+- L6 (2026-12-18) Regression tests from the verifier's probes added to proxy.test.ts: the rewrite keeps the refreshed cookie and cache-control; the MFA path, `/inicio` and `/inicio/x` redirect to login; flags `TRUE` and `1` keep the old start. `//inicio` skipped: in the test, `new URL("//inicio", origin)` reads `inicio` as the host. vitest 653, lint and tsc OK.
