@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { LICENSE_URL, ORIGINAL_REPO_URL, resolveDonateUrl, resolveSourceUrl } from "./project";
+import {
+  LICENSE_URL,
+  ORIGINAL_REPO_URL,
+  donationsEnabled,
+  resolveDonateCvu,
+  resolveDonateHolder,
+  resolveDonateUrl,
+  resolveSourceUrl,
+} from "./project";
 
 describe("project links", () => {
   it("points the license link at the LICENSE file of the original repository", () => {
@@ -54,5 +62,50 @@ describe("resolveDonateUrl", () => {
     expect(resolveDonateUrl("javascript:alert(1)")).toBeNull();
     expect(resolveDonateUrl("data:text/html,hi")).toBeNull();
     expect(resolveDonateUrl("cafecito.app/huellita")).toBeNull();
+  });
+});
+
+describe("resolveDonateCvu", () => {
+  it("returns the 22 digits, with or without spaces", () => {
+    expect(resolveDonateCvu("0000000000000000000000")).toBe("0000000000000000000000");
+    expect(resolveDonateCvu(" 00000000 00000000 000000 ")).toBe("0000000000000000000000");
+  });
+
+  it("returns null for 21 or 23 digits, letters, empty or unset", () => {
+    expect(resolveDonateCvu("000000000000000000000")).toBeNull();
+    expect(resolveDonateCvu("00000000000000000000000")).toBeNull();
+    expect(resolveDonateCvu("000000000000000000000a")).toBeNull();
+    expect(resolveDonateCvu("")).toBeNull();
+    expect(resolveDonateCvu("   ")).toBeNull();
+    expect(resolveDonateCvu(undefined)).toBeNull();
+  });
+});
+
+describe("resolveDonateHolder", () => {
+  it("trims the holder name", () => {
+    expect(resolveDonateHolder("  Nombre de prueba ")).toBe("Nombre de prueba");
+  });
+
+  it("returns null when empty, blank or unset", () => {
+    expect(resolveDonateHolder("")).toBeNull();
+    expect(resolveDonateHolder("   ")).toBeNull();
+    expect(resolveDonateHolder(undefined)).toBeNull();
+  });
+});
+
+describe("donationsEnabled", () => {
+  const cvu = "0000000000000000000000";
+  const url = "https://cafecito.app/huellita";
+
+  it("is on with only a CVU, only a URL, or both", () => {
+    expect(donationsEnabled(cvu, undefined)).toBe(true);
+    expect(donationsEnabled(undefined, url)).toBe(true);
+    expect(donationsEnabled(cvu, url)).toBe(true);
+  });
+
+  it("is off with neither, or with invalid values", () => {
+    expect(donationsEnabled(undefined, undefined)).toBe(false);
+    expect(donationsEnabled("123", "javascript:alert(1)")).toBe(false);
+    expect(donationsEnabled("", "")).toBe(false);
   });
 });

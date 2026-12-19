@@ -162,6 +162,8 @@ migraciones (se borran los datos locales).
 | `NEXT_PUBLIC_SITE_URL` | En producción, sí | Origen público de tu app, por ejemplo `https://tu-app.vercel.app`, con el que se arman los enlaces de invitación. Debe ser un origen `http(s)` sin ruta; la barra final se ignora. Sin valor o inválida: los enlaces usan los encabezados `Host`/`X-Forwarded-*` del pedido. |
 | `NEXT_PUBLIC_APP_TIME_ZONE` | No | Zona horaria IANA para "hoy" (tratamientos vigentes, fechas), por ejemplo `America/Mexico_City`. Sin valor o inválida: `America/Argentina/Buenos_Aires`. |
 | `NEXT_PUBLIC_DONATE_URL` | No | Enlace para donar a *tu* instalación (Cafecito, Mercado Pago, Ko-fi…), que activa la página pública de donaciones (ver [Donaciones](#donaciones)). Debe empezar con `http://` o `https://`. Sin valor o inválida: no hay página ni enlace para donar. |
+| `NEXT_PUBLIC_DONATE_CVU` | No | CVU de *tu* instalación (22 dígitos, con o sin espacios). `/donar` lo muestra con un botón para copiarlo. Con el CVU o con `NEXT_PUBLIC_DONATE_URL` se activa la página de donaciones. Sin valor o inválido: no se muestra. |
+| `NEXT_PUBLIC_DONATE_HOLDER` | No | Nombre del titular del CVU, que `/donar` muestra junto al número. |
 
 Los valores `NEXT_PUBLIC_*` se incluyen al compilar: volvé a compilar o publicar después de
 cambiarlos. Los dos valores de Supabase pueden estar en el navegador porque la seguridad por fila
@@ -274,11 +276,14 @@ enlace no lo gasta: los antivirus de correo y las vistas previas también abren 
 
 ## Donaciones
 
-Si configuras `NEXT_PUBLIC_DONATE_URL`, la instalación tiene una página pública `/donar` (enlazada
-desde Acerca de): explica a dónde va el dinero, lleva al enlace para donar y muestra quiénes
-donaron. Las donaciones llegan a *tu* cuenta; el reparto que muestra la página (70 % para un
-refugio, rescatista o animalito que necesite una cirugía, 30 % para mantener el proyecto) lo hacés
-vos por fuera de la app. Sin esa variable, la página no existe.
+Si configurás `NEXT_PUBLIC_DONATE_CVU` (con `NEXT_PUBLIC_DONATE_HOLDER` para el nombre del titular)
+o `NEXT_PUBLIC_DONATE_URL`, la instalación tiene una página pública `/donar` (enlazada desde Acerca
+de): explica a dónde va el dinero, muestra el CVU y su titular con un botón para copiarlo, lleva al
+enlace para donar si lo hay y muestra quiénes donaron. Alcanza con uno de los dos, el CVU o el enlace.
+Las donaciones llegan a *tu* cuenta; el reparto que muestra la página (70 % para un refugio o un
+animal que necesite recaudar dinero, 30 % para el desarrollo y el mantenimiento del proyecto) lo
+hacés vos por fuera de la app. Sin CVU ni enlace, la página no existe. Las donaciones se cargan a
+mano, no hay formulario público ni pagos integrados.
 
 La lista de donantes se carga a mano. Solo la escriben los **administradores de la plataforma**
 (migraciones `0014` y `0015`), desde **Mi cuenta → Administrar donaciones** (`/administracion/donaciones`);

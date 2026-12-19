@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ExternalLink, Heart } from "lucide-react";
 import { t } from "@/lib/i18n";
-import { LICENSE_URL, ORIGINAL_REPO_URL, resolveDonateUrl, resolveSourceUrl } from "@/lib/project";
+import { LICENSE_URL, ORIGINAL_REPO_URL, donationsEnabled, resolveSourceUrl } from "@/lib/project";
 
 const a = t.about;
 
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 // Literal reference so Next.js inlines the value at build time.
 const sourceUrl = resolveSourceUrl(process.env.NEXT_PUBLIC_SOURCE_URL);
-const donateUrl = resolveDonateUrl(process.env.NEXT_PUBLIC_DONATE_URL);
+const donationsOn = donationsEnabled(process.env.NEXT_PUBLIC_DONATE_CVU, process.env.NEXT_PUBLIC_DONATE_URL);
 
 const projectLinks = [
   { href: ORIGINAL_REPO_URL, label: a.links.original },
@@ -62,8 +62,8 @@ export default function AboutPage() {
               </li>
             ))}
           </ul>
-          {/* The donations page explains where the money goes; it exists only with a donate link. */}
-          {donateUrl && (
+          {/* The donations page explains where the money goes; it exists only with a CVU or a donate link. */}
+          {donationsOn && (
             <Link
               href="/donar"
               className="-ml-2 mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
