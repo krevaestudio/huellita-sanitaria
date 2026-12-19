@@ -1,7 +1,8 @@
 import { t } from "@/lib/i18n";
 import { formatDate } from "@/lib/medications/dates";
 import { MAX_ORDER_TEXT } from "@/lib/studies/orders";
-import { field, fieldRowClass, hintClass as hintTextClass, inputClass } from "../styles";
+import { field, fieldSpanFullClass, fieldSpanTwoClass, hintClass as hintTextClass, inputClass } from "../styles";
+import { FieldGrid } from "../ui/field-grid";
 import type { DocumentOption } from "./data";
 
 const f = t.studies.orderFields;
@@ -39,35 +40,34 @@ export function DocumentSelect({
 
 export function OrderFields({ documents }: { documents: readonly DocumentOption[] }) {
   return (
-    <>
-      <label className={field("full")}>
+    <FieldGrid>
+      <label className={`${field("full")} ${fieldSpanTwoClass}`}>
         {f.title}
         <input name="title" type="text" required maxLength={MAX_ORDER_TEXT} placeholder={f.titleHint} className={inputClass} />
       </label>
       <label className={field("full")}>
+        {f.requestedBy}
+        <input name="requested_by" type="text" maxLength={MAX_ORDER_TEXT} className={inputClass} />
+      </label>
+      {/* On three columns the list of studies is two rows tall, with both dates beside it. */}
+      <label className={`${field("full")} ${fieldSpanFullClass} ${fieldSpanTwoClass} @3xl:row-span-2`}>
         {f.studies}
         <textarea name="studies" rows={4} className={inputClass} />
         <span className={hintClass}>{f.studiesHint}</span>
       </label>
-      <div className={fieldRowClass}>
-        <label className={field("select")}>
-          {f.requestedOn}
-          <input name="requested_on" type="date" className={inputClass} />
-        </label>
-        <label className={field("select")}>
-          {f.validFrom}
-          <input name="valid_from" type="date" className={inputClass} />
-        </label>
-      </div>
-      <label className={field("medium")}>
-        {f.requestedBy}
-        <input name="requested_by" type="text" maxLength={MAX_ORDER_TEXT} className={inputClass} />
+      <label className={field("full")}>
+        {f.requestedOn}
+        <input name="requested_on" type="date" className={inputClass} />
       </label>
       <label className={field("full")}>
+        {f.validFrom}
+        <input name="valid_from" type="date" className={inputClass} />
+      </label>
+      <label className={`${field("full")} ${fieldSpanTwoClass}`}>
         {f.instructions}
         <textarea name="instructions" rows={2} placeholder={f.instructionsHint} className={inputClass} />
       </label>
       <DocumentSelect name="request_document_id" label={f.requestDocument} documents={documents} />
-    </>
+    </FieldGrid>
   );
 }

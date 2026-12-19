@@ -40,10 +40,11 @@ export const listRowLinkClass =
 /** Vertical rhythm between a page header and its content, and between cards. */
 export const pageClass = "space-y-6";
 
-/** Form column: capped so inputs never stretch across the page frame, left-aligned with the page title (no `mx-auto`). */
-export const formColumnClass = "flex w-full min-w-0 max-w-xl flex-col gap-6";
-/** Same, for a form that has two columns of fields inside. */
-export const formColumnWideClass = "flex w-full min-w-0 max-w-2xl flex-col gap-6";
+/**
+ * Form column: the page's whole width, left-aligned with the page title. Its fields go in a `FieldGrid`
+ * (`ui/field-grid.tsx`), so they share the width in columns instead of stretching across it.
+ */
+export const formColumnClass = "flex w-full min-w-0 flex-col gap-6";
 /** Fields (or related field rows) of one section. */
 export const fieldStackClass = "flex flex-col gap-4";
 /** Related short fields share one row and wrap on narrow screens. */
@@ -62,6 +63,10 @@ const fieldWidths = {
   full: "w-full",
 } as const;
 export type FieldWidth = keyof typeof fieldWidths;
+/** A `FieldGrid` field that takes its whole row: long text such as notes. */
+export const fieldSpanFullClass = "@lg:col-span-full";
+/** A `FieldGrid` field two columns wide on a wide page, such as a short text area beside a field. */
+export const fieldSpanTwoClass = "@3xl:col-span-2";
 /** Class for a field's label wrapper: `<label className={field("short")}>`. */
 export const field = (width: FieldWidth) => `${fieldClass} ${fieldWidths[width]}`;
 /** Help text under an input. */

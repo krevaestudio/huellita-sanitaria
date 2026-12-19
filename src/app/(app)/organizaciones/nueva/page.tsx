@@ -1,7 +1,8 @@
 import { t } from "@/lib/i18n";
 import { MAX_ORGANIZATION_NAME_LENGTH } from "@/lib/organizations/team";
 import { ActionForm } from "../../medicacion/action-form";
-import { field, hintClass, inputClass, pageClass } from "../../styles";
+import { field, fieldSpanTwoClass, hintClass, inputClass, pageClass } from "../../styles";
+import { FieldGrid } from "../../ui/field-grid";
 import { PageHeader } from "../../ui/page-header";
 import { Section } from "../../ui/section";
 import { createOrganization } from "../actions";
@@ -14,13 +15,15 @@ export default function NewOrganizationPage() {
       <PageHeader title={o.new.title} description={o.new.intro} back={{ href: "/organizaciones", label: o.back }} />
       <ActionForm action={createOrganization} submitLabel={o.new.submit} pendingLabel={o.new.submitting} layout="sections">
         <Section>
-          <label className={field("full")}>
-            {o.new.name}
-            <input name="name" required maxLength={MAX_ORGANIZATION_NAME_LENGTH} className={inputClass} aria-describedby="org-name-hint" />
-            <span id="org-name-hint" className={hintClass}>
-              {o.new.nameHint}
-            </span>
-          </label>
+          <FieldGrid>
+            <label className={`${field("full")} ${fieldSpanTwoClass}`}>
+              {o.new.name}
+              <input name="name" required maxLength={MAX_ORGANIZATION_NAME_LENGTH} className={inputClass} aria-describedby="org-name-hint" />
+              <span id="org-name-hint" className={hintClass}>
+                {o.new.nameHint}
+              </span>
+            </label>
+          </FieldGrid>
         </Section>
       </ActionForm>
     </section>

@@ -1,6 +1,7 @@
 import { t } from "@/lib/i18n";
 import { SHELTER_STATUSES } from "@/lib/organizations/animals";
-import { field, fieldRowClass, hintClass, inputClass } from "../styles";
+import { field, hintClass, inputClass, type FieldWidth } from "../styles";
+import { FieldGrid } from "../ui/field-grid";
 import { Section } from "../ui/section";
 
 const f = t.pets.fields;
@@ -15,8 +16,8 @@ export type AnimalDefaults = {
 export function AnimalFields({ defaults, today }: { defaults?: AnimalDefaults; today?: string }) {
   return (
     <Section title={f.shelterSection}>
-      <div className={fieldRowClass}>
-        <label className={field("select")}>
+      <FieldGrid>
+        <label className={field("full")}>
           {f.shelterStatus}
           <select name="shelter_status" required defaultValue={defaults?.shelter_status ?? "available"} className={inputClass}>
             {SHELTER_STATUSES.map((status) => (
@@ -26,20 +27,20 @@ export function AnimalFields({ defaults, today }: { defaults?: AnimalDefaults; t
             ))}
           </select>
         </label>
-        <label className={field("select")}>
+        <label className={field("full")}>
           {f.intakeDate}
           <input name="intake_date" type="date" defaultValue={(defaults ? defaults.intake_date : today) ?? ""} className={inputClass} />
         </label>
-      </div>
-      <MicrochipField defaultValue={defaults?.microchip} />
+        <MicrochipField defaultValue={defaults?.microchip} width="full" />
+      </FieldGrid>
     </Section>
   );
 }
 
 /** On its own for an adopted pet, which keeps its microchip but not the shelter fields. */
-export function MicrochipField({ defaultValue }: { defaultValue?: string | null }) {
+export function MicrochipField({ defaultValue, width = "medium" }: { defaultValue?: string | null; width?: FieldWidth }) {
   return (
-    <label className={field("medium")}>
+    <label className={field(width)}>
       {f.microchip}
       <input
         name="microchip"

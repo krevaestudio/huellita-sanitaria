@@ -8,7 +8,8 @@ import { MAX_RESULT_TEXT } from "@/lib/studies/results-form";
 import { getCurrentPet } from "@/lib/pet";
 import { ActionForm } from "../../../../medicacion/action-form";
 import { PetUnavailable, ReadOnlyNotice } from "../../../../pet-status";
-import { field, fieldRowClass, hintClass as hintTextClass, inputClass, pageClass, type FieldWidth } from "../../../../styles";
+import { field, hintClass as hintTextClass, inputClass, pageClass, type FieldWidth } from "../../../../styles";
+import { FieldGrid } from "../../../../ui/field-grid";
 import { PageHeader } from "../../../../ui/page-header";
 import { Section } from "../../../../ui/section";
 import { updateResult } from "../../../actions";
@@ -76,13 +77,13 @@ function ResultFields({ row }: { row: LabResult }) {
   return (
     <>
       <Section>
-        <div className={fieldRowClass}>
-          <label className={field("select")}>
+        <FieldGrid>
+          <label className={field("full")}>
             {e.sampledOn}
             <input name="sampled_on" type="date" required defaultValue={row.sampled_on} className={inputClass} />
           </label>
-          {text("lab", e.lab, row.lab ?? "", "select")}
-          <label className={field("select")}>
+          {text("lab", e.lab, row.lab ?? "", "full")}
+          <label className={field("full")}>
             {e.panel}
             <select name="panel" defaultValue={row.panel ?? ""} className={inputClass}>
               <option value="">{e.choosePanel}</option>
@@ -94,33 +95,35 @@ function ResultFields({ row }: { row: LabResult }) {
               {!panelIsKnown && <option value={row.panel!}>{row.panel}</option>}
             </select>
           </label>
-        </div>
+        </FieldGrid>
       </Section>
       <Section description={e.valueHint}>
-        {text("analyte", e.analyte, row.analyte, "full", { required: "" })}
-        <div className={fieldRowClass}>
-          {text("value", e.value, value, "short", { required: "" })}
-          {text("unit", e.unit, row.unit ?? "", "short")}
-          {text("ref_low", e.refLow, numberText(row.ref_low), "short", { inputMode: "decimal" })}
-          {text("ref_high", e.refHigh, numberText(row.ref_high), "short", { inputMode: "decimal" })}
-        </div>
-        <label className={field("select")}>
-          {e.interpretation}
-          <select name="manual_flag" defaultValue={row.flag === "abnormal" || row.flag === "normal" ? row.flag : ""} className={inputClass}>
-            <option value="">{e.interpretationNone}</option>
-            <option value="normal">{s.flags.normal}</option>
-            <option value="abnormal">{s.flags.abnormal}</option>
-          </select>
-        </label>
+        <FieldGrid>
+          {text("analyte", e.analyte, row.analyte, "full", { required: "" })}
+          {text("value", e.value, value, "full", { required: "" })}
+          {text("unit", e.unit, row.unit ?? "", "full")}
+          {text("ref_low", e.refLow, numberText(row.ref_low), "full", { inputMode: "decimal" })}
+          {text("ref_high", e.refHigh, numberText(row.ref_high), "full", { inputMode: "decimal" })}
+          <label className={field("full")}>
+            {e.interpretation}
+            <select name="manual_flag" defaultValue={row.flag === "abnormal" || row.flag === "normal" ? row.flag : ""} className={inputClass}>
+              <option value="">{e.interpretationNone}</option>
+              <option value="normal">{s.flags.normal}</option>
+              <option value="abnormal">{s.flags.abnormal}</option>
+            </select>
+          </label>
+        </FieldGrid>
       </Section>
       <Section title={e.moreFields}>
-        <label className={field("medium")}>
-          {e.code}
-          <input name="analyte_code" type="text" autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={100} defaultValue={row.analyte_code ?? ""} className={inputClass} />
-          <span className={hintClass}>{e.codeHint}</span>
-        </label>
-        {text("ref_text", e.refText, row.ref_text ?? "", "medium", { placeholder: e.refTextHint })}
-        {text("method", e.method, row.method ?? "", "medium")}
+        <FieldGrid>
+          <label className={field("full")}>
+            {e.code}
+            <input name="analyte_code" type="text" autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={100} defaultValue={row.analyte_code ?? ""} className={inputClass} />
+            <span className={hintClass}>{e.codeHint}</span>
+          </label>
+          {text("ref_text", e.refText, row.ref_text ?? "", "full", { placeholder: e.refTextHint })}
+          {text("method", e.method, row.method ?? "", "full")}
+        </FieldGrid>
       </Section>
     </>
   );

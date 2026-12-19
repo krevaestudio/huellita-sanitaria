@@ -92,19 +92,22 @@ export function UploadForm({ petId }: { petId: string }) {
     <form onSubmit={handleSubmit} className={formColumnClass}>
       <fieldset disabled={pending} className="min-w-0">
         <Section>
-          <label className={field("full")}>
-            {t.documents.fields.file}
-            <input
-              name="file"
-              type="file"
-              required
-              accept={FILE_ACCEPT}
-              onChange={handleFileChange}
-              className={`${inputClass} file:mr-3 file:rounded-md file:border-0 file:bg-surface-muted file:px-3 file:py-1 file:text-foreground`}
-            />
-            <span className={hintClass}>{t.documents.fields.fileHint}</span>
-          </label>
-          <MetadataFields />
+          <MetadataFields
+            file={
+              <label className={field("full")}>
+                {t.documents.fields.file}
+                <input
+                  name="file"
+                  type="file"
+                  required
+                  accept={FILE_ACCEPT}
+                  onChange={handleFileChange}
+                  className={`${inputClass} file:mr-3 file:rounded-md file:border-0 file:bg-surface-muted file:px-3 file:py-1 file:text-foreground`}
+                />
+                <span className={hintClass}>{t.documents.fields.fileHint}</span>
+              </label>
+            }
+          />
         </Section>
       </fieldset>
       {error && (

@@ -10,7 +10,8 @@ import { PANELS } from "@/lib/studies/panels";
 import { MAX_RESULT_TEXT } from "@/lib/studies/results-form";
 import { parseDecimal, parseResultValue } from "@/lib/studies/values";
 import { MessageText, useTransientMessage } from "../../../medicacion/use-transient-message";
-import { field, fieldRowClass, formColumnWideClass, type FieldWidth, hintClass as hintTextClass, inputClass, secondaryButtonClass, submitButtonClass } from "../../../styles";
+import { field, formColumnClass, type FieldWidth, hintClass as hintTextClass, inputClass, secondaryButtonClass, submitButtonClass } from "../../../styles";
+import { FieldGrid } from "../../../ui/field-grid";
 import { Section } from "../../../ui/section";
 import { createResults } from "../../actions";
 import type { DocumentOption } from "../../data";
@@ -115,32 +116,32 @@ export function ResultsEntryForm({ documents, defaultDocumentId, defaultSampledO
   }
 
   return (
-    <form onSubmit={handleSubmit} className={formColumnWideClass}>
+    <form onSubmit={handleSubmit} className={formColumnClass}>
       <fieldset disabled={pending} className="flex min-w-0 flex-col gap-6">
         <Section>
-          <label className={field("medium")}>
-            {e.document}
-            <select name="document_id" required defaultValue={defaultDocumentId} className={inputClass}>
-              <option value="" disabled>
-                {e.chooseDocument}
-              </option>
-              {documents.map((doc) => (
-                <option key={doc.id} value={doc.id}>
-                  {documentOptionLabel(doc)}
+          <FieldGrid columns={4}>
+            <label className={field("full")}>
+              {e.document}
+              <select name="document_id" required defaultValue={defaultDocumentId} className={inputClass}>
+                <option value="" disabled>
+                  {e.chooseDocument}
                 </option>
-              ))}
-            </select>
-          </label>
-          <div className={fieldRowClass}>
-            <label className={field("select")}>
+                {documents.map((doc) => (
+                  <option key={doc.id} value={doc.id}>
+                    {documentOptionLabel(doc)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={field("full")}>
               {e.sampledOn}
               <input name="sampled_on" type="date" required defaultValue={defaultSampledOn} className={inputClass} />
             </label>
-            <label className={field("select")}>
+            <label className={field("full")}>
               {e.lab}
               <input name="lab" type="text" maxLength={MAX_RESULT_TEXT} className={inputClass} />
             </label>
-            <label className={field("select")}>
+            <label className={field("full")}>
               {e.panel}
               <select name="panel" value={panel} onChange={(event) => changePanel(event.target.value)} className={inputClass}>
                 <option value="">{e.choosePanel}</option>
@@ -151,7 +152,7 @@ export function ResultsEntryForm({ documents, defaultDocumentId, defaultSampledO
                 ))}
               </select>
             </label>
-          </div>
+          </FieldGrid>
         </Section>
 
         <Section title={e.rowsTitle} description={e.valueHint}>
@@ -220,52 +221,54 @@ function ResultRowFields({ row, number, canRemove, onChange, onRemove }: RowProp
           {e.computedFlag} <FlagBadge flag={flag} />
         </span>
       </div>
-      {input("analyte", "analyte", e.analyte, "full", { placeholder: e.analyteHint })}
-      <div className={fieldRowClass}>
-        {input("value", "value", e.value, "short", { inputMode: "text" })}
-        {input("unit", "unit", e.unit, "short")}
-        {input("ref_low", "refLow", e.refLow, "short", { inputMode: "decimal" })}
-        {input("ref_high", "refHigh", e.refHigh, "short", { inputMode: "decimal" })}
-      </div>
-      <label className={field("select")}>
-        {e.interpretation}
-        {/* Always submitted (a disabled control is not), so row columns stay aligned. */}
-        <input type="hidden" name="manual_flag" value={qualitative ? row.manualFlag : ""} />
-        <select
-          value={qualitative ? row.manualFlag : ""}
-          disabled={!qualitative}
-          onChange={(event) => onChange({ manualFlag: event.target.value })}
-          className={inputClass}
-        >
-          <option value="">{e.interpretationNone}</option>
-          <option value="normal">{s.flags.normal}</option>
-          <option value="abnormal">{s.flags.abnormal}</option>
-        </select>
-      </label>
+      <FieldGrid>
+        {input("analyte", "analyte", e.analyte, "full", { placeholder: e.analyteHint })}
+        {input("value", "value", e.value, "full", { inputMode: "text" })}
+        {input("unit", "unit", e.unit, "full")}
+        {input("ref_low", "refLow", e.refLow, "full", { inputMode: "decimal" })}
+        {input("ref_high", "refHigh", e.refHigh, "full", { inputMode: "decimal" })}
+        <label className={field("full")}>
+          {e.interpretation}
+          {/* Always submitted (a disabled control is not), so row columns stay aligned. */}
+          <input type="hidden" name="manual_flag" value={qualitative ? row.manualFlag : ""} />
+          <select
+            value={qualitative ? row.manualFlag : ""}
+            disabled={!qualitative}
+            onChange={(event) => onChange({ manualFlag: event.target.value })}
+            className={inputClass}
+          >
+            <option value="">{e.interpretationNone}</option>
+            <option value="normal">{s.flags.normal}</option>
+            <option value="abnormal">{s.flags.abnormal}</option>
+          </select>
+        </label>
+      </FieldGrid>
       {/* Secondary fields stay in the DOM (and are submitted) while folded; none of them is disabled. */}
       <details className="rounded-lg border border-border">
         <summary className="min-h-11 cursor-pointer rounded-lg p-3 text-sm font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring">
           {e.moreFields}
         </summary>
-        <div className="flex flex-col gap-4 px-3 pb-3">
-          <label className={field("medium")}>
-            {e.code}
-            <input
-              name="analyte_code"
-              type="text"
-              autoComplete="off"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              maxLength={100}
-              value={row.code}
-              onChange={(event) => onChange({ code: event.target.value, codeEdited: event.target.value !== "" })}
-              className={inputClass}
-            />
-            <span className={hintClass}>{e.codeHint}</span>
-          </label>
-          {input("ref_text", "refText", e.refText, "medium", { placeholder: e.refTextHint })}
-          {input("method", "method", e.method, "medium")}
+        <div className="px-3 pb-3">
+          <FieldGrid>
+            <label className={field("full")}>
+              {e.code}
+              <input
+                name="analyte_code"
+                type="text"
+                autoComplete="off"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                maxLength={100}
+                value={row.code}
+                onChange={(event) => onChange({ code: event.target.value, codeEdited: event.target.value !== "" })}
+                className={inputClass}
+              />
+              <span className={hintClass}>{e.codeHint}</span>
+            </label>
+            {input("ref_text", "refText", e.refText, "full", { placeholder: e.refTextHint })}
+            {input("method", "method", e.method, "full")}
+          </FieldGrid>
         </div>
       </details>
       {canRemove && (

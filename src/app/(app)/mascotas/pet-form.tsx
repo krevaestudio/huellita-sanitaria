@@ -6,7 +6,8 @@ import { t } from "@/lib/i18n";
 import { MAX_BREED_LENGTH, MAX_NAME_LENGTH, MAX_NOTES_LENGTH, SEXES, isSex } from "@/lib/pets/form";
 import { SPECIES } from "@/lib/pets/species";
 import { MessageText, useTransientMessage } from "../medicacion/use-transient-message";
-import { field, fieldRowClass, fieldStackClass, formColumnClass, inputClass, submitButtonClass } from "../styles";
+import { field, fieldSpanFullClass, fieldSpanTwoClass, formColumnClass, inputClass, submitButtonClass } from "../styles";
+import { FieldGrid } from "../ui/field-grid";
 import { FormActions } from "../ui/form-actions";
 import { Section } from "../ui/section";
 import { resetOnHide } from "../../reset-on-hide";
@@ -92,9 +93,9 @@ export function PetForm({
     >
       <fieldset disabled={pending} className="flex min-w-0 flex-col gap-6">
         <Section>
-          <div className={fieldStackClass}>
+          <FieldGrid>
             {organizations.length > 0 && (
-              <label className={field("medium")}>
+              <label className={field("full")}>
                 {f.owner}
                 <select
                   name="owner"
@@ -115,57 +116,53 @@ export function PetForm({
               {f.name}
               <input name="name" required maxLength={MAX_NAME_LENGTH} defaultValue={defaults?.name ?? ""} className={inputClass} />
             </label>
-            <div className={fieldRowClass}>
-              <label className={field("select")}>
-                {f.species}
-                <select name="species" required defaultValue={defaults?.species ?? ""} className={inputClass}>
-                  <option value="" disabled>
-                    {f.choose}
-                  </option>
-                  {SPECIES.map((species) => (
-                    <option key={species} value={species}>
-                      {p.species[species]}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className={field("medium")}>
-                {f.breed}
-                <input name="breed" maxLength={MAX_BREED_LENGTH} defaultValue={defaults?.breed ?? ""} className={inputClass} />
-              </label>
-            </div>
-            <div className={fieldRowClass}>
-              <label className={field("select")}>
-                {f.sex}
-                <select name="sex" defaultValue={defaults?.sex ?? ""} className={inputClass}>
-                  <option value="">{f.sexUnknown}</option>
-                  {SEXES.map((sex) => (
-                    <option key={sex} value={sex}>
-                      {p.sexes[sex]}
-                    </option>
-                  ))}
-                  {legacySex && <option value={legacySex}>{legacySex}</option>}
-                </select>
-              </label>
-              <label className={field("select")}>
-                {f.birthDate}
-                <input name="birth_date" type="date" defaultValue={defaults?.birth_date ?? ""} className={inputClass} />
-              </label>
-              <label className={field("short")}>
-                {f.weight}
-                <input
-                  name="weight_kg"
-                  inputMode="decimal"
-                  defaultValue={defaults?.weight_kg != null ? String(defaults.weight_kg) : ""}
-                  className={inputClass}
-                />
-              </label>
-            </div>
             <label className={field("full")}>
+              {f.species}
+              <select name="species" required defaultValue={defaults?.species ?? ""} className={inputClass}>
+                <option value="" disabled>
+                  {f.choose}
+                </option>
+                {SPECIES.map((species) => (
+                  <option key={species} value={species}>
+                    {p.species[species]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={field("full")}>
+              {f.breed}
+              <input name="breed" maxLength={MAX_BREED_LENGTH} defaultValue={defaults?.breed ?? ""} className={inputClass} />
+            </label>
+            <label className={field("full")}>
+              {f.sex}
+              <select name="sex" defaultValue={defaults?.sex ?? ""} className={inputClass}>
+                <option value="">{f.sexUnknown}</option>
+                {SEXES.map((sex) => (
+                  <option key={sex} value={sex}>
+                    {p.sexes[sex]}
+                  </option>
+                ))}
+                {legacySex && <option value={legacySex}>{legacySex}</option>}
+              </select>
+            </label>
+            <label className={field("full")}>
+              {f.birthDate}
+              <input name="birth_date" type="date" defaultValue={defaults?.birth_date ?? ""} className={inputClass} />
+            </label>
+            <label className={field("full")}>
+              {f.weight}
+              <input
+                name="weight_kg"
+                inputMode="decimal"
+                defaultValue={defaults?.weight_kg != null ? String(defaults.weight_kg) : ""}
+                className={inputClass}
+              />
+            </label>
+            <label className={`${field("full")} ${organizations.length > 0 ? fieldSpanTwoClass : fieldSpanFullClass}`}>
               {f.notes}
               <textarea name="notes" rows={3} maxLength={MAX_NOTES_LENGTH} defaultValue={defaults?.notes ?? ""} className={inputClass} />
             </label>
-          </div>
+          </FieldGrid>
         </Section>
         {defaults?.organization_id ? <AnimalFields defaults={defaults} /> : owner !== "me" && <AnimalFields today={today} />}
         {defaults && !defaults.organization_id && defaults.microchip && (

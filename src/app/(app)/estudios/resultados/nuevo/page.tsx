@@ -41,7 +41,7 @@ async function NewResults({ searchParams }: Pick<PageProps<"/estudios/resultados
   const labDocuments = documents.filter((doc) => doc.kind === "lab_result");
   if (labDocuments.length === 0) {
     return (
-      <Section className="max-w-xl">
+      <Section>
         <p className="text-muted">{s.entry.noLabDocuments}</p>
         <Link href="/documentos/nuevo" className={`${primaryButtonClass} min-h-11`}>
           {s.entry.uploadDocument}
