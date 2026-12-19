@@ -5,16 +5,19 @@ import { requireMfaSatisfied } from "@/lib/auth/mfa-server";
 import { t } from "@/lib/i18n";
 import { errorSummary } from "@/lib/security/log";
 import { createClient } from "@/lib/supabase/server";
+import { pageClass } from "../styles";
+import { PageHeader } from "../ui/page-header";
+import { Section } from "../ui/section";
 import { MfaSection } from "./mfa-section";
 import { PasswordForm } from "./password-form";
 
 const a = t.account;
-const sectionClass = "space-y-3 rounded-xl border border-border bg-surface p-4";
+const linkClass = "inline-flex min-h-11 items-center text-sm font-medium text-accent hover:underline";
 
 export default function AccountPage() {
   return (
-    <section className="space-y-4">
-      <h1 className="text-2xl font-semibold text-foreground">{a.title}</h1>
+    <section className={pageClass}>
+      <PageHeader title={a.title} />
       <Suspense fallback={<p className="text-muted">{t.dashboard.loading}</p>}>
         <Account />
       </Suspense>
@@ -41,36 +44,34 @@ async function Account() {
       <p className="text-sm text-muted">
         {a.email}: <span className="text-foreground">{email}</span>
       </p>
-      <div className={sectionClass}>
-        <h2 className="text-lg font-semibold text-foreground">{a.passwordTitle}</h2>
-        <p className="text-sm text-muted">{a.passwordDescription}</p>
-        <PasswordForm />
-      </div>
-      <div className={sectionClass}>
-        <h2 className="text-lg font-semibold text-foreground">{a.mfaTitle}</h2>
-        <p className="text-sm text-muted">{a.mfaDescription}</p>
-        {error ? <p role="alert" className="text-sm text-danger">{a.mfaErrors.failed}</p> : <MfaSection factorId={factorId} />}
-      </div>
-      <div className={sectionClass}>
-        <h2 className="text-lg font-semibold text-foreground">{a.organizationsTitle}</h2>
-        <p className="text-sm text-muted">{a.organizationsDescription}</p>
-        <Link href="/organizaciones" className="inline-flex min-h-11 items-center text-sm font-medium text-accent hover:underline">
-          {a.organizationsLink}
-        </Link>
-      </div>
-      {isAdmin && (
-        <div className={sectionClass}>
-          <h2 className="text-lg font-semibold text-foreground">{a.adminTitle}</h2>
-          <div className="flex flex-col">
-            <Link href="/administracion/donaciones" className="inline-flex min-h-11 items-center text-sm font-medium text-accent hover:underline">
-              {a.adminDonations}
+      {/* Two columns on desktop: security on the left, the rest on the right. */}
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <Section title={a.passwordTitle} description={a.passwordDescription}>
+          <PasswordForm />
+        </Section>
+        <div className="min-w-0 space-y-6">
+          <Section title={a.mfaTitle} description={a.mfaDescription}>
+            {error ? <p role="alert" className="text-sm text-danger">{a.mfaErrors.failed}</p> : <MfaSection factorId={factorId} />}
+          </Section>
+          <Section title={a.organizationsTitle} description={a.organizationsDescription}>
+            <Link href="/organizaciones" className={linkClass}>
+              {a.organizationsLink}
             </Link>
-            <Link href="/administracion/organizaciones" className="inline-flex min-h-11 items-center text-sm font-medium text-accent hover:underline">
-              {a.adminOrganizations}
-            </Link>
-          </div>
+          </Section>
+          {isAdmin && (
+            <Section title={a.adminTitle}>
+              <div className="flex flex-col">
+                <Link href="/administracion/donaciones" className={linkClass}>
+                  {a.adminDonations}
+                </Link>
+                <Link href="/administracion/organizaciones" className={linkClass}>
+                  {a.adminOrganizations}
+                </Link>
+              </div>
+            </Section>
+          )}
         </div>
-      )}
+      </div>
     </>
   );
 }

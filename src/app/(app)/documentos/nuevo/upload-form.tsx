@@ -10,7 +10,9 @@ import { isOrganizationStorageError } from "@/lib/organizations/upload-error";
 import { createClient } from "@/lib/supabase/client";
 import { createDocument } from "../actions";
 import { MetadataFields } from "../metadata-fields";
-import { inputClass, labelClass, primaryButtonClass } from "../../styles";
+import { field, formColumnClass, hintClass, inputClass, submitButtonClass } from "../../styles";
+import { FormActions } from "../../ui/form-actions";
+import { Section } from "../../ui/section";
 import { errorSummary } from "@/lib/security/log";
 
 const BUCKET = "documents";
@@ -87,30 +89,34 @@ export function UploadForm({ petId }: { petId: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-4">
-      <fieldset disabled={pending} className="flex flex-col gap-4">
-        <label className={labelClass}>
-          {t.documents.fields.file}
-          <input
-            name="file"
-            type="file"
-            required
-            accept={FILE_ACCEPT}
-            onChange={handleFileChange}
-            className={`${inputClass} file:mr-3 file:rounded-md file:border-0 file:bg-surface-muted file:px-3 file:py-1 file:text-foreground`}
-          />
-          <span className="font-normal text-muted">{t.documents.fields.fileHint}</span>
-        </label>
-        <MetadataFields />
+    <form onSubmit={handleSubmit} className={formColumnClass}>
+      <fieldset disabled={pending} className="min-w-0">
+        <Section>
+          <label className={field("full")}>
+            {t.documents.fields.file}
+            <input
+              name="file"
+              type="file"
+              required
+              accept={FILE_ACCEPT}
+              onChange={handleFileChange}
+              className={`${inputClass} file:mr-3 file:rounded-md file:border-0 file:bg-surface-muted file:px-3 file:py-1 file:text-foreground`}
+            />
+            <span className={hintClass}>{t.documents.fields.fileHint}</span>
+          </label>
+          <MetadataFields />
+        </Section>
       </fieldset>
       {error && (
         <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       )}
-      <button type="submit" disabled={pending} aria-busy={pending} className={primaryButtonClass}>
-        {pending ? t.documents.uploading : t.documents.submitUpload}
-      </button>
+      <FormActions>
+        <button type="submit" disabled={pending} aria-busy={pending} className={submitButtonClass}>
+          {pending ? t.documents.uploading : t.documents.submitUpload}
+        </button>
+      </FormActions>
     </form>
   );
 }

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { t } from "@/lib/i18n";
 import { ConfirmAction } from "../mascotas/[id]/editar/confirm-action";
-import { inputClass, labelClass, primaryButtonClass, secondaryButtonClass } from "../styles";
+import { field, inputClass, primaryButtonClass, secondaryButtonClass, submitButtonClass } from "../styles";
 import { cancelMfaEnrollment, confirmMfaEnrollment, disableMfa, startMfaEnrollment } from "./actions";
 
 const a = t.account;
@@ -106,7 +106,7 @@ export function MfaSection({ factorId }: { factorId: string | null }) {
         <p className="text-sm text-muted">
           {a.mfaSecret}: <code className="break-all text-foreground select-all">{setup.secret}</code>
         </p>
-        <label className={labelClass}>
+        <label className={field("select")}>
           {a.mfaCode}
           <input
             name="code"
@@ -117,15 +117,15 @@ export function MfaSection({ factorId }: { factorId: string | null }) {
             pattern="[0-9 ]*"
             maxLength={7}
             required
-            className={`${inputClass} min-h-11 max-w-40 tracking-widest`}
+            className={`${inputClass} min-h-11 tracking-widest`}
           />
         </label>
         {feedback}
         <div className="flex flex-wrap gap-2">
-          <button type="submit" disabled={pending} className={`${primaryButtonClass} min-h-11`}>
+          <button type="submit" disabled={pending} className={submitButtonClass}>
             {pending ? a.mfaConfirming : a.mfaConfirm}
           </button>
-          <button type="button" onClick={cancel} disabled={pending} className={`${secondaryButtonClass} min-h-11`}>
+          <button type="button" onClick={cancel} disabled={pending} className={`${secondaryButtonClass} min-h-11 w-full sm:w-auto`}>
             {a.mfaCancel}
           </button>
         </div>
@@ -137,7 +137,7 @@ export function MfaSection({ factorId }: { factorId: string | null }) {
     <div className="space-y-3">
       <p className="text-sm font-medium text-foreground">{a.mfaOff}</p>
       {feedback}
-      <button type="button" onClick={start} disabled={pending} className={`${primaryButtonClass} min-h-11`}>
+      <button type="button" onClick={start} disabled={pending} className={`${primaryButtonClass} min-h-11 w-full sm:w-auto`}>
         {pending ? a.mfaStarting : a.mfaEnable}
       </button>
     </div>

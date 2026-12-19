@@ -2,6 +2,7 @@
 export const en = {
   appName: "Huellita Sanitaria",
   appDescription: "Health records for your pets",
+  riskZone: "Danger zone",
   about: {
     title: "About Huellita Sanitaria",
     link: "About",
@@ -212,6 +213,7 @@ export const en = {
       choose: "Choose…",
       owner: "Belongs to",
       ownerMe: "Me (personal pet)",
+      shelterSection: "Organization details",
       shelterStatus: "Status",
       intakeDate: "Intake date",
       microchip: "Microchip",

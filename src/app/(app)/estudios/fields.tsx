@@ -1,11 +1,11 @@
 import { t } from "@/lib/i18n";
 import { formatDate } from "@/lib/medications/dates";
 import { MAX_ORDER_TEXT } from "@/lib/studies/orders";
-import { inputClass, labelClass } from "../styles";
+import { field, fieldRowClass, hintClass as hintTextClass, inputClass } from "../styles";
 import type { DocumentOption } from "./data";
 
 const f = t.studies.orderFields;
-const hintClass = "font-normal text-muted";
+const hintClass = hintTextClass;
 
 export function documentOptionLabel(doc: Pick<DocumentOption, "title" | "document_date">): string {
   return doc.document_date ? `${doc.title} (${formatDate(doc.document_date)})` : doc.title;
@@ -23,7 +23,7 @@ export function DocumentSelect({
   defaultValue?: string;
 }) {
   return (
-    <label className={labelClass}>
+    <label className={field("full")}>
       {label}
       <select name={name} defaultValue={defaultValue} className={inputClass}>
         <option value="">{f.noDocument}</option>
@@ -40,30 +40,30 @@ export function DocumentSelect({
 export function OrderFields({ documents }: { documents: readonly DocumentOption[] }) {
   return (
     <>
-      <label className={labelClass}>
+      <label className={field("full")}>
         {f.title}
         <input name="title" type="text" required maxLength={MAX_ORDER_TEXT} placeholder={f.titleHint} className={inputClass} />
       </label>
-      <label className={labelClass}>
+      <label className={field("full")}>
         {f.studies}
         <textarea name="studies" rows={4} className={inputClass} />
         <span className={hintClass}>{f.studiesHint}</span>
       </label>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className={labelClass}>
+      <div className={fieldRowClass}>
+        <label className={field("select")}>
           {f.requestedOn}
           <input name="requested_on" type="date" className={inputClass} />
         </label>
-        <label className={labelClass}>
+        <label className={field("select")}>
           {f.validFrom}
           <input name="valid_from" type="date" className={inputClass} />
         </label>
       </div>
-      <label className={labelClass}>
+      <label className={field("medium")}>
         {f.requestedBy}
         <input name="requested_by" type="text" maxLength={MAX_ORDER_TEXT} className={inputClass} />
       </label>
-      <label className={labelClass}>
+      <label className={field("full")}>
         {f.instructions}
         <textarea name="instructions" rows={2} placeholder={f.instructionsHint} className={inputClass} />
       </label>

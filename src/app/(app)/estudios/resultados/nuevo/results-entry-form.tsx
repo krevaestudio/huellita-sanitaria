@@ -10,7 +10,8 @@ import { PANELS } from "@/lib/studies/panels";
 import { MAX_RESULT_TEXT } from "@/lib/studies/results-form";
 import { parseDecimal, parseResultValue } from "@/lib/studies/values";
 import { MessageText, useTransientMessage } from "../../../medicacion/use-transient-message";
-import { inputClass, labelClass, primaryButtonClass, secondaryButtonClass } from "../../../styles";
+import { field, fieldRowClass, formColumnWideClass, type FieldWidth, hintClass as hintTextClass, inputClass, secondaryButtonClass, submitButtonClass } from "../../../styles";
+import { Section } from "../../../ui/section";
 import { createResults } from "../../actions";
 import type { DocumentOption } from "../../data";
 import { documentOptionLabel } from "../../fields";
@@ -19,7 +20,7 @@ import { errorSummary } from "@/lib/security/log";
 
 const s = t.studies;
 const e = s.entry;
-const hintClass = "font-normal text-muted";
+const hintClass = hintTextClass;
 
 type Row = {
   key: number;
@@ -114,67 +115,71 @@ export function ResultsEntryForm({ documents, defaultDocumentId, defaultSampledO
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <fieldset disabled={pending} className="flex min-w-0 flex-col gap-4">
-        <label className={labelClass}>
-          {e.document}
-          <select name="document_id" required defaultValue={defaultDocumentId} className={inputClass}>
-            <option value="" disabled>
-              {e.chooseDocument}
-            </option>
-            {documents.map((doc) => (
-              <option key={doc.id} value={doc.id}>
-                {documentOptionLabel(doc)}
+    <form onSubmit={handleSubmit} className={formColumnWideClass}>
+      <fieldset disabled={pending} className="flex min-w-0 flex-col gap-6">
+        <Section>
+          <label className={field("medium")}>
+            {e.document}
+            <select name="document_id" required defaultValue={defaultDocumentId} className={inputClass}>
+              <option value="" disabled>
+                {e.chooseDocument}
               </option>
-            ))}
-          </select>
-        </label>
-        <div className="grid gap-4 sm:grid-cols-3">
-          <label className={labelClass}>
-            {e.sampledOn}
-            <input name="sampled_on" type="date" required defaultValue={defaultSampledOn} className={inputClass} />
-          </label>
-          <label className={labelClass}>
-            {e.lab}
-            <input name="lab" type="text" maxLength={MAX_RESULT_TEXT} className={inputClass} />
-          </label>
-          <label className={labelClass}>
-            {e.panel}
-            <select name="panel" value={panel} onChange={(event) => changePanel(event.target.value)} className={inputClass}>
-              <option value="">{e.choosePanel}</option>
-              {PANELS.map((panel) => (
-                <option key={panel} value={panel}>
-                  {s.panels[panel]}
+              {documents.map((doc) => (
+                <option key={doc.id} value={doc.id}>
+                  {documentOptionLabel(doc)}
                 </option>
               ))}
             </select>
           </label>
-        </div>
+          <div className={fieldRowClass}>
+            <label className={field("select")}>
+              {e.sampledOn}
+              <input name="sampled_on" type="date" required defaultValue={defaultSampledOn} className={inputClass} />
+            </label>
+            <label className={field("select")}>
+              {e.lab}
+              <input name="lab" type="text" maxLength={MAX_RESULT_TEXT} className={inputClass} />
+            </label>
+            <label className={field("select")}>
+              {e.panel}
+              <select name="panel" value={panel} onChange={(event) => changePanel(event.target.value)} className={inputClass}>
+                <option value="">{e.choosePanel}</option>
+                {PANELS.map((panel) => (
+                  <option key={panel} value={panel}>
+                    {s.panels[panel]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </Section>
 
-        <h2 className="border-t border-border pt-4 font-medium text-foreground">{e.rowsTitle}</h2>
-        <p className="text-sm text-muted">{e.valueHint}</p>
-        <ol className="flex flex-col gap-3">
-          {rows.map((row, index) => (
-            <ResultRowFields
-              key={row.key}
-              row={row}
-              number={index + 1}
-              canRemove={rows.length > 1}
-              onChange={(patch) => update(row.key, patch)}
-              onRemove={() => setRows((current) => current.filter((item) => item.key !== row.key))}
-            />
-          ))}
-        </ol>
-        <button type="button" onClick={() => setRows((current) => [...current, emptyRow()])} className={secondaryButtonClass}>
-          {e.addRow}
-        </button>
+        <Section title={e.rowsTitle} description={e.valueHint}>
+          <ol className="flex flex-col gap-3">
+            {rows.map((row, index) => (
+              <ResultRowFields
+                key={row.key}
+                row={row}
+                number={index + 1}
+                canRemove={rows.length > 1}
+                onChange={(patch) => update(row.key, patch)}
+                onRemove={() => setRows((current) => current.filter((item) => item.key !== row.key))}
+              />
+            ))}
+          </ol>
+          <button type="button" onClick={() => setRows((current) => [...current, emptyRow()])} className={`${secondaryButtonClass} min-h-11`}>
+            {e.addRow}
+          </button>
+        </Section>
       </fieldset>
       {/* Stays reachable while scrolling through long result lists on phones. */}
-      <div className="sticky bottom-0 -mx-4 -mb-4 flex flex-col gap-2 rounded-b-xl border-t border-border bg-surface p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-10 -mx-4 flex flex-col gap-2 border-t border-border bg-background px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:bottom-0 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
         <MessageText message={message} />
-        <button type="submit" disabled={pending} aria-busy={pending} className={`${primaryButtonClass} min-h-11`}>
-          {pending ? s.saving : e.save}
-        </button>
+        <div className="flex">
+          <button type="submit" disabled={pending} aria-busy={pending} className={submitButtonClass}>
+            {pending ? s.saving : e.save}
+          </button>
+        </div>
       </div>
     </form>
   );
@@ -191,16 +196,16 @@ type RowProps = {
 function ResultRowFields({ row, number, canRemove, onChange, onRemove }: RowProps) {
   const qualitative = parseResultValue(row.value)?.value_text != null;
   const flag = previewFlag(row);
-  const input = (name: string, field: keyof Row, label: string, extra: Record<string, string> = {}) => (
-    <label className={labelClass}>
+  const input = (name: string, key: keyof Row, label: string, width: FieldWidth, extra: Record<string, string> = {}) => (
+    <label className={field(width)}>
       {label}
       <input
         name={name}
         type="text"
         autoComplete="off"
         maxLength={MAX_RESULT_TEXT}
-        value={String(row[field])}
-        onChange={(event) => onChange({ [field]: event.target.value })}
+        value={String(row[key])}
+        onChange={(event) => onChange({ [key]: event.target.value })}
         className={inputClass}
         {...extra}
       />
@@ -215,14 +220,14 @@ function ResultRowFields({ row, number, canRemove, onChange, onRemove }: RowProp
           {e.computedFlag} <FlagBadge flag={flag} />
         </span>
       </div>
-      {input("analyte", "analyte", e.analyte, { placeholder: e.analyteHint })}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {input("value", "value", e.value, { inputMode: "text" })}
-        {input("unit", "unit", e.unit)}
-        {input("ref_low", "refLow", e.refLow, { inputMode: "decimal" })}
-        {input("ref_high", "refHigh", e.refHigh, { inputMode: "decimal" })}
+      {input("analyte", "analyte", e.analyte, "full", { placeholder: e.analyteHint })}
+      <div className={fieldRowClass}>
+        {input("value", "value", e.value, "short", { inputMode: "text" })}
+        {input("unit", "unit", e.unit, "short")}
+        {input("ref_low", "refLow", e.refLow, "short", { inputMode: "decimal" })}
+        {input("ref_high", "refHigh", e.refHigh, "short", { inputMode: "decimal" })}
       </div>
-      <label className={labelClass}>
+      <label className={field("select")}>
         {e.interpretation}
         {/* Always submitted (a disabled control is not), so row columns stay aligned. */}
         <input type="hidden" name="manual_flag" value={qualitative ? row.manualFlag : ""} />
@@ -242,8 +247,8 @@ function ResultRowFields({ row, number, canRemove, onChange, onRemove }: RowProp
         <summary className="min-h-11 cursor-pointer rounded-lg p-3 text-sm font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring">
           {e.moreFields}
         </summary>
-        <div className="grid gap-3 px-3 pb-3 sm:grid-cols-3">
-          <label className={labelClass}>
+        <div className="flex flex-col gap-4 px-3 pb-3">
+          <label className={field("medium")}>
             {e.code}
             <input
               name="analyte_code"
@@ -259,8 +264,8 @@ function ResultRowFields({ row, number, canRemove, onChange, onRemove }: RowProp
             />
             <span className={hintClass}>{e.codeHint}</span>
           </label>
-          {input("ref_text", "refText", e.refText, { placeholder: e.refTextHint })}
-          {input("method", "method", e.method)}
+          {input("ref_text", "refText", e.refText, "medium", { placeholder: e.refTextHint })}
+          {input("method", "method", e.method, "medium")}
         </div>
       </details>
       {canRemove && (

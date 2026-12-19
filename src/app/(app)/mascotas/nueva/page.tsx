@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { requireMfaSatisfied } from "@/lib/auth/mfa-server";
@@ -7,7 +6,8 @@ import { t } from "@/lib/i18n";
 import { todayIn } from "@/lib/medications/dates";
 import { getPetChoices } from "@/lib/pet";
 import { createClient } from "@/lib/supabase/server";
-import { backLinkClass } from "../../styles";
+import { pageClass } from "../../styles";
+import { PageHeader } from "../../ui/page-header";
 import { createPet } from "../actions";
 import { PetForm } from "../pet-form";
 import { errorSummary } from "@/lib/security/log";
@@ -16,7 +16,7 @@ const p = t.pets;
 
 export default function NewPetPage({ searchParams }: PageProps<"/mascotas/nueva">) {
   return (
-    <section className="space-y-4">
+    <section className={pageClass}>
       <Suspense fallback={<p className="text-muted">{t.dashboard.loading}</p>}>
         <NewPet searchParams={searchParams} />
       </Suspense>
@@ -64,26 +64,20 @@ async function NewPet({ searchParams }: Pick<PageProps<"/mascotas/nueva">, "sear
 
   return (
     <>
-      {!onboarding && (
-        <Link href="/" className={backLinkClass}>
-          ← {p.back}
-        </Link>
-      )}
-      <header>
-        <h1 className="text-2xl font-semibold text-foreground">{onboarding ? p.onboardingTitle : p.newTitle}</h1>
-        {onboarding && <p className="mt-1 text-muted">{p.onboardingBody}</p>}
-      </header>
-      <div className="rounded-xl border border-border bg-surface p-4">
-        <PetForm
-          key={organizationId}
-          action={createPet}
-          submitLabel={p.create}
-          pendingLabel={p.creating}
-          organizations={approved ?? []}
-          defaultOrganizationId={approved?.find((organization) => organization.id === organizationId)?.id}
-          today={todayIn(new Date())}
-        />
-      </div>
+      <PageHeader
+        title={onboarding ? p.onboardingTitle : p.newTitle}
+        back={onboarding ? undefined : { href: "/", label: p.back }}
+        description={onboarding ? p.onboardingBody : undefined}
+      />
+      <PetForm
+        key={organizationId}
+        action={createPet}
+        submitLabel={p.create}
+        pendingLabel={p.creating}
+        organizations={approved ?? []}
+        defaultOrganizationId={approved?.find((organization) => organization.id === organizationId)?.id}
+        today={todayIn(new Date())}
+      />
     </>
   );
 }

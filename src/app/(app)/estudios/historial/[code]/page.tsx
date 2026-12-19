@@ -6,7 +6,7 @@ import { fill } from "@/lib/medications/text";
 import { getCurrentPet } from "@/lib/pet";
 import { fetchAllRows } from "@/lib/supabase/all-rows";
 import { PetUnavailable } from "../../../pet-status";
-import { backLinkClass } from "../../../styles";
+import { backLinkClass, pageClass } from "../../../styles";
 import { RESULT_COLUMNS } from "../../data";
 import { previousResults } from "@/lib/studies/compare";
 import { ResultsTable } from "../../results-table";
@@ -17,7 +17,7 @@ const CODE_RE = /^[a-z0-9_]{1,100}$/;
 
 export default function AnalytePage({ params }: PageProps<"/estudios/historial/[code]">) {
   return (
-    <section className="space-y-4">
+    <section className={pageClass}>
       <Link href="/estudios" className={backLinkClass}>
         ← {s.back}
       </Link>

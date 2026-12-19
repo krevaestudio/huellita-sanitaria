@@ -14,6 +14,7 @@ import { RESULT_COLUMNS, type LabResult } from "./estudios/data";
 import { FlagBadge, flagValueClass } from "./estudios/flag-badge";
 import { analyteHref } from "./estudios/results-table";
 import { listRowLinkClass } from "./styles";
+import { Section } from "./ui/section";
 import { errorSummary } from "@/lib/security/log";
 
 const d = t.dashboard;
@@ -63,14 +64,11 @@ async function Dashboard() {
   );
 }
 
-function PanelHeader({ title, href, linkLabel }: { title: string; href: string; linkLabel: string }) {
+function PanelLink({ href, label }: { href: string; label: string }) {
   return (
-    <div className="flex items-center justify-between gap-3">
-      <h2 className="font-medium text-foreground">{title}</h2>
-      <Link href={href} className={panelLinkClass}>
-        {linkLabel}
-      </Link>
-    </div>
+    <Link href={href} className={panelLinkClass}>
+      {label}
+    </Link>
   );
 }
 
@@ -111,8 +109,11 @@ async function LatestResultsPanel({ supabase, petId }: { supabase: PetContext["s
   const resultsHref = rows?.data?.length ? "/estudios?out=1" : "/estudios";
 
   return (
-    <section className="min-w-0 space-y-3 rounded-xl border border-border bg-surface p-4">
-      <PanelHeader title={d.latestResults} href={resultsHref} linkLabel={d.viewResults} />
+    <Section
+      title={d.latestResults}
+      action={<PanelLink href={resultsHref} label={d.viewResults} />}
+      className="min-w-0"
+    >
       {error ? (
         <PanelError />
       ) : !sampledOn ? (
@@ -129,7 +130,7 @@ async function LatestResultsPanel({ supabase, petId }: { supabase: PetContext["s
           </ul>
         </>
       )}
-    </section>
+    </Section>
   );
 }
 
@@ -172,8 +173,7 @@ async function PendingStudiesPanel({ supabase, petId }: { supabase: PetContext["
   if (error) console.error("Failed to load pending study orders", errorSummary(error));
 
   return (
-    <section className="min-w-0 space-y-3 rounded-xl border border-border bg-surface p-4">
-      <PanelHeader title={d.pendingStudies} href="/estudios" linkLabel={d.viewOrders} />
+    <Section title={d.pendingStudies} action={<PanelLink href="/estudios" label={d.viewOrders} />} className="min-w-0">
       {error ? (
         <PanelError />
       ) : orders.length === 0 ? (
@@ -190,7 +190,7 @@ async function PendingStudiesPanel({ supabase, petId }: { supabase: PetContext["
           ))}
         </ul>
       )}
-    </section>
+    </Section>
   );
 }
 
@@ -199,13 +199,7 @@ async function MedicationsPanel({ supabase, petId }: { supabase: PetContext["sup
   const current = medications?.filter((med) => isCurrentStatus(med.status));
 
   return (
-    <section className="space-y-3 rounded-xl border border-border bg-surface p-4">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="font-medium text-foreground">{t.dashboard.activeMedications}</h2>
-        <Link href="/medicacion" className={panelLinkClass}>
-          {t.medications.viewAll}
-        </Link>
-      </div>
+    <Section title={t.dashboard.activeMedications} action={<PanelLink href="/medicacion" label={t.medications.viewAll} />}>
       {current ? (
         <MedicationCompactList medications={current} today={todayIn(new Date())} />
       ) : (
@@ -213,6 +207,6 @@ async function MedicationsPanel({ supabase, petId }: { supabase: PetContext["sup
           {t.medications.loadError}
         </p>
       )}
-    </section>
+    </Section>
   );
 }

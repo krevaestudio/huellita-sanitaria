@@ -5,7 +5,8 @@ import { todayIn } from "@/lib/medications/dates";
 import { isCurrentStatus } from "@/lib/medications/status";
 import { getCurrentPet } from "@/lib/pet";
 import { EditorsOnly, PetUnavailable } from "../pet-status";
-import { detailsBodyClass, detailsClass, primaryButtonClass, summaryClass } from "../styles";
+import { detailsBodyClass, detailsClass, pageClass, primaryButtonClass, summaryClass } from "../styles";
+import { PageHeader } from "../ui/page-header";
 import { loadMedications } from "./data";
 import { MedicationList } from "./medication-list";
 
@@ -13,15 +14,17 @@ const m = t.medications;
 
 export default function MedicationsPage() {
   return (
-    <section className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold text-foreground">{m.title}</h1>
-        <EditorsOnly>
-          <Link href="/medicacion/nuevo" className={primaryButtonClass}>
-            {m.add}
-          </Link>
-        </EditorsOnly>
-      </header>
+    <section className={pageClass}>
+      <PageHeader
+        title={m.title}
+        action={
+          <EditorsOnly>
+            <Link href="/medicacion/nuevo" className={`${primaryButtonClass} min-h-11`}>
+              {m.add}
+            </Link>
+          </EditorsOnly>
+        }
+      />
       <Suspense fallback={<p className="text-muted">{m.loading}</p>}>
         <MedicationsContent />
       </Suspense>

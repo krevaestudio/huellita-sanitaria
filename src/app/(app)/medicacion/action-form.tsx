@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useTransition, type FormEvent, type ReactNode } from "react";
 import { t } from "@/lib/i18n";
-import { primaryButtonClass } from "../styles";
+import { fieldStackClass, formColumnClass, primaryButtonClass, submitButtonClass } from "../styles";
+import { FormActions } from "../ui/form-actions";
 import type { ActionResult } from "./actions";
 import { MessageText, useTransientMessage } from "./use-transient-message";
 import { errorSummary } from "@/lib/security/log";
@@ -15,10 +16,15 @@ type Props = {
   pendingLabel: string;
   /** Clear the inputs after a successful save that stays on the page. */
   resetOnSuccess?: boolean;
+  /**
+   * `legacy` keeps the old full-width form (organization pages until they migrate); `fields` is a form column
+   * with plain fields; `sections` is a form column whose children are `Section` cards.
+   */
+  layout?: "legacy" | "fields" | "sections";
   children: ReactNode;
 };
 
-export function ActionForm({ action, submitLabel, pendingLabel, resetOnSuccess = false, children }: Props) {
+export function ActionForm({ action, submitLabel, pendingLabel, resetOnSuccess = false, layout = "legacy", children }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useTransientMessage();
@@ -47,6 +53,22 @@ export function ActionForm({ action, submitLabel, pendingLabel, resetOnSuccess =
         setMessage({ tone: "error", text: t.medications.errors.saveFailed });
       }
     });
+  }
+
+  if (layout !== "legacy") {
+    return (
+      <form onSubmit={handleSubmit} className={formColumnClass}>
+        <fieldset disabled={pending} className={`min-w-0 ${layout === "sections" ? "flex flex-col gap-6" : fieldStackClass}`}>
+          {children}
+        </fieldset>
+        <MessageText message={message} />
+        <FormActions>
+          <button type="submit" disabled={pending} aria-busy={pending} className={submitButtonClass}>
+            {pending ? pendingLabel : submitLabel}
+          </button>
+        </FormActions>
+      </form>
+    );
   }
 
   return (

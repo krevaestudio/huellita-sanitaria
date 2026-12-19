@@ -8,7 +8,9 @@ import { requireMfaSatisfied } from "@/lib/auth/mfa-server";
 import { t } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { ReadOnlyNotice } from "../../../pet-status";
-import { backLinkClass } from "../../../styles";
+import { pageClass } from "../../../styles";
+import { PageHeader } from "../../../ui/page-header";
+import { RiskZone, Section } from "../../../ui/section";
 import {
   deletePet,
   endShelterAccess,
@@ -30,11 +32,8 @@ const m = p.members;
 
 export default function EditPetPage({ params }: PageProps<"/mascotas/[id]/editar">) {
   return (
-    <section className="space-y-4">
-      <Link href="/" className={backLinkClass}>
-        ← {p.back}
-      </Link>
-      <h1 className="text-2xl font-semibold text-foreground">{p.editTitle}</h1>
+    <section className={pageClass}>
+      <PageHeader title={p.editTitle} back={{ href: "/", label: p.back }} />
       <Suspense fallback={<p className="text-muted">{t.dashboard.loading}</p>}>
         <EditPet params={params} />
       </Suspense>
@@ -80,18 +79,19 @@ async function EditPet({ params }: Pick<PageProps<"/mascotas/[id]/editar">, "par
   if (!isMember) return <ReadOnlyNotice />;
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-xl border border-border bg-surface p-4">
-        <PetForm action={updatePet.bind(null, pet.id)} defaults={pet} submitLabel={p.save} pendingLabel={p.saving} />
+    // The form keeps its own column; access and sharing sit next to it on desktop instead of under a half-empty row.
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,36rem)_minmax(0,1fr)]">
+      <PetForm action={updatePet.bind(null, pet.id)} defaults={pet} submitLabel={p.save} pendingLabel={p.saving} />
+      <div className="min-w-0 space-y-6">
+        {pet.organization_id ? (
+          <>
+            <PublicListing pet={pet} organizationId={pet.organization_id} supabase={supabase} />
+            <OrganizationPet petId={pet.id} organizationId={pet.organization_id} supabase={supabase} />
+          </>
+        ) : (
+          <Members petId={pet.id} userId={claims.claims.sub} supabase={supabase} />
+        )}
       </div>
-      {pet.organization_id ? (
-        <>
-          <PublicListing pet={pet} organizationId={pet.organization_id} supabase={supabase} />
-          <OrganizationPet petId={pet.id} organizationId={pet.organization_id} supabase={supabase} />
-        </>
-      ) : (
-        <Members petId={pet.id} userId={claims.claims.sub} supabase={supabase} />
-      )}
     </div>
   );
 }
@@ -119,10 +119,7 @@ async function OrganizationPet({
 
   return (
     <>
-      <section aria-labelledby="pet-organization-title" className="space-y-3 rounded-xl border border-border bg-surface p-4">
-        <h2 id="pet-organization-title" className="text-lg font-semibold text-foreground">
-          {p.organization.title}
-        </h2>
+      <Section title={p.organization.title}>
         {organization && <p className="text-foreground">{fill(p.organization.belongsTo, { name: organization.name })}</p>}
         <p className="text-sm text-muted">{p.organization.help}</p>
         {error || ownerError ? (
@@ -133,17 +130,13 @@ async function OrganizationPet({
         <Link href={`/organizaciones/${organizationId}`} className="inline-flex min-h-11 items-center font-medium text-accent hover:underline">
           {p.organization.open}
         </Link>
-      </section>
+      </Section>
       {isOwner && (
         <>
-          <section aria-labelledby="pet-adoption-title" className="space-y-3 rounded-xl border border-border bg-surface p-4">
-            <h2 id="pet-adoption-title" className="text-lg font-semibold text-foreground">
-              {p.adoption.title}
-            </h2>
-            <p className="text-sm text-muted">{p.adoption.help}</p>
+          <Section title={p.adoption.title} description={p.adoption.help}>
             <PendingInvites petId={petId} supabase={supabase} text={p.adoption} />
             <InvitePanel petId={petId} adoption />
-          </section>
+          </Section>
           <OwnerSections petId={petId} />
         </>
       )}
@@ -170,10 +163,7 @@ async function ShelterAccess({
   if (!error && !adoption) return null;
 
   return (
-    <section aria-labelledby="pet-shelter-title" className="space-y-3 rounded-xl border border-border bg-surface p-4">
-      <h2 id="pet-shelter-title" className="text-lg font-semibold text-foreground">
-        {p.adoption.accessTitle}
-      </h2>
+    <Section title={p.adoption.accessTitle}>
       {adoption ? (
         <>
           <p className="text-sm break-words text-muted">{fill(p.adoption.access, { name: adoption.organization_name })}</p>
@@ -192,7 +182,7 @@ async function ShelterAccess({
           {p.adoption.accessError}
         </p>
       )}
-    </section>
+    </Section>
   );
 }
 
@@ -214,11 +204,7 @@ async function Members({
 
   return (
     <>
-      <section aria-labelledby="pet-members-title" className="space-y-3 rounded-xl border border-border bg-surface p-4">
-        <h2 id="pet-members-title" className="text-lg font-semibold text-foreground">
-          {m.title}
-        </h2>
-        <p className="text-sm text-muted">{m.description}</p>
+      <Section title={m.title} description={m.description}>
         {error || !members ? (
           <p role="alert" className="text-sm text-danger">
             {m.loadError}
@@ -272,22 +258,22 @@ async function Members({
             <InvitePanel petId={petId} />
           </>
         ) : (
-          members && (
-            <>
-              <p className="text-sm text-muted">{m.ownerOnlyInvites}</p>
-              <ConfirmAction
-                label={m.leave}
-                question={m.leaveConfirm}
-                pendingLabel={m.leaving}
-                action={leavePet.bind(null, petId)}
-                variant="button"
-              />
-            </>
-          )
+          members && <p className="text-sm text-muted">{m.ownerOnlyInvites}</p>
         )}
-      </section>
+      </Section>
       <ShelterAccess petId={petId} isOwner={isOwner} supabase={supabase} />
       {isOwner && <OwnerSections petId={petId} />}
+      {!isOwner && members && (
+        <RiskZone>
+          <ConfirmAction
+            label={m.leave}
+            question={m.leaveConfirm}
+            pendingLabel={m.leaving}
+            action={leavePet.bind(null, petId)}
+            variant="button"
+          />
+        </RiskZone>
+      )}
     </>
   );
 }
@@ -296,20 +282,12 @@ async function Members({
 function OwnerSections({ petId }: { petId: string }) {
   return (
     <>
-      <section aria-labelledby="pet-activity-title" className="space-y-3 rounded-xl border border-border bg-surface p-4">
-        <h2 id="pet-activity-title" className="text-lg font-semibold text-foreground">
-          {t.activity.sectionTitle}
-        </h2>
-        <p className="text-sm text-muted">{t.activity.sectionHelp}</p>
+      <Section title={t.activity.sectionTitle} description={t.activity.sectionHelp}>
         <Link href={`/mascotas/${petId}/historial-de-cambios`} className="inline-flex min-h-11 items-center font-medium text-accent hover:underline">
           {t.activity.link}
         </Link>
-      </section>
-      <section aria-labelledby="pet-danger-title" className="space-y-3 rounded-xl border border-danger bg-surface p-4">
-        <h2 id="pet-danger-title" className="text-lg font-semibold text-foreground">
-          {m.dangerTitle}
-        </h2>
-        <p className="text-sm text-muted">{m.deleteHelp}</p>
+      </Section>
+      <RiskZone title={m.dangerTitle} description={m.deleteHelp}>
         <ConfirmAction
           label={m.deletePet}
           question={m.deleteHelp}
@@ -318,7 +296,7 @@ function OwnerSections({ petId }: { petId: string }) {
           action={deletePet.bind(null, petId)}
           variant="button"
         />
-      </section>
+      </RiskZone>
     </>
   );
 }

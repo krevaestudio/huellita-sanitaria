@@ -5,7 +5,8 @@ import { MIN_PASSWORD_LENGTH } from "@/lib/auth/password";
 import { t } from "@/lib/i18n";
 import { fill } from "@/lib/medications/text";
 import { PasswordField } from "../../iniciar-sesion/password-field";
-import { inputClass, labelClass, primaryButtonClass } from "../styles";
+import { field, fieldStackClass, inputClass, submitButtonClass } from "../styles";
+import { FormActions } from "../ui/form-actions";
 import { changePassword, type PasswordChangeState } from "./actions";
 
 const a = t.account;
@@ -29,7 +30,7 @@ export function PasswordForm() {
   }
 
   return (
-    <form ref={formRef} onSubmit={submit} className="flex flex-col gap-4">
+    <form ref={formRef} onSubmit={submit} className={fieldStackClass}>
       <PasswordField id="current-password" name="current_password" label={a.currentPassword} autoComplete="current-password" />
       <PasswordField
         id="new-password"
@@ -51,7 +52,7 @@ export function PasswordForm() {
           <p role="status" className="text-sm text-foreground">
             {a.codeSent}
           </p>
-          <label className={labelClass}>
+          <label className={field("select")}>
             {a.code}
             <input
               name="nonce"
@@ -73,9 +74,11 @@ export function PasswordForm() {
           {a.passwordSaved}
         </p>
       )}
-      <button type="submit" disabled={pending} className={`${primaryButtonClass} min-h-11 self-start`}>
-        {pending ? a.passwordSubmitting : a.passwordSubmit}
-      </button>
+      <FormActions>
+        <button type="submit" disabled={pending} className={submitButtonClass}>
+          {pending ? a.passwordSubmitting : a.passwordSubmit}
+        </button>
+      </FormActions>
     </form>
   );
 }

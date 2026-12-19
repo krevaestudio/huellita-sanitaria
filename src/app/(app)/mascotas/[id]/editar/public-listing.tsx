@@ -7,7 +7,8 @@ import { errorSummary } from "@/lib/security/log";
 import type { createClient } from "@/lib/supabase/server";
 import { AnimalPhoto } from "../../../../refugios/animal-photo";
 import { ActionForm } from "../../../medicacion/action-form";
-import { inputClass, labelClass } from "../../../styles";
+import { field, hintClass, inputClass } from "../../../styles";
+import { Section } from "../../../ui/section";
 import { removeAnimalPhoto, saveListing } from "../../public-page-actions";
 import { ConfirmAction } from "./confirm-action";
 import { PhotoForm } from "./photo-form";
@@ -34,10 +35,7 @@ export async function PublicListing({ pet, organizationId, supabase }: Props) {
   const photo = listing.data?.photo_path ?? null;
 
   return (
-    <section aria-labelledby="pet-public-title" className="space-y-4 rounded-xl border border-border bg-surface p-4">
-      <h2 id="pet-public-title" className="text-lg font-semibold text-foreground">
-        {p.title}
-      </h2>
+    <Section title={p.title}>
       {error || !org ? (
         <p role="alert" className="text-sm text-danger">
           {p.loadError}
@@ -68,8 +66,8 @@ export async function PublicListing({ pet, organizationId, supabase }: Props) {
             </div>
           )}
           {approved && <PhotoForm petId={pet.id} />}
-          <ActionForm action={saveListing.bind(null, pet.id)} submitLabel={p.save} pendingLabel={p.saving}>
-            <label className={labelClass}>
+          <ActionForm action={saveListing.bind(null, pet.id)} submitLabel={p.save} pendingLabel={p.saving} layout="fields">
+            <label className={field("full")}>
               {p.description}
               <textarea
                 name="description"
@@ -79,7 +77,7 @@ export async function PublicListing({ pet, organizationId, supabase }: Props) {
                 aria-describedby="listing-hint"
                 className={inputClass}
               />
-              <span id="listing-hint" className="text-xs font-normal text-muted">
+              <span id="listing-hint" className={hintClass}>
                 {p.descriptionHint}
               </span>
             </label>
@@ -90,6 +88,6 @@ export async function PublicListing({ pet, organizationId, supabase }: Props) {
           </ActionForm>
         </>
       )}
-    </section>
+    </Section>
   );
 }

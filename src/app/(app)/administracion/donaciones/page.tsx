@@ -5,7 +5,8 @@ import { listDonations } from "@/lib/donations/data";
 import { formatDonationAmount, formatDonationDate } from "@/lib/donations/donation";
 import { todayIn } from "@/lib/medications/dates";
 import { ActionForm } from "../../medicacion/action-form";
-import { detailsBodyClass, detailsClass, summaryClass } from "../../styles";
+import { detailsBodyClass, detailsClass, pageClass, summaryClass } from "../../styles";
+import { PageHeader } from "../../ui/page-header";
 import { addDonation } from "./actions";
 import { requirePlatformAdmin } from "./admin";
 import { DeleteDonationButton } from "./delete-button";
@@ -16,7 +17,7 @@ const a = t.adminDonations;
 /** Platform admins enter the donations shown on the public /donar page. */
 export default function AdminDonationsPage() {
   return (
-    <section className="space-y-4">
+    <section className={pageClass}>
       <Suspense fallback={<p className="text-muted">{t.dashboard.loading}</p>}>
         <AdminDonations />
       </Suspense>
@@ -30,18 +31,17 @@ async function AdminDonations() {
 
   return (
     <>
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold text-foreground">{a.title}</h1>
-        <p className="text-sm text-muted">{a.intro}</p>
+      <div className="space-y-1">
+        <PageHeader title={a.title} description={a.intro} />
         <Link href="/donar" className="inline-flex min-h-11 items-center text-sm font-medium text-accent hover:underline">
           {a.publicPage}
         </Link>
-      </header>
+      </div>
 
       <details className={detailsClass} open={donations?.length === 0}>
         <summary className={summaryClass}>{a.addTitle}</summary>
         <div className={detailsBodyClass}>
-          <ActionForm action={addDonation} submitLabel={a.add} pendingLabel={a.adding} resetOnSuccess>
+          <ActionForm action={addDonation} submitLabel={a.add} pendingLabel={a.adding} resetOnSuccess layout="fields">
             <DonationFields today={todayIn(new Date())} />
           </ActionForm>
         </div>

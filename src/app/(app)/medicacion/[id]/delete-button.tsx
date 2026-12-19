@@ -22,7 +22,7 @@ export function DeleteMedicationButton({ id }: { id: string }) {
 
   return (
     <div className="flex flex-col gap-2">
-      <button type="button" onClick={handleClick} disabled={pending} className={dangerButtonClass}>
+      <button type="button" onClick={handleClick} disabled={pending} className={`${dangerButtonClass} min-h-11 self-start`}>
         {pending ? t.medications.deleting : t.medications.delete}
       </button>
       <MessageText message={message} />

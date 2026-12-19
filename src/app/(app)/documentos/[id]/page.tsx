@@ -12,10 +12,12 @@ import {
   backLinkClass,
   detailsBodyClass,
   detailsClass,
+  pageClass,
   primaryButtonClass,
   secondaryButtonClass,
   summaryClass,
 } from "../../styles";
+import { RiskZone, Section } from "../../ui/section";
 import { DeleteButton } from "./delete-button";
 import { EditForm } from "./edit-form";
 import { ExtractionPanel } from "./extraction-panel";
@@ -27,7 +29,7 @@ const PREVIEWABLE_IMAGES = ["image/jpeg", "image/png", "image/webp"];
 
 export default function DocumentPage({ params }: PageProps<"/documentos/[id]">) {
   return (
-    <section className="space-y-4">
+    <section className={pageClass}>
       <Link href="/documentos" className={backLinkClass}>
         ← {t.documents.back}
       </Link>
@@ -97,14 +99,14 @@ async function DocumentDetail({ params }: Pick<PageProps<"/documentos/[id]">, "p
         {doc.notes && <p className="pt-2 whitespace-pre-line text-foreground">{doc.notes}</p>}
       </header>
 
-      <section className="space-y-3 rounded-xl border border-border bg-surface p-4">
+      <Section>
         {viewUrl && downloadUrl ? (
           <>
             <div className="flex flex-wrap gap-2">
-              <a href={viewUrl} target="_blank" rel="noopener noreferrer" className={primaryButtonClass}>
+              <a href={viewUrl} target="_blank" rel="noopener noreferrer" className={`${primaryButtonClass} min-h-11`}>
                 {t.documents.open}
               </a>
-              <a href={downloadUrl} className={secondaryButtonClass}>
+              <a href={downloadUrl} className={`${secondaryButtonClass} min-h-11`}>
                 {t.documents.download}
               </a>
             </div>
@@ -115,7 +117,7 @@ async function DocumentDetail({ params }: Pick<PageProps<"/documentos/[id]">, "p
             {t.documents.linkError}
           </p>
         )}
-      </section>
+      </Section>
 
       <DocumentResults
         supabase={supabase}
@@ -163,7 +165,9 @@ async function DocumentDetail({ params }: Pick<PageProps<"/documentos/[id]">, "p
             </div>
           </details>
 
-          <DeleteButton id={doc.id} />
+          <RiskZone>
+            <DeleteButton id={doc.id} />
+          </RiskZone>
         </>
       )}
     </div>

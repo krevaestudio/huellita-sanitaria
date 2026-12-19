@@ -1,13 +1,13 @@
 import { t } from "@/lib/i18n";
 import { kindLabel } from "@/lib/documents/kinds";
 import { DOCUMENT_KINDS, MAX_TITLE_LENGTH, type DocumentMetadata } from "@/lib/documents/metadata";
-import { inputClass, labelClass } from "../styles";
+import { field, fieldRowClass, inputClass } from "../styles";
 
 /** Editable document fields shared by the upload and edit forms. */
 export function MetadataFields({ defaults }: { defaults?: Partial<DocumentMetadata> }) {
   return (
     <>
-      <label className={labelClass}>
+      <label className={field("medium")}>
         {t.documents.fields.kind}
         <select name="kind" defaultValue={defaults?.kind ?? "other"} required className={inputClass}>
           {DOCUMENT_KINDS.map((kind) => (
@@ -17,7 +17,7 @@ export function MetadataFields({ defaults }: { defaults?: Partial<DocumentMetada
           ))}
         </select>
       </label>
-      <label className={labelClass}>
+      <label className={field("full")}>
         {t.documents.fields.title}
         <input
           name="title"
@@ -28,8 +28,8 @@ export function MetadataFields({ defaults }: { defaults?: Partial<DocumentMetada
           className={inputClass}
         />
       </label>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className={labelClass}>
+      <div className={fieldRowClass}>
+        <label className={field("select")}>
           {t.documents.fields.date}
           <input
             name="document_date"
@@ -38,7 +38,7 @@ export function MetadataFields({ defaults }: { defaults?: Partial<DocumentMetada
             className={inputClass}
           />
         </label>
-        <label className={labelClass}>
+        <label className={field("medium")}>
           {t.documents.fields.issuer}
           <input
             name="issuer"
@@ -49,7 +49,7 @@ export function MetadataFields({ defaults }: { defaults?: Partial<DocumentMetada
           />
         </label>
       </div>
-      <label className={labelClass}>
+      <label className={field("full")}>
         {t.documents.fields.notes}
         <textarea name="notes" rows={3} defaultValue={defaults?.notes ?? ""} className={inputClass} />
       </label>

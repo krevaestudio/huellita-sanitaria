@@ -11,45 +11,43 @@ import {
   WEEKLY_HOURS,
 } from "@/lib/medications/presets";
 import { fill } from "@/lib/medications/text";
-import { inputClass, labelClass } from "../styles";
+import { field, fieldRowClass, hintClass as hintTextClass, inputClass } from "../styles";
 import type { Regimen } from "./data";
 
 const f = t.medications.fields;
-const hintClass = "font-normal text-muted";
+const hintClass = hintTextClass;
 
 // The "Other" input is revealed with CSS (`:has(option:checked)`), so it follows the select
 // after a native form.reset() without any client state.
-const otherQuantityClass =
-  "hidden flex-col gap-1 text-sm font-medium text-foreground group-has-[.other-option:checked]/quantity:flex";
-const otherFrequencyClass =
-  "hidden flex-col gap-1 text-sm font-medium text-foreground group-has-[.other-option:checked]/frequency:flex";
+const otherQuantityClass = "hidden flex-col gap-1.5 text-sm font-medium text-foreground group-has-[.other-option:checked]/quantity:flex";
+const otherFrequencyClass = "hidden flex-col gap-1.5 text-sm font-medium text-foreground group-has-[.other-option:checked]/frequency:flex";
 
 export function InfoFields({ defaults }: { defaults?: Partial<MedicationInfo> }) {
   return (
     <>
-      <label className={labelClass}>
+      <label className={field("full")}>
         {f.name}
         <input name="name" type="text" required maxLength={MAX_NAME_LENGTH} defaultValue={defaults?.name ?? ""} className={inputClass} />
       </label>
-      <label className={labelClass}>
+      <label className={field("full")}>
         {f.purpose}
         <textarea name="purpose" rows={2} defaultValue={defaults?.purpose ?? ""} placeholder={f.purposeHint} className={inputClass} />
       </label>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className={labelClass}>
+      <div className={fieldRowClass}>
+        <label className={field("medium")}>
           {f.activeIngredient}
           <input name="active_ingredient" type="text" defaultValue={defaults?.active_ingredient ?? ""} className={inputClass} />
         </label>
-        <label className={labelClass}>
+        <label className={field("select")}>
           {f.strength}
           <input name="strength" type="text" defaultValue={defaults?.strength ?? ""} placeholder={f.strengthHint} className={inputClass} />
         </label>
       </div>
-      <label className={labelClass}>
+      <label className={field("medium")}>
         {f.prescriber}
         <input name="prescriber" type="text" defaultValue={defaults?.prescriber ?? ""} className={inputClass} />
       </label>
-      <label className={labelClass}>
+      <label className={field("full")}>
         {f.notes}
         <textarea name="notes" rows={2} defaultValue={defaults?.notes ?? ""} className={inputClass} />
       </label>
@@ -68,9 +66,9 @@ export function RegimenFields({ defaults }: { defaults?: RegimenDefaults }) {
   const frequency = frequencyChoice(defaults?.frequency_hours);
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="group/quantity flex flex-col gap-4">
-          <label className={labelClass}>
+      <div className={fieldRowClass}>
+        <div className="group/quantity flex w-full flex-col gap-4 sm:w-44">
+          <label className={field("full")}>
             {f.quantity}
             <select name="dose_choice" required defaultValue={quantity.choice} className={inputClass}>
               <option value="" disabled>
@@ -99,8 +97,8 @@ export function RegimenFields({ defaults }: { defaults?: RegimenDefaults }) {
             />
           </label>
         </div>
-        <div className="group/frequency flex flex-col gap-4">
-          <label className={labelClass}>
+        <div className="group/frequency flex w-full flex-col gap-4 sm:w-56">
+          <label className={field("full")}>
             {f.frequency}
             <select name="frequency_choice" required defaultValue={frequency.choice} className={inputClass}>
               <option value="" disabled>
@@ -132,17 +130,17 @@ export function RegimenFields({ defaults }: { defaults?: RegimenDefaults }) {
           </label>
         </div>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className={labelClass}>
+      <div className={fieldRowClass}>
+        <label className={field("select")}>
           {f.startsOn}
           <input name="starts_on" type="date" required defaultValue={defaults?.starts_on ?? ""} className={inputClass} />
         </label>
-        <label className={labelClass}>
+        <label className={field("select")}>
           {f.endsOn}
           <input name="ends_on" type="date" defaultValue={defaults?.ends_on ?? ""} className={inputClass} />
         </label>
       </div>
-      <label className={labelClass}>
+      <label className={field("full")}>
         {f.instructions}
         <textarea name="instructions" rows={2} defaultValue={defaults?.instructions ?? ""} placeholder={f.instructionsHint} className={inputClass} />
       </label>

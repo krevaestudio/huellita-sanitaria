@@ -9,7 +9,8 @@ import { panelLabel } from "@/lib/studies/panels";
 import { getCurrentPet } from "@/lib/pet";
 import { ActionForm } from "../medicacion/action-form";
 import { EditorsOnly, PetUnavailable } from "../pet-status";
-import { detailsBodyClass, detailsClass, primaryButtonClass, summaryClass } from "../styles";
+import { detailsBodyClass, detailsClass, pageClass, primaryButtonClass, summaryClass } from "../styles";
+import { PageHeader } from "../ui/page-header";
 import { createStudyOrder } from "./actions";
 import { loadDocumentOptions, loadOrders, loadResults, type DocumentOption, type LabResult, type StudyOrder } from "./data";
 import { OrderFields } from "./fields";
@@ -21,15 +22,17 @@ const s = t.studies;
 
 export default function StudiesPage({ searchParams }: PageProps<"/estudios">) {
   return (
-    <section className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold text-foreground">{s.title}</h1>
-        <EditorsOnly>
-          <Link href="/estudios/resultados/nuevo" className={primaryButtonClass}>
-            {s.addResults}
-          </Link>
-        </EditorsOnly>
-      </header>
+    <section className={pageClass}>
+      <PageHeader
+        title={s.title}
+        action={
+          <EditorsOnly>
+            <Link href="/estudios/resultados/nuevo" className={`${primaryButtonClass} min-h-11`}>
+              {s.addResults}
+            </Link>
+          </EditorsOnly>
+        }
+      />
       <Suspense fallback={<p className="text-muted">{s.loading}</p>}>
         <StudiesContent searchParams={searchParams} />
       </Suspense>
@@ -59,7 +62,7 @@ async function StudiesContent({ searchParams }: Pick<PageProps<"/estudios">, "se
   ]);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {orders && documents ? <OrdersSection orders={orders} documents={documents} readOnly={pet.readOnly} /> : <LoadError />}
       {results ? <ResultsSection results={results} onlyOutOfRange={onlyOutOfRange} /> : <LoadError />}
     </div>
@@ -94,7 +97,7 @@ function OrdersSection({
         <details className={detailsClass}>
           <summary className={summaryClass}>{s.newOrder}</summary>
           <div className={detailsBodyClass}>
-            <ActionForm action={createStudyOrder} submitLabel={s.createOrder} pendingLabel={s.saving} resetOnSuccess>
+            <ActionForm action={createStudyOrder} submitLabel={s.createOrder} pendingLabel={s.saving} resetOnSuccess layout="fields">
               <OrderFields documents={documents} />
             </ActionForm>
           </div>

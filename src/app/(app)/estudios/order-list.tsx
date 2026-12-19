@@ -97,6 +97,7 @@ export function PendingOrderCard({
             action={completeStudyOrder.bind(null, order.id)}
             submitLabel={s.confirmComplete}
             pendingLabel={s.saving}
+            layout="fields"
           >
             <DocumentSelect
               name="result_document_id"

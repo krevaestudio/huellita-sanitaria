@@ -5,20 +5,23 @@ import { kindLabel } from "@/lib/documents/kinds";
 import { DOCUMENT_KINDS, formatDocumentDate, isDocumentKind, type DocumentKind } from "@/lib/documents/metadata";
 import { getCurrentPet } from "@/lib/pet";
 import { EditorsOnly, PetUnavailable } from "../pet-status";
-import { primaryButtonClass } from "../styles";
+import { pageClass, primaryButtonClass } from "../styles";
+import { PageHeader } from "../ui/page-header";
 import { errorSummary } from "@/lib/security/log";
 
 export default function DocumentsPage({ searchParams }: PageProps<"/documentos">) {
   return (
-    <section className="space-y-4">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold text-foreground">{t.documents.title}</h1>
-        <EditorsOnly>
-          <Link href="/documentos/nuevo" className={primaryButtonClass}>
-            {t.documents.upload}
-          </Link>
-        </EditorsOnly>
-      </header>
+    <section className={pageClass}>
+      <PageHeader
+        title={t.documents.title}
+        action={
+          <EditorsOnly>
+            <Link href="/documentos/nuevo" className={`${primaryButtonClass} min-h-11`}>
+              {t.documents.upload}
+            </Link>
+          </EditorsOnly>
+        }
+      />
       <Suspense fallback={<p className="text-muted">{t.documents.loading}</p>}>
         <DocumentList searchParams={searchParams} />
       </Suspense>

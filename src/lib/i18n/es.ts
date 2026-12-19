@@ -6,6 +6,7 @@ export type Translation<T> = { [K in keyof T]: T[K] extends string ? string : Tr
 export const es = {
   appName: "Huellita Sanitaria",
   appDescription: "Historia clínica de tus mascotas",
+  riskZone: "Zona de riesgo",
   about: {
     title: "Acerca de Huellita Sanitaria",
     link: "Acerca de",
@@ -216,6 +217,7 @@ export const es = {
       choose: "Elegí…",
       owner: "Pertenece a",
       ownerMe: "A mí (mascota personal)",
+      shelterSection: "Datos de la organización",
       shelterStatus: "Estado",
       intakeDate: "Fecha de ingreso",
       microchip: "Microchip",

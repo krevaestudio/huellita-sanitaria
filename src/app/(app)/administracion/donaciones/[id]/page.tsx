@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { isUuid } from "@/lib/documents/metadata";
@@ -7,7 +6,9 @@ import { t } from "@/lib/i18n";
 import { todayIn } from "@/lib/medications/dates";
 import { errorSummary } from "@/lib/security/log";
 import { ActionForm } from "../../../medicacion/action-form";
-import { backLinkClass } from "../../../styles";
+import { pageClass } from "../../../styles";
+import { PageHeader } from "../../../ui/page-header";
+import { Section } from "../../../ui/section";
 import { updateDonation } from "../actions";
 import { requirePlatformAdmin } from "../admin";
 import { DonationFields } from "../fields";
@@ -16,10 +17,8 @@ const a = t.adminDonations;
 
 export default function EditDonationPage({ params }: PageProps<"/administracion/donaciones/[id]">) {
   return (
-    <section className="space-y-4">
-      <Link href="/administracion/donaciones" className={backLinkClass}>
-        ← {a.back}
-      </Link>
+    <section className={pageClass}>
+      <PageHeader title={a.editTitle} back={{ href: "/administracion/donaciones", label: a.back }} />
       <Suspense fallback={<p className="text-muted">{t.dashboard.loading}</p>}>
         <EditDonation params={params} />
       </Suspense>
@@ -40,11 +39,10 @@ async function EditDonation({ params }: Pick<PageProps<"/administracion/donacion
   if (!donation) notFound();
 
   return (
-    <>
-      <h1 className="text-2xl font-semibold text-foreground">{a.editTitle}</h1>
-      <ActionForm action={updateDonation.bind(null, id)} submitLabel={a.save} pendingLabel={a.saving}>
+    <ActionForm action={updateDonation.bind(null, id)} submitLabel={a.save} pendingLabel={a.saving} layout="sections">
+      <Section>
         <DonationFields donation={donation} today={todayIn(new Date())} />
-      </ActionForm>
-    </>
+      </Section>
+    </ActionForm>
   );
 }

@@ -6,7 +6,9 @@ import { t } from "@/lib/i18n";
 import { MAX_BREED_LENGTH, MAX_NAME_LENGTH, MAX_NOTES_LENGTH, SEXES, isSex } from "@/lib/pets/form";
 import { SPECIES } from "@/lib/pets/species";
 import { MessageText, useTransientMessage } from "../medicacion/use-transient-message";
-import { inputClass, labelClass, primaryButtonClass } from "../styles";
+import { field, fieldRowClass, fieldStackClass, formColumnClass, inputClass, submitButtonClass } from "../styles";
+import { FormActions } from "../ui/form-actions";
+import { Section } from "../ui/section";
 import { resetOnHide } from "../../reset-on-hide";
 import type { PetActionResult } from "./actions";
 import { AnimalFields, MicrochipField, type AnimalDefaults } from "./animal-fields";
@@ -86,86 +88,98 @@ export function PetForm({
       onSubmit={handleSubmit}
       // Hidden routes keep their DOM: discard unsaved edits when the user navigates away.
       ref={resetOnHide}
-      className="flex flex-col gap-4"
+      className={formColumnClass}
     >
-      <fieldset disabled={pending} className="flex flex-col gap-4">
-        {organizations.length > 0 && (
-          <label className={labelClass}>
-            {f.owner}
-            <select
-              name="owner"
-              defaultValue={defaultOrganizationId}
-              onChange={(event) => setOwner(event.currentTarget.value)}
-              className={inputClass}
-            >
-              <option value="me">{f.ownerMe}</option>
-              {organizations.map((org) => (
-                <option key={org.id} value={org.id}>
-                  {org.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <label className={labelClass}>
-          {f.name}
-          <input name="name" required maxLength={MAX_NAME_LENGTH} defaultValue={defaults?.name ?? ""} className={inputClass} />
-        </label>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className={labelClass}>
-            {f.species}
-            <select name="species" required defaultValue={defaults?.species ?? ""} className={inputClass}>
-              <option value="" disabled>
-                {f.choose}
-              </option>
-              {SPECIES.map((species) => (
-                <option key={species} value={species}>
-                  {p.species[species]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className={labelClass}>
-            {f.breed}
-            <input name="breed" maxLength={MAX_BREED_LENGTH} defaultValue={defaults?.breed ?? ""} className={inputClass} />
-          </label>
-          <label className={labelClass}>
-            {f.sex}
-            <select name="sex" defaultValue={defaults?.sex ?? ""} className={inputClass}>
-              <option value="">{f.sexUnknown}</option>
-              {SEXES.map((sex) => (
-                <option key={sex} value={sex}>
-                  {p.sexes[sex]}
-                </option>
-              ))}
-              {legacySex && <option value={legacySex}>{legacySex}</option>}
-            </select>
-          </label>
-          <label className={labelClass}>
-            {f.birthDate}
-            <input name="birth_date" type="date" defaultValue={defaults?.birth_date ?? ""} className={inputClass} />
-          </label>
-          <label className={labelClass}>
-            {f.weight}
-            <input
-              name="weight_kg"
-              inputMode="decimal"
-              defaultValue={defaults?.weight_kg != null ? String(defaults.weight_kg) : ""}
-              className={inputClass}
-            />
-          </label>
-        </div>
+      <fieldset disabled={pending} className="flex min-w-0 flex-col gap-6">
+        <Section>
+          <div className={fieldStackClass}>
+            {organizations.length > 0 && (
+              <label className={field("medium")}>
+                {f.owner}
+                <select
+                  name="owner"
+                  defaultValue={defaultOrganizationId}
+                  onChange={(event) => setOwner(event.currentTarget.value)}
+                  className={inputClass}
+                >
+                  <option value="me">{f.ownerMe}</option>
+                  {organizations.map((org) => (
+                    <option key={org.id} value={org.id}>
+                      {org.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <label className={field("full")}>
+              {f.name}
+              <input name="name" required maxLength={MAX_NAME_LENGTH} defaultValue={defaults?.name ?? ""} className={inputClass} />
+            </label>
+            <div className={fieldRowClass}>
+              <label className={field("select")}>
+                {f.species}
+                <select name="species" required defaultValue={defaults?.species ?? ""} className={inputClass}>
+                  <option value="" disabled>
+                    {f.choose}
+                  </option>
+                  {SPECIES.map((species) => (
+                    <option key={species} value={species}>
+                      {p.species[species]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className={field("medium")}>
+                {f.breed}
+                <input name="breed" maxLength={MAX_BREED_LENGTH} defaultValue={defaults?.breed ?? ""} className={inputClass} />
+              </label>
+            </div>
+            <div className={fieldRowClass}>
+              <label className={field("select")}>
+                {f.sex}
+                <select name="sex" defaultValue={defaults?.sex ?? ""} className={inputClass}>
+                  <option value="">{f.sexUnknown}</option>
+                  {SEXES.map((sex) => (
+                    <option key={sex} value={sex}>
+                      {p.sexes[sex]}
+                    </option>
+                  ))}
+                  {legacySex && <option value={legacySex}>{legacySex}</option>}
+                </select>
+              </label>
+              <label className={field("select")}>
+                {f.birthDate}
+                <input name="birth_date" type="date" defaultValue={defaults?.birth_date ?? ""} className={inputClass} />
+              </label>
+              <label className={field("short")}>
+                {f.weight}
+                <input
+                  name="weight_kg"
+                  inputMode="decimal"
+                  defaultValue={defaults?.weight_kg != null ? String(defaults.weight_kg) : ""}
+                  className={inputClass}
+                />
+              </label>
+            </div>
+            <label className={field("full")}>
+              {f.notes}
+              <textarea name="notes" rows={3} maxLength={MAX_NOTES_LENGTH} defaultValue={defaults?.notes ?? ""} className={inputClass} />
+            </label>
+          </div>
+        </Section>
         {defaults?.organization_id ? <AnimalFields defaults={defaults} /> : owner !== "me" && <AnimalFields today={today} />}
-        {defaults && !defaults.organization_id && defaults.microchip && <MicrochipField defaultValue={defaults.microchip} />}
-        <label className={labelClass}>
-          {f.notes}
-          <textarea name="notes" rows={3} maxLength={MAX_NOTES_LENGTH} defaultValue={defaults?.notes ?? ""} className={inputClass} />
-        </label>
+        {defaults && !defaults.organization_id && defaults.microchip && (
+          <Section>
+            <MicrochipField defaultValue={defaults.microchip} />
+          </Section>
+        )}
       </fieldset>
       <MessageText message={message} />
-      <button type="submit" disabled={pending} aria-busy={pending} className={`${primaryButtonClass} min-h-11`}>
-        {pending ? pendingLabel : submitLabel}
-      </button>
+      <FormActions>
+        <button type="submit" disabled={pending} aria-busy={pending} className={submitButtonClass}>
+          {pending ? pendingLabel : submitLabel}
+        </button>
+      </FormActions>
     </form>
   );
 }
