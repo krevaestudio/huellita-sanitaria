@@ -7,9 +7,11 @@ import { describeDonationLink } from "@/lib/organizations/donation-link";
 import { instagramUrl, whatsappUrl } from "@/lib/organizations/profile";
 import { profileAddress } from "@/lib/organizations/public-address";
 import { loadPublicAnimals, loadPublicProfile } from "@/lib/organizations/public-profile";
+import { shelterSections } from "@/lib/organizations/public-sections";
 import { accentOutlineButtonClass, primaryButtonClass } from "../../(app)/styles";
 import { OrganizationBanner } from "../banner";
 import { DonationCard } from "../donation-card";
+import { ShelterHeader } from "../header";
 import { ShelterMessage, ShelterShell, shelterMetadata } from "../shell";
 import { Animals } from "./animals";
 
@@ -40,9 +42,13 @@ async function Shelter({ params }: Pick<Props, "params">) {
   if (!shelter) notFound();
   const donation = describeDonationLink(shelter.donation_link);
   const { whatsapp, instagram, address } = shelter;
+  const contact = Boolean(whatsapp || instagram || address);
+  const sections = shelterSections({ animals: animals !== "error" && animals.length > 0, donation: Boolean(donation), contact });
 
   return (
     <>
+      <ShelterHeader name={shelter.name} slug={slug} sections={sections} />
+
       <OrganizationBanner path={shelter.banner_path} className="mx-auto aspect-[3/1] w-full max-w-375 2xl:rounded-b-3xl" />
 
       <section className="mx-auto flex w-full max-w-content flex-wrap items-center justify-between gap-x-12 gap-y-6 px-4 py-8 sm:py-10">
@@ -91,8 +97,8 @@ async function Shelter({ params }: Pick<Props, "params">) {
         </section>
       )}
 
-      {(whatsapp || instagram || address) && (
-        <section aria-labelledby="contact-title" className="mx-auto w-full max-w-content px-4 py-10 sm:py-14">
+      {contact && (
+        <section id="contacto" aria-labelledby="contact-title" className="mx-auto w-full max-w-content px-4 py-10 sm:py-14">
           <h2 id="contact-title" className="text-3xl font-bold text-foreground">
             {s.contactTitle}
           </h2>

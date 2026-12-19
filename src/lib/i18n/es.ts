@@ -1067,6 +1067,7 @@ export const es = {
     },
   },
   shelterPage: {
+    nav: { label: "Secciones de la página", animals: "Animales", donate: "Donar", contact: "Contacto" },
     donate: "Donar",
     donateTitle: "Doná a {name}",
     donateBody: "El dinero va directo a la cuenta de {name}. {app} no lo recibe ni cobra comisión.",

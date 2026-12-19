@@ -1063,6 +1063,7 @@ export const en = {
     },
   },
   shelterPage: {
+    nav: { label: "Page sections", animals: "Animals", donate: "Donate", contact: "Contact" },
     donate: "Donate",
     donateTitle: "Donate to {name}",
     donateBody: "The money goes straight to the account of {name}. {app} does not receive it or charge a fee.",

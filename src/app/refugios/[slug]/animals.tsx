@@ -28,7 +28,7 @@ export function Animals({ animals, shelter }: { animals: PublicAnimal[]; shelter
   const counts = fill(foster > 0 ? a.availableAndFoster : a.available, { count: animals.length - foster, foster });
 
   return (
-    <section aria-labelledby="animals-title" className="mx-auto w-full max-w-content px-4 py-10 sm:py-14">
+    <section id="animales" aria-labelledby="animals-title" className="mx-auto w-full max-w-content px-4 py-10 sm:py-14">
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
         <div>
           <h2 id="animals-title" className="text-3xl font-bold text-foreground">

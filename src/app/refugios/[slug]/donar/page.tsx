@@ -8,6 +8,7 @@ import { donationAddress, profileAddress } from "@/lib/organizations/public-addr
 import { loadPublicProfile } from "@/lib/organizations/public-profile";
 import { OrganizationBanner } from "../../banner";
 import { DonationCard } from "../../donation-card";
+import { ShelterHeader } from "../../header";
 import { ShelterMessage, ShelterShell, shelterMetadata } from "../../shell";
 
 const s = t.shelterPage;
@@ -39,16 +40,19 @@ async function Donation({ params }: Pick<Props, "params">) {
   if (!shelter || !donation) notFound();
 
   return (
-    <article className="mx-auto w-full max-w-content space-y-5 px-4 py-6 sm:py-10">
-      <OrganizationBanner path={shelter.banner_path} className="aspect-[3/1] w-full rounded-2xl" />
-      <h1 className="text-3xl font-bold tracking-tight text-balance break-words text-foreground">
-        {fill(s.donateTitle, { name: shelter.name })}
-      </h1>
-      <p className="text-base leading-relaxed text-muted">{fill(s.donateBody, { name: shelter.name, app: t.appName })}</p>
-      <DonationCard donation={donation} slug={slug} />
-      <Link href={profileAddress(slug)} className="inline-flex min-h-11 items-center font-medium text-accent hover:underline">
-        {fill(s.more, { name: shelter.name })}
-      </Link>
-    </article>
+    <>
+      <ShelterHeader name={shelter.name} slug={slug} />
+      <article className="mx-auto w-full max-w-content space-y-5 px-4 py-6 sm:py-10">
+        <OrganizationBanner path={shelter.banner_path} className="aspect-[3/1] w-full rounded-2xl" />
+        <h1 className="text-3xl font-bold tracking-tight text-balance break-words text-foreground">
+          {fill(s.donateTitle, { name: shelter.name })}
+        </h1>
+        <p className="text-base leading-relaxed text-muted">{fill(s.donateBody, { name: shelter.name, app: t.appName })}</p>
+        <DonationCard donation={donation} slug={slug} />
+        <Link href={profileAddress(slug)} className="inline-flex min-h-11 items-center font-medium text-accent hover:underline">
+          {fill(s.more, { name: shelter.name })}
+        </Link>
+      </article>
+    </>
   );
 }
