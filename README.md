@@ -464,6 +464,11 @@ Las migraciones crean las tablas, las políticas de RLS, el bucket privado `docu
 buckets públicos `organization-banners` y `animal-photos` (los banners y las fotos de las páginas de los
 refugios) y la configuración del modo de registro con la función de su hook.
 
+También dan los permisos de la API sobre cada tabla. Desde mayo de 2026, los proyectos nuevos de
+Supabase ya no los dan solos, así que no hace falta activar *Automatically expose new tables*. Si
+agregás una tabla, quitale y dale sus permisos en la misma migración que la crea, como hacen las
+demás: el stack local todavía los da solo y no te avisaría si faltan.
+
 ### 3. Configurá Auth
 
 En Authentication → URL Configuration:
