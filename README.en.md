@@ -315,6 +315,11 @@ Pick one:
 The migrations create the tables, the RLS policies, the private `documents` storage bucket and
 the signup mode setting with its auth hook function.
 
+They also grant the API privileges on each table. Since May 2026, new Supabase projects no longer
+grant them automatically, so there is no need to turn on *Automatically expose new tables*. If you
+add a table, revoke and grant its privileges in the migration that creates it, like the others do:
+the local stack still grants them automatically and would not tell you they are missing.
+
 ### 3. Configure Auth
 
 In Authentication → URL Configuration:
