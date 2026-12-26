@@ -1,5 +1,49 @@
-<h2>Your verification code / Tu código de verificación</h2>
-
-<p>Enter this code in Huellita Sanitaria to finish changing your password. If it was not you, change your password now.</p>
-<p>Escribí este código en Huellita Sanitaria para terminar de cambiar tu contraseña. Si no fuiste vos, cambiá tu contraseña ahora.</p>
-<p style="font-size: 24px; font-weight: bold; letter-spacing: 4px;">{{ .Token }}</p>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>Tu código de verificación</title>
+<style>
+  @media (prefers-color-scheme: dark) {
+    .page { background-color: #0b1120 !important; }
+    .card { background-color: #131c2e !important; border-color: #273449 !important; }
+    .text { color: #e2e8f0 !important; }
+    .muted { color: #94a3b8 !important; }
+    .link { color: #38bdf8 !important; }
+    .button { background-color: #38bdf8 !important; }
+    .button-text { color: #0b1120 !important; }
+    .code { background-color: #1e293b !important; border-color: #273449 !important; color: #e2e8f0 !important; }
+  }
+</style>
+</head>
+<!-- Inline styles and tables because mail clients ignore most CSS. Colors: src/app/globals.css. -->
+<body class="page" style="margin: 0; padding: 0; background-color: #f8fafc;">
+<div style="display: none; max-height: 0; overflow: hidden;">Usalo para terminar de cambiar tu contraseña.</div>
+<table role="presentation" class="page" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f8fafc;">
+<tr>
+<td align="center" style="padding: 32px 16px; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 480px;">
+<tr>
+<td class="card" align="center" style="padding: 32px 24px; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px;">
+<img src="{{ .SiteURL }}/ico.png" alt="" width="64" height="64" style="display: block; width: 64px; height: 64px; border: 0;">
+<p class="link" style="margin: 12px 0 24px; font-size: 14px; line-height: 20px; font-weight: 600; color: #0369a1;">Huellita Sanitaria</p>
+<h1 class="text" style="margin: 0 0 12px; font-size: 22px; line-height: 30px; font-weight: 600; color: #0f172a;">Tu código de verificación</h1>
+<p class="muted" style="margin: 0 0 24px; font-size: 16px; line-height: 24px; color: #475569;">Escribí este código en Huellita Sanitaria para terminar de cambiar tu contraseña.</p>
+<p class="code" style="margin: 0; padding: 16px; background-color: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 30px; line-height: 36px; font-weight: 700; letter-spacing: 6px; color: #0f172a;">{{ .Token }}</p>
+<p class="muted" style="margin: 24px 0 0; font-size: 14px; line-height: 20px; color: #475569;">No compartas este código con nadie. Si no fuiste vos, cambiá tu contraseña ahora.</p>
+</td>
+</tr>
+<tr>
+<td class="muted" align="center" style="padding: 20px 24px 0; font-size: 12px; line-height: 18px; color: #475569;">
+Correo automático de <a class="link" href="{{ .SiteURL }}" style="color: #0369a1;">Huellita Sanitaria</a>, la historia clínica de tus mascotas.
+</td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+</body>
+</html>
