@@ -6,16 +6,12 @@ export function isPetRole(value: unknown): value is PetRole {
 }
 
 /**
- * What the member list shows: the name with a role badge, or only the role when the member has
- * no display name (a badge repeating it, or a generic name next to another role, would confuse).
+ * How the member list identifies a person: their name, with the email as a detail, or the email when
+ * they have no name. Null title: neither is available. The role is never a title, it reads as the
+ * heading of the rows below it.
  */
-export function memberDisplay(
-  displayName: string | null | undefined,
-  role: PetRole,
-  roleLabels: Record<PetRole, string>,
-): { name: string; badge: string | null } {
-  const name = displayName?.trim();
-  return name ? { name, badge: roleLabels[role] } : { name: roleLabels[role], badge: null };
+export function memberDisplay({ name, email }: { name: string | null; email: string | null }): { title: string | null; email: string | null } {
+  return name ? { title: name, email } : { title: email, email: null };
 }
 
 export type MemberErrorKey =

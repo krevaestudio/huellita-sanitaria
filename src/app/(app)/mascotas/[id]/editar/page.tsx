@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { isUuid } from "@/lib/documents/metadata";
 import { fill } from "@/lib/medications/text";
-import { isPetRole, memberDisplay } from "@/lib/pets/members";
+import { getMyName } from "@/lib/account/name-server";
 import { requireMfaSatisfied } from "@/lib/auth/mfa-server";
 import { t } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
@@ -15,14 +15,13 @@ import {
   deletePet,
   endShelterAccess,
   leavePet,
-  removeMember,
   revokeInvite,
-  transferOwnership,
   updatePet,
 } from "../../actions";
 import { PetForm } from "../../pet-form";
 import { ConfirmAction } from "./confirm-action";
 import { InvitePanel } from "./invite-panel";
+import { MemberList } from "./member-list";
 import { PendingInviteList } from "./pending-invite-list";
 import { PublicListing } from "./public-listing";
 import { errorSummary } from "@/lib/security/log";
@@ -195,12 +194,12 @@ async function Members({
   userId: string;
   supabase: Awaited<ReturnType<typeof createClient>>;
 }) {
-  // Owners see each member's display name or account email, so they can tell caregivers apart
-  // before transferring or removing; caregivers never get other members' emails (0013).
+  // Everyone sees the names; only the owner sees the other people's emails (0029).
   const { data: members, error } = await supabase.rpc("list_pet_members", { p_pet: petId });
   if (error) console.error("Failed to load pet members", petId, errorSummary(error));
 
   const isOwner = members?.some((member) => member.user_id === userId && member.role === "owner") ?? false;
+  const needsName = isOwner && !(await getMyName(supabase));
 
   return (
     <>
@@ -210,52 +209,12 @@ async function Members({
             {m.loadError}
           </p>
         ) : (
-          <ul className="divide-y divide-border">
-            {members.map((member) => {
-              const self = member.user_id === userId;
-              const shown = memberDisplay(member.label, isPetRole(member.role) ? member.role : "caregiver", {
-                owner: m.ownerBadge,
-                caregiver: m.caregiverBadge,
-              });
-              return (
-                <li key={member.user_id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-foreground">
-                  <span>
-                    {shown.name}
-                    {self && <span className="text-sm text-muted"> ({m.you})</span>}
-                    {shown.badge && (
-                      <>
-                        {" "}
-                        <span className="ml-1 rounded-full border border-border px-2 py-0.5 text-xs text-muted">
-                          {shown.badge}
-                        </span>
-                      </>
-                    )}
-                  </span>
-                  {isOwner && !self && (
-                    <span className="flex flex-wrap gap-2">
-                      <ConfirmAction
-                        label={m.makeOwner}
-                        question={m.makeOwnerConfirm}
-                        pendingLabel={m.transferring}
-                        action={transferOwnership.bind(null, petId, member.user_id)}
-                      />
-                      <ConfirmAction
-                        label={m.remove}
-                        question={m.removeConfirm}
-                        pendingLabel={m.removing}
-                        action={removeMember.bind(null, petId, member.user_id)}
-                      />
-                    </span>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          <MemberList petId={petId} userId={userId} members={members} isOwner={isOwner} />
         )}
         {isOwner ? (
           <>
             <PendingInvites petId={petId} supabase={supabase} text={m} />
-            <InvitePanel petId={petId} />
+            <InvitePanel petId={petId} needsName={needsName} />
           </>
         ) : (
           members && <p className="text-sm text-muted">{m.ownerOnlyInvites}</p>

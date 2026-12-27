@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { getMyName } from "@/lib/account/name-server";
 import { requireMfaSatisfied } from "@/lib/auth/mfa-server";
 import { t } from "@/lib/i18n";
 import { errorSummary } from "@/lib/security/log";
@@ -9,6 +10,7 @@ import { pageClass } from "../styles";
 import { PageHeader } from "../ui/page-header";
 import { Section } from "../ui/section";
 import { MfaSection } from "./mfa-section";
+import { NameForm } from "./name-form";
 import { PasswordForm } from "./password-form";
 
 const a = t.account;
@@ -31,6 +33,7 @@ async function Account() {
   if (!claims?.claims) redirect("/iniciar-sesion");
   await requireMfaSatisfied(supabase, "/mi-cuenta");
 
+  const name = await getMyName(supabase);
   const { data: factors, error } = await supabase.auth.mfa.listFactors();
   if (error) console.error("Listing MFA factors failed", errorSummary(error));
   // `totp` lists verified factors only.
@@ -44,11 +47,16 @@ async function Account() {
       <p className="text-sm text-muted">
         {a.email}: <span className="text-foreground">{email}</span>
       </p>
-      {/* Two columns on desktop: security on the left, the rest on the right. */}
+      {/* Two columns on desktop: name and password on the left, the rest on the right. */}
       <div className="grid items-start gap-6 lg:grid-cols-2">
-        <Section title={a.passwordTitle} description={a.passwordDescription}>
-          <PasswordForm />
-        </Section>
+        <div className="min-w-0 space-y-6">
+          <Section title={a.nameTitle} description={a.nameDescription}>
+            <NameForm name={name} />
+          </Section>
+          <Section title={a.passwordTitle} description={a.passwordDescription}>
+            <PasswordForm />
+          </Section>
+        </div>
         <div className="min-w-0 space-y-6">
           <Section title={a.mfaTitle} description={a.mfaDescription}>
             {error ? <p role="alert" className="text-sm text-danger">{a.mfaErrors.failed}</p> : <MfaSection factorId={factorId} />}

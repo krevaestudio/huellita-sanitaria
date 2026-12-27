@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { t } from "@/lib/i18n";
 import { formatLocalDateTime } from "@/lib/i18n/intl";
 import { fill } from "@/lib/medications/text";
+import { NameField } from "../../../../name-field";
 import { MessageText, useTransientMessage } from "../../../medicacion/use-transient-message";
 import { inputClass, labelClass, secondaryButtonClass } from "../../../styles";
 import { createAdoptionInvite, createInvite } from "../../actions";
@@ -13,20 +14,25 @@ const m = t.pets.members;
 
 type Invite = { url: string; expiresAt: string };
 
-/** Creates a single-use link on demand, for a caregiver or an adopter, and offers it for copying. */
-export function InvitePanel({ petId, adoption = false }: { petId: string; adoption?: boolean }) {
+/**
+ * Creates a single-use link on demand, for a caregiver or an adopter, and offers it for copying.
+ * `needsName`: the owner has no name yet, and the people they invite have to know who they are.
+ */
+export function InvitePanel({ petId, adoption = false, needsName = false }: { petId: string; adoption?: boolean; needsName?: boolean }) {
   const text = adoption ? t.pets.adoption : m;
   const [pending, startTransition] = useTransition();
+  const [name, setName] = useState("");
   const [invite, setInvite] = useState<Invite | null>(null);
   const [message, setMessage] = useTransientMessage();
   // Like the message: forget the link when the route is hidden, so a revisit starts clean.
   useEffect(() => () => setInvite(null), []);
 
-  function handleCreate() {
+  function handleCreate(event: FormEvent) {
+    event.preventDefault();
     setMessage(null);
     startTransition(async () => {
       try {
-        const result = await (adoption ? createAdoptionInvite : createInvite)(petId);
+        const result = await (adoption ? createAdoptionInvite(petId) : createInvite(petId, needsName ? name : undefined));
         if (!result.ok) {
           setMessage({ tone: "error", text: result.error });
           return;
@@ -54,15 +60,17 @@ export function InvitePanel({ petId, adoption = false }: { petId: string; adopti
 
   return (
     <div className="flex flex-col gap-3">
-      <button
-        type="button"
-        onClick={handleCreate}
-        disabled={pending}
-        aria-busy={pending}
-        className={`${secondaryButtonClass} min-h-11 self-start`}
-      >
-        {pending ? m.creating : text.createInvite}
-      </button>
+      <form onSubmit={handleCreate} className="flex flex-col gap-3">
+        {needsName && <NameField value={name} onChange={(event) => setName(event.target.value)} hint={t.account.nameShareHint} />}
+        <button
+          type="submit"
+          disabled={pending}
+          aria-busy={pending}
+          className={`${secondaryButtonClass} min-h-11 self-start`}
+        >
+          {pending ? m.creating : text.createInvite}
+        </button>
+      </form>
       {invite && (
         <div className="flex flex-col gap-2">
           <label className={labelClass}>

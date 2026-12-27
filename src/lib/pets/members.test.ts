@@ -30,15 +30,16 @@ describe("isPetRole", () => {
 });
 
 describe("memberDisplay", () => {
-  const labels = { owner: "Dueño", caregiver: "Cuidador" };
-
-  it("shows only the role when the member has no name", () => {
-    expect(memberDisplay(null, "owner", labels)).toEqual({ name: "Dueño", badge: null });
-    expect(memberDisplay("  ", "caregiver", labels)).toEqual({ name: "Cuidador", badge: null });
+  it("shows the name, with the email next to it when the viewer may see it", () => {
+    expect(memberDisplay({ name: "Ana", email: "ana@example.test" })).toEqual({ title: "Ana", email: "ana@example.test" });
+    expect(memberDisplay({ name: "Andrés", email: null })).toEqual({ title: "Andrés", email: null });
   });
 
-  it("shows the name with the role badge when the member has a name", () => {
-    expect(memberDisplay("Ana", "owner", labels)).toEqual({ name: "Ana", badge: "Dueño" });
-    expect(memberDisplay("Luis", "caregiver", labels)).toEqual({ name: "Luis", badge: "Cuidador" });
+  it("uses the email as the title when there is no name", () => {
+    expect(memberDisplay({ name: null, email: "ana@example.test" })).toEqual({ title: "ana@example.test", email: null });
+  });
+
+  it("has no title without a name or email, so the list never shows a role as if it were a name", () => {
+    expect(memberDisplay({ name: null, email: null })).toEqual({ title: null, email: null });
   });
 });

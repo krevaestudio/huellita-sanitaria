@@ -338,9 +338,11 @@ Todo se gestiona desde la página de edición de la mascota. Las reglas viven en
 que existían antes de `0009`, el primer cuidador registrado pasó a ser el dueño. Si se borra la
 cuenta del dueño, el cuidador más antiguo pasa a serlo.
 
-En la lista de personas, el dueño ve el email de la cuenta de cada cuidador, para distinguirlos
-antes de transferir la titularidad o quitar a alguien. Los cuidadores no ven los emails de las
-demás personas (función `list_pet_members`, migración `0013`).
+Cada persona carga su nombre en **Mi cuenta**, o al crear o aceptar una invitación si todavía no lo
+hizo. En la lista de personas con acceso, todos ven el nombre y el rol de cada una. El dueño ve
+también el email de cada cuidador, para distinguirlos antes de transferir la titularidad o quitar a
+alguien; los cuidadores no ven los emails de las demás personas (función `list_pet_members`,
+migraciones `0013` y `0029`).
 
 Ojo: un cuidador puede editar **y eliminar** cualquier registro o documento de la mascota (y su
 archivo). Invita solo a personas de confianza.
