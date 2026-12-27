@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { saveMyName } from "@/lib/account/name-server";
 import { mfaErrorKey, passwordChangeErrorKey } from "@/lib/auth/account-errors";
 import { parseTotpCode } from "@/lib/auth/mfa";
 import { MIN_PASSWORD_LENGTH, parsePasswordChange } from "@/lib/auth/password";
@@ -11,6 +12,18 @@ import { errorSummary } from "@/lib/security/log";
 import { createClient } from "@/lib/supabase/server";
 
 const a = t.account;
+
+export type NameState = { saved: boolean; error: string | null; name: string };
+
+/** Saves the name shown to the people the user shares a pet with. `name` refills the form. */
+export async function saveName(_prev: NameState, formData: FormData): Promise<NameState> {
+  const typed = formData.get("name");
+  const name = typeof typed === "string" ? typed : "";
+  const error = await saveMyName(await createClient(), name);
+  if (error) return { saved: false, error: a.nameErrors[error], name };
+  revalidatePath("/", "layout");
+  return { saved: true, error: null, name: name.trim() };
+}
 
 export type PasswordChangeState = { status: "idle" | "codeSent" | "saved"; error: string | null };
 

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { getMyName } from "@/lib/account/name-server";
 import { requireMfaSatisfied } from "@/lib/auth/mfa-server";
 import { t } from "@/lib/i18n";
 import { isInviteToken } from "@/lib/pets/invites";
@@ -55,11 +56,12 @@ async function Invite({ params }: Pick<PageProps<"/invitacion/[token]">, "params
 
   // Accepting needs the second factor: ask for the code first.
   await requireMfaSatisfied(supabase, `/invitacion/${token}`);
+  const name = await getMyName(supabase);
 
   return (
     <div className="flex flex-col gap-4">
       <p className="text-center text-sm text-muted">{i.body}</p>
-      <AcceptInviteForm token={token} />
+      <AcceptInviteForm token={token} needsName={!name} />
     </div>
   );
 }

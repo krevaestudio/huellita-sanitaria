@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { isUuid } from "@/lib/documents/metadata";
 import { t } from "@/lib/i18n";
+import { requireMyName } from "@/lib/account/name-server";
 import { setCurrentPetCookie } from "@/lib/pet";
 import { parsePetForm } from "@/lib/pets/form";
 import { FOLDER_PAGE_SIZE, listFolderPaths } from "@/lib/pets/delete";
@@ -87,8 +88,15 @@ export async function selectPet(formData: FormData): Promise<void> {
 
 export type InviteResult = { ok: true; url: string; expiresAt: string } | { ok: false; error: string };
 
-/** Creates a single-use invite link for a pet the caller belongs to (the RPC checks membership). */
-export async function createInvite(petId: string): Promise<InviteResult> {
+/**
+ * Creates a single-use invite link for a pet the caller belongs to (the RPC checks membership).
+ * `name` comes from the form when the caller had no name yet.
+ */
+export async function createInvite(petId: string, name?: string): Promise<InviteResult> {
+  const nameError = await requireMyName(await createClient(), name);
+  if (nameError) return { ok: false, error: t.account.nameErrors[nameError] };
+  // Shows the new name in the list, and stops asking for it.
+  if (name !== undefined) revalidatePath("/", "layout");
   const failed = { ok: false, error: t.pets.members.inviteFailed } as const;
   if (!isUuid(petId)) return failed;
 

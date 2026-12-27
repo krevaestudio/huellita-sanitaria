@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { getMyName } from "@/lib/account/name-server";
 import { requireMfaSatisfied } from "@/lib/auth/mfa-server";
 import { t } from "@/lib/i18n";
 import { errorSummary } from "@/lib/security/log";
 import { createClient } from "@/lib/supabase/server";
 import { MfaSection } from "./mfa-section";
+import { NameForm } from "./name-form";
 import { PasswordForm } from "./password-form";
 
 const a = t.account;
@@ -28,6 +30,7 @@ async function Account() {
   if (!claims?.claims) redirect("/iniciar-sesion");
   await requireMfaSatisfied(supabase, "/mi-cuenta");
 
+  const name = await getMyName(supabase);
   const { data: factors, error } = await supabase.auth.mfa.listFactors();
   if (error) console.error("Listing MFA factors failed", errorSummary(error));
   // `totp` lists verified factors only.
@@ -41,6 +44,11 @@ async function Account() {
       <p className="text-sm text-muted">
         {a.email}: <span className="text-foreground">{email}</span>
       </p>
+      <div className={sectionClass}>
+        <h2 className="text-lg font-semibold text-foreground">{a.nameTitle}</h2>
+        <p className="text-sm text-muted">{a.nameDescription}</p>
+        <NameForm name={name} />
+      </div>
       <div className={sectionClass}>
         <h2 className="text-lg font-semibold text-foreground">{a.passwordTitle}</h2>
         <p className="text-sm text-muted">{a.passwordDescription}</p>
