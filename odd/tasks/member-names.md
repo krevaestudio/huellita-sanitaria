@@ -17,7 +17,7 @@ Branches: `shelters` first, then the same change on `feat/member-names` (from `m
 - [x] T1 S1, S4, S6 migration 0029 with pgTAP tests and types (inline). Risk: item 2 (who sees which email) and item 3 (return type of `list_pet_members`) — 32193fe
 - [x] T2 S1-S5 app: account form, invite and accept forms, list, README (inline) — 6b8f730
 - [x] T3 S6 port to `feat/member-names` from `main` (inline) — ec8adac, 505086b
-- [ ] T4 independent verification of S1-S6, native review if due
+- [ ] T4 independent verification of S1-S6 (PASS), native review (pending)
 
 ## Log
 
@@ -28,3 +28,4 @@ Branches: `shelters` first, then the same change on `feat/member-names` (from `m
 - L5 Out of scope: adoption links (the adopter becomes the only owner) and the activity log (keeps the email, only the owner reads it).
 - L6 (2026-12-26) T1, T2: RED seen first (pgTAP: functions missing; vitest: 11 failing). GREEN: pgTAP 693, vitest 683, tsc, lint, build. Checked in the browser against the local stack: caregiver without names, invite asking for the owner's name, accept asking for the caregiver's, final list "Andrés · Dueño", "Pruebita (Vos) · Cuidador", name changed in Mi cuenta. Test data deleted.
 - L7 (2026-12-26) T3: same migration file; the app change re-applied over main's older layout. vitest 475, tsc, lint, build OK.
+- L8 (2026-12-26) T4 independent verification: S1-S6 PASS, no blockers; all of main's migrations plus 0029 applied on a temporary database (tests 13 and 29 pass). Fixed from its notes: names without visible characters are rejected; unused imports removed on `feat/member-names`. After the fix: vitest 684 and 476, tsc and lint OK.
