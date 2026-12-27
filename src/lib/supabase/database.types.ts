@@ -671,7 +671,17 @@ export type Database = {
           user_id: string;
           role: string;
           label: string | null;
+          name: string | null;
+          email: string | null;
         }[];
+      };
+      get_my_name: {
+        Args: Record<PropertyKey, never>;
+        Returns: string | null;
+      };
+      set_my_name: {
+        Args: { p_name: string };
+        Returns: undefined;
       };
       remove_pet_member: {
         Args: { p_pet_id: string; p_user_id: string };
