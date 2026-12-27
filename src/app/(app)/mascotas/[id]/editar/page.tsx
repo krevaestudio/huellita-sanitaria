@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { isUuid } from "@/lib/documents/metadata";
-import { getMyName } from "@/lib/account/name-server";
 import { requireMfaSatisfied } from "@/lib/auth/mfa-server";
 import { t } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
@@ -11,7 +10,7 @@ import { deletePet, leavePet, revokeInvite, updatePet } from "../../actions";
 import { PetForm } from "../../pet-form";
 import { ConfirmAction } from "./confirm-action";
 import { InvitePanel } from "./invite-panel";
-import { MemberList } from "./member-list";
+import { MemberList, OwnProfile } from "./member-list";
 import { PendingInviteList } from "./pending-invite-list";
 import { errorSummary } from "@/lib/security/log";
 
@@ -87,11 +86,20 @@ async function Members({
   const { data: members, error } = await supabase.rpc("list_pet_members", { p_pet: petId });
   if (error) console.error("Failed to load pet members", petId, errorSummary(error));
 
-  const isOwner = members?.some((member) => member.user_id === userId && member.role === "owner") ?? false;
-  const needsName = isOwner && !(await getMyName(supabase));
+  const self = members?.find((member) => member.user_id === userId);
+  const isOwner = self?.role === "owner";
 
   return (
     <>
+      {self && (
+        <section aria-labelledby="pet-profile-title" className="space-y-3 rounded-xl border border-border bg-surface p-4">
+          <h2 id="pet-profile-title" className="text-lg font-semibold text-foreground">
+            {m.profileTitle}
+          </h2>
+          <p className="text-sm text-muted">{m.profileHint}</p>
+          <OwnProfile member={self} />
+        </section>
+      )}
       <section aria-labelledby="pet-members-title" className="space-y-3 rounded-xl border border-border bg-surface p-4">
         <h2 id="pet-members-title" className="text-lg font-semibold text-foreground">
           {m.title}
@@ -102,34 +110,31 @@ async function Members({
             {m.loadError}
           </p>
         ) : (
-          <MemberList petId={petId} userId={userId} members={members} isOwner={isOwner} />
+          <MemberList petId={petId} members={members.filter((member) => member !== self)} isOwner={isOwner} />
         )}
-        {isOwner ? (
+        {members && !isOwner && (
           <>
-            <div className="flex flex-col gap-3 border-t border-border pt-4">
-              <div className="flex flex-col gap-1">
-                <h3 className="text-sm font-semibold text-foreground">{m.inviteTitle}</h3>
-                <p className="text-sm text-muted">{m.inviteIntro}</p>
-              </div>
-              <InvitePanel petId={petId} needsName={needsName} />
-            </div>
-            <PendingInvites petId={petId} supabase={supabase} />
+            <p className="text-sm text-muted">{m.ownerOnlyInvites}</p>
+            <ConfirmAction
+              label={m.leave}
+              question={m.leaveConfirm}
+              pendingLabel={m.leaving}
+              action={leavePet.bind(null, petId)}
+              variant="button"
+            />
           </>
-        ) : (
-          members && (
-            <>
-              <p className="text-sm text-muted">{m.ownerOnlyInvites}</p>
-              <ConfirmAction
-                label={m.leave}
-                question={m.leaveConfirm}
-                pendingLabel={m.leaving}
-                action={leavePet.bind(null, petId)}
-                variant="button"
-              />
-            </>
-          )
         )}
       </section>
+      {isOwner && (
+        <section aria-labelledby="pet-invite-title" className="space-y-3 rounded-xl border border-border bg-surface p-4">
+          <h2 id="pet-invite-title" className="text-lg font-semibold text-foreground">
+            {m.inviteTitle}
+          </h2>
+          <p className="text-sm text-muted">{m.inviteIntro}</p>
+          {self.name ? <InvitePanel petId={petId} /> : <p className="text-sm text-foreground">{m.inviteNeedsName}</p>}
+          <PendingInvites petId={petId} supabase={supabase} />
+        </section>
+      )}
       {isOwner && (
         <section aria-labelledby="pet-activity-title" className="space-y-3 rounded-xl border border-border bg-surface p-4">
           <h2 id="pet-activity-title" className="text-lg font-semibold text-foreground">
