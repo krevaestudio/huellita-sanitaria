@@ -18,4 +18,9 @@ describe("parseAccountName", () => {
   it("rejects control characters", () => {
     expect(parseAccountName("Ana\u0007")).toEqual({ ok: false, error: "invalid" });
   });
+
+  it("rejects a name nobody could see", () => {
+    expect(parseAccountName("\u200b")).toEqual({ ok: false, error: "invalid" });
+    expect(parseAccountName("🐶")).toMatchObject({ ok: true });
+  });
 });

@@ -7,7 +7,7 @@ import { requireMfaSatisfied } from "@/lib/auth/mfa-server";
 import { t } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { backLinkClass } from "../../../styles";
-import { deletePet, leavePet, removeMember, revokeInvite, transferOwnership, updatePet } from "../../actions";
+import { deletePet, leavePet, revokeInvite, updatePet } from "../../actions";
 import { PetForm } from "../../pet-form";
 import { ConfirmAction } from "./confirm-action";
 import { InvitePanel } from "./invite-panel";

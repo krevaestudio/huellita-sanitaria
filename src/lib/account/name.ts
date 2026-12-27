@@ -9,6 +9,7 @@ export function parseAccountName(value: unknown): { ok: true; value: string } | 
   if (!name) return { ok: false, error: "missing" };
   // Code points, like char_length in Postgres.
   if ([...name].length > MAX_NAME_LENGTH) return { ok: false, error: "tooLong" };
-  if (/\p{Cc}/u.test(name)) return { ok: false, error: "invalid" };
+  // Control characters, or nothing visible (for example only zero-width spaces).
+  if (/\p{Cc}/u.test(name) || !/[\p{L}\p{N}\p{P}\p{S}]/u.test(name)) return { ok: false, error: "invalid" };
   return { ok: true, value: name };
 }
