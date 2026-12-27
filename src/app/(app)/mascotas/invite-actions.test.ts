@@ -18,7 +18,6 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 
 const { createInvite } = await import("./actions");
-const names = t.account.nameErrors;
 const called = () => rpc.mock.calls.map(([fn]) => fn);
 
 describe("createInvite", () => {
@@ -29,27 +28,14 @@ describe("createInvite", () => {
     rpc.mockImplementation(async (fn: string) => ({ data: fn === "get_my_name" ? savedName : fn === "create_pet_invite" ? "token" : null, error: null }));
   });
 
-  it("saves the owner's name, then creates the link", async () => {
-    expect(await createInvite(PET, "Andrés")).toMatchObject({ ok: true, expiresAt: EXPIRES });
-    expect(rpc).toHaveBeenCalledWith("set_my_name", { p_name: "Andrés" });
-    expect(called()).toEqual(["set_my_name", "create_pet_invite"]);
+  it("creates no link without a name, and says where to add it", async () => {
+    expect(await createInvite(PET)).toEqual({ ok: false, error: t.pets.members.inviteNeedsName });
+    expect(called()).toEqual(["get_my_name"]);
   });
 
-  it("creates no link without a name", async () => {
-    expect(await createInvite(PET)).toEqual({ ok: false, error: names.missing });
-    expect(await createInvite(PET, "")).toEqual({ ok: false, error: names.missing });
-    expect(called()).not.toContain("create_pet_invite");
-  });
-
-  it("creates it directly when the account already has a name", async () => {
+  it("creates the link when the account has a name", async () => {
     savedName = "Andrés";
-    expect(await createInvite(PET)).toMatchObject({ ok: true });
+    expect(await createInvite(PET)).toMatchObject({ ok: true, expiresAt: EXPIRES });
     expect(called()).toEqual(["get_my_name", "create_pet_invite"]);
-  });
-
-  it("reports a name that could not be saved", async () => {
-    rpc.mockResolvedValue({ data: null, error: { message: "unavailable" } });
-    expect(await createInvite(PET, "Andrés")).toEqual({ ok: false, error: names.failed });
-    expect(called()).toEqual(["set_my_name"]);
   });
 });

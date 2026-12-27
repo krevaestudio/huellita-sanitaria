@@ -3,7 +3,6 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { isUuid } from "@/lib/documents/metadata";
 import { fill } from "@/lib/medications/text";
-import { getMyName } from "@/lib/account/name-server";
 import { requireMfaSatisfied } from "@/lib/auth/mfa-server";
 import { t } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
@@ -21,7 +20,7 @@ import {
 import { PetForm } from "../../pet-form";
 import { ConfirmAction } from "./confirm-action";
 import { InvitePanel } from "./invite-panel";
-import { MemberList } from "./member-list";
+import { MemberList, OwnProfile } from "./member-list";
 import { PendingInviteList } from "./pending-invite-list";
 import { PublicListing } from "./public-listing";
 import { errorSummary } from "@/lib/security/log";
@@ -198,34 +197,32 @@ async function Members({
   const { data: members, error } = await supabase.rpc("list_pet_members", { p_pet: petId });
   if (error) console.error("Failed to load pet members", petId, errorSummary(error));
 
-  const isOwner = members?.some((member) => member.user_id === userId && member.role === "owner") ?? false;
-  const needsName = isOwner && !(await getMyName(supabase));
+  const self = members?.find((member) => member.user_id === userId);
+  const isOwner = self?.role === "owner";
 
   return (
     <>
+      {self && (
+        <Section title={m.profileTitle} description={m.profileHint}>
+          <OwnProfile member={self} />
+        </Section>
+      )}
       <Section title={m.title} description={m.description}>
         {error || !members ? (
           <p role="alert" className="text-sm text-danger">
             {m.loadError}
           </p>
         ) : (
-          <MemberList petId={petId} userId={userId} members={members} isOwner={isOwner} />
+          <MemberList petId={petId} members={members.filter((member) => member !== self)} isOwner={isOwner} />
         )}
-        {isOwner ? (
-          <>
-            <div className="flex flex-col gap-3 border-t border-border pt-4">
-              <div className="flex flex-col gap-1">
-                <h3 className="text-sm font-semibold text-foreground">{m.inviteTitle}</h3>
-                <p className="text-sm text-muted">{m.inviteIntro}</p>
-              </div>
-              <InvitePanel petId={petId} needsName={needsName} />
-            </div>
-            <PendingInvites petId={petId} supabase={supabase} text={m} />
-          </>
-        ) : (
-          members && <p className="text-sm text-muted">{m.ownerOnlyInvites}</p>
-        )}
+        {members && !isOwner && <p className="text-sm text-muted">{m.ownerOnlyInvites}</p>}
       </Section>
+      {isOwner && (
+        <Section title={m.inviteTitle} description={m.inviteIntro}>
+          {self.name ? <InvitePanel petId={petId} /> : <p className="text-sm text-foreground">{m.inviteNeedsName}</p>}
+          <PendingInvites petId={petId} supabase={supabase} text={m} />
+        </Section>
+      )}
       <ShelterAccess petId={petId} isOwner={isOwner} supabase={supabase} />
       {isOwner && <OwnerSections petId={petId} />}
       {!isOwner && members && (
