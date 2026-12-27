@@ -60,7 +60,7 @@ export function InvitePanel({ petId, needsName = false }: { petId: string; needs
   return (
     <div className="flex flex-col gap-3">
       <form onSubmit={handleCreate} className="flex flex-col gap-3">
-        {needsName && <NameField value={name} onChange={(event) => setName(event.target.value)} hint={t.account.nameShareHint} />}
+        {needsName && <NameField value={name} onChange={(event) => setName(event.target.value)} label={m.inviterNameLabel} hint={m.inviterNameHint} />}
         <button
           type="submit"
           disabled={pending}

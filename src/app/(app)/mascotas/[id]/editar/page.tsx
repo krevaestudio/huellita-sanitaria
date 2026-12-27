@@ -106,8 +106,14 @@ async function Members({
         )}
         {isOwner ? (
           <>
+            <div className="flex flex-col gap-3 border-t border-border pt-4">
+              <div className="flex flex-col gap-1">
+                <h3 className="text-sm font-semibold text-foreground">{m.inviteTitle}</h3>
+                <p className="text-sm text-muted">{m.inviteIntro}</p>
+              </div>
+              <InvitePanel petId={petId} needsName={needsName} />
+            </div>
             <PendingInvites petId={petId} supabase={supabase} />
-            <InvitePanel petId={petId} needsName={needsName} />
           </>
         ) : (
           members && (
